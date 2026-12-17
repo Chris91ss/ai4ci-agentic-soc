@@ -705,7 +705,7 @@ def demo(
 
 
 eval_app = typer.Typer(
-    help="Evaluation: model level, end to end, S1 drift, S2 load (results in docs/evaluation).",
+    help="Evaluation: model level, end to end, human review, S1 drift, S2 load (docs/evaluation).",
     no_args_is_help=True,
 )
 app.add_typer(eval_app, name="evaluate")
@@ -808,6 +808,62 @@ def evaluate_e2e(
     rows.sort(key=lambda r: (r.get("config", ""), r.get("seed", 0)))
     result = {"runs": rows, "summary": aggregate(rows), "tests": compare(rows)}
     console.print(f"report: {_update_results('e2e', result, out)}")
+
+
+@eval_app.command("approvals")
+def evaluate_approvals(
+    seeds: str = typer.Option("401-410", help="Seeds (those of the end-to-end runs)."),
+    modes: str = typer.Option("agent,detectors", help="Configurations, as in `soc evaluate e2e`."),
+    delays: str = typer.Option(
+        "5,15,30,never",
+        help="Simulated minutes until a held action is approved; never = no analyst on duty.",
+    ),
+    hours: float = typer.Option(48.0),
+    workers: int = typer.Option(4, help="Parallel worker processes."),
+    models: Path = typer.Option(Path("models")),
+    out: Path = typer.Option(EVAL_DIR),
+) -> None:
+    """Human review with a stand-in analyst: held actions approved after a delay, or never."""
+    from agentic_soc.evaluation import aggregate, run_many, specs_for
+    from agentic_soc.evaluation.e2e import approval_key, compare_pairs
+
+    suffixes = [
+        "noanalyst" if d.strip() == "never" else f"delay{float(d):g}" for d in delays.split(",")
+    ]
+    configs = [f"{mode}+{suffix}" for mode in modes.split(",") for suffix in suffixes]
+    wanted = _seeds(seeds)
+    # Seeds keep their end-to-end start week, so each run pairs with its run at no delay.
+    order = sorted(set(_seeds("401-410")) | set(wanted))
+    specs = [s for s in specs_for(configs, order, hours, str(models)) if s.seed in wanted]
+    console.print(f"{len(specs)} runs on {workers} workers")
+    rows = run_many(specs, workers, _progress)
+    path = out / "results.json"
+    earlier = json.loads(path.read_text()) if path.exists() else {}
+    fresh = {(r.get("config"), r.get("seed")) for r in rows}
+    rows = [
+        r
+        for r in earlier.get("approval_delay", {}).get("runs", [])
+        if (r.get("config"), r.get("seed")) not in fresh
+    ] + rows
+    rows.sort(key=lambda r: (r.get("config", ""), r.get("seed", 0)))
+    # The same configurations with approvals at once come from `soc evaluate e2e`.
+    bases = {approval_key(r["config"])[0] for r in rows}
+    seeds_run = {r.get("seed") for r in rows}
+    reference = [
+        r
+        for r in earlier.get("e2e", {}).get("runs", [])
+        if r.get("config") in bases and r.get("seed") in seeds_run
+    ]
+    if not reference:
+        console.print("[yellow]no end-to-end runs to compare with: run `soc evaluate e2e`[/yellow]")
+    configs = sorted({r["config"] for r in rows if "error" not in r}, key=approval_key)
+    pairs = [(approval_key(c)[0], c) for c in configs]
+    result = {
+        "runs": rows,
+        "summary": aggregate(reference + rows),
+        "tests": compare_pairs(reference + rows, pairs),
+    }
+    console.print(f"report: {_update_results('approval_delay', result, out)}")
 
 
 @eval_app.command("llm")

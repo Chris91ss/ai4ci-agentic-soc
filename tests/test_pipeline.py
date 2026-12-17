@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from agentic_soc.pipeline import InProcessRun, PipelineConfig, RunOutcome
@@ -154,6 +156,24 @@ def test_fast_block_stops_a_spray_while_the_agent_is_queued(mini_soc) -> None:
     assert ("block_ip", second) in soc.actions.taken()
     # The block must not mark the incident contained: the agent still has to look at dan.
     assert incident.status == "queued" and soc.router.queued() == [incident.incident_id]
+
+
+def test_held_actions_wait_for_the_approval_delay(mini_soc, playbook_run) -> None:
+    # Without an analyst, a stand-in approves held actions 30 simulated minutes after they were held.
+    from agentic_soc.evaluation import run_metrics
+
+    delayed = closed_loop(mini_soc, mode="detectors", approval_delay_s=1800)
+    held = [a for a in delayed.pipeline.actions.actions.values() if a.impact == "high"]
+    approved = [a for a in held if a.status == "executed"]
+    assert approved and all(a.approved_by == "auto-analyst" for a in approved)
+    assert all(a.executed_at - a.created_at >= timedelta(minutes=30) for a in approved)
+    at_once, later = (
+        run_metrics(run, run.simulator.labels.malicious_ids()) for run in (playbook_run, delayed)
+    )
+    assert at_once["approvals"]["approved_automatically"] == at_once["approvals"]["needed"] > 0
+    assert later["approvals"]["delay_min"] == 30.0
+    # Waiting for the approval cannot stop the attack earlier.
+    assert later["furthest_stage_index"] >= at_once["furthest_stage_index"]
 
 
 def test_soc_run_cli_writes_a_run_directory(mini_soc, tmp_path) -> None:

@@ -7,6 +7,7 @@ import statistics
 from pathlib import Path
 from typing import Any
 
+from agentic_soc.evaluation.e2e import approval_key
 from agentic_soc.evaluation.metrics import stopped_by_approved_action
 
 CONFIG_NAMES = {
@@ -20,7 +21,7 @@ AUTOMATIC = (
     "There is no analyst in these runs. Every action that needs an analyst's approval (disabling an "
     "account, isolating a host, and any action over the limit of 12 automatic actions an hour) was "
     "approved automatically and at once, so these results do not measure analyst decisions or response "
-    "time."
+    "time. Those are under [Human review](#human-review)."
 )
 
 
@@ -40,6 +41,16 @@ def _name(config: str) -> str:
     if "fastblock" in flags:
         name += ", spray blocked before triage"
     return name
+
+
+def _approval(config: str) -> str:
+    """When held actions were approved in a configuration's runs."""
+    for flag in config.split("+")[1:]:
+        if flag.startswith("delay"):
+            return f"after {flag.removeprefix('delay')} min"
+        if flag == "noanalyst":
+            return "never (no analyst)"
+    return "at once"
 
 
 def _fmt(value: Any, digits: int = 1, pct: bool = False) -> str:
@@ -211,6 +222,41 @@ def _approvals(runs: list[dict[str, Any]], order: list[str]) -> str:
                    "By type", "…on the attacker", "Attacks stopped by an action that needs approval"], rows)  # fmt: skip
 
 
+def _approval_delay(delays: dict[str, Any]) -> str:
+    summary = delays["summary"]
+    rows = []
+    for config in sorted(summary, key=approval_key):
+        s = summary[config]
+        a = s.get("approvals") or {}
+        rows.append([_name(config), _approval(config), str(s["runs"]), _fmt(s["stopped_before_exfiltration"], pct=True),
+                     _fmt(s["mttc_min_median"]), _fmt(s["furthest_stage_mean"]), _fmt(s["exfil_gb_mean"], 2),
+                     _fmt(s["false_containments_mean"]), _fmt(a.get("needed_mean")), _fmt(a.get("waiting_mean"))])  # fmt: skip
+    table = _table(["Configuration", "Held actions approved", "Runs", "Stopped before exfiltration",
+                    "MTTC (min, median)", "Furthest stage (mean of 9)", "Exfiltrated (GB, mean)",
+                    "False containments (mean)", "Actions needing approval (mean)",
+                    "Still waiting at the end (mean)"], rows)  # fmt: skip
+    text = (
+        "The same seeds as the end-to-end runs. No one decides here either: a stand-in approves every held "
+        "action a fixed time after it was held, or never, as if no analyst were on duty. This shows what the "
+        "analyst's response time costs, not whether the analyst decides well."
+    )
+    out = text + "\n\n" + table
+    if delays.get("tests"):
+        out += (
+            "\n\nPaired comparisons with the same configuration when held actions are approved at once "
+            "(Wilcoxon signed-rank, median difference: at once minus the delay):\n\n"
+            + _tests(
+                dict(
+                    sorted(
+                        delays["tests"].items(),
+                        key=lambda kv: approval_key(kv[0].split("_vs_")[-1]),
+                    )
+                )
+            )
+        )
+    return out
+
+
 def render(results: dict[str, Any]) -> str:
     parts = ["# Evaluation", "",
              f"Generated {results.get('generated', '')}. Raw numbers: [results.json](results.json).", ""]  # fmt: skip
@@ -247,6 +293,16 @@ def render(results: dict[str, Any]) -> str:
         parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", note, "",
                   _e2e(llm["summary"], list(llm["summary"])), "", _agent(llm["summary"]), "",
                   _approvals(llm["runs"], list(dict.fromkeys(r["config"] for r in llm["runs"]))), ""]  # fmt: skip
+    if "approval_delay" in results:
+        parts += ["## Human review", "",
+                  "Results that depend on the analyst are kept apart from the runs above, where approvals were "
+                  "automatic and at once.", ""]  # fmt: skip
+        parts += [
+            "### Approval delay (stand-in analyst)",
+            "",
+            _approval_delay(results["approval_delay"]),
+            "",
+        ]
     if "s1" in results:
         parts += [
             "## S1: drift (move to remote work over ZTNA)",

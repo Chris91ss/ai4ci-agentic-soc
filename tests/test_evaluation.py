@@ -169,6 +169,25 @@ def test_report_renders_every_section() -> None:
     assert "# " in text and "results.json" in text
     assert "Agent" in text and "rules" in text.lower()
     assert "approved automatically and at once" in text and "## Human review" not in text
+    delayed = [_row("agent+delay15", s, furthest_stage_index=5) for s in range(3)]
+    results["approval_delay"] = {
+        "runs": delayed,
+        "summary": aggregate(rows[:3] + delayed),
+        "tests": {},
+    }
+    text = render(results)
+    # Results that depend on the analyst get their own section, after the automatic ones.
+    assert text.index("## End to end") < text.index("## Human review")
+    assert "after 15 min" in text
+
+
+def test_approval_options_name_the_configuration() -> None:
+    delayed, never = specs_for(["agent+delay15", "detectors+noanalyst"], [401])
+    assert (delayed.label, delayed.approval_delay_min) == ("agent+delay15", 15.0)
+    assert (never.label, never.approval_delay_min) == ("detectors+noanalyst", None)
+    assert RunSpec(mode="agent", seed=1).label == "agent"  # approvals at once keep the old names
+    with pytest.raises(ValueError, match="unknown option"):
+        specs_for(["agent+delay"], [401])
 
 
 def test_seeds_start_on_successive_mondays() -> None:

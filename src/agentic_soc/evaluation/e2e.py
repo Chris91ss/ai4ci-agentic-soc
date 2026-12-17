@@ -8,6 +8,7 @@ Runs execute in parallel worker processes.
 from __future__ import annotations
 
 import os
+import re
 import statistics
 import tempfile
 import time
@@ -34,6 +35,10 @@ class RunSpec:
     retrain_on_drift: bool = False
     verifier: bool = False
     fast_block: bool = False
+    # Held actions (high impact, or over the limit on automatic actions) are approved by a
+    # stand-in this many simulated minutes after they were held: 0 = at once, None = never
+    # (there is no analyst, so they wait until the run ends).
+    approval_delay_min: float | None = 0.0
     models: str = "models"
     overrides: dict[str, Any] = field(default_factory=dict)
 
@@ -43,11 +48,17 @@ class RunSpec:
         base = self.mode
         if self.mode == "agent" and self.llm != "scripted":
             base = f"agent:{self.llm.split(':', 1)[-1]}"
+        approval = ""
+        if self.approval_delay_min is None:
+            approval = "+noanalyst"
+        elif self.approval_delay_min > 0:
+            approval = f"+delay{self.approval_delay_min:g}"
         return (
             base
             + ("+retrain" if self.retrain_on_drift else "")
             + ("+verifier" if self.verifier else "")
             + ("+fastblock" if self.fast_block else "")
+            + approval
         )
 
     @property
@@ -58,6 +69,20 @@ class RunSpec:
 def seed_start(index: int) -> str:
     """Runs on successive Mondays, so the calendar position of the attack varies too."""
     return (EVAL_START + timedelta(days=7 * index)).isoformat()
+
+
+def approval_key(config: str) -> tuple[str, float]:
+    """A configuration without its approval option, and the minutes until its held actions are
+    approved: 0 at once, inf never (options +delayN and +noanalyst). Sorts the delay runs."""
+    parts, delay = [], 0.0
+    for part in config.split("+"):
+        if re.fullmatch(r"delay\d+(?:\.\d+)?", part):
+            delay = float(part.removeprefix("delay"))
+        elif part == "noanalyst":
+            delay = float("inf")
+        else:
+            parts.append(part)
+    return "+".join(parts), delay
 
 
 def run_one(spec: RunSpec) -> dict[str, Any]:
@@ -86,6 +111,8 @@ def run_one(spec: RunSpec) -> dict[str, Any]:
             retrain_on_drift=spec.retrain_on_drift,
             verifier=spec.verifier,
             fast_block=spec.fast_block,
+            auto_approve=spec.approval_delay_min is not None,
+            approval_delay_s=(spec.approval_delay_min or 0.0) * 60,
         )  # type: ignore[arg-type]
         runner = InProcessRun(sim, ModelRegistry(spec.models).load_set(), pipeline_config, store)
         outcome = runner.run()
@@ -295,56 +322,77 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def compare(rows: list[dict[str, Any]], reference: str = "agent") -> dict[str, Any]:
-    """Paired Wilcoxon signed-rank tests of the reference configuration against each other one."""
+PAIRED_METRICS = (
+    "false_containments",
+    "furthest_stage_index",
+    "exfil_gb",
+    "mttc_min",
+    "incidents",
+)
+
+
+def _paired(
+    by: dict[tuple[str, int], dict[str, Any]], reference: str, other: str
+) -> dict[str, Any]:
     from scipy.stats import wilcoxon
 
-    by = {(r["config"], r["seed"]): r for r in rows if "error" not in r}
     seeds = sorted({seed for config, seed in by if config == reference})
-    out: dict[str, Any] = {}
-    for other in sorted({config for config, _ in by if config != reference}):
-        pairs = [(by[(reference, s)], by[(other, s)]) for s in seeds if (other, s) in by]
-        tests = {}
-        for metric in (
-            "false_containments",
-            "furthest_stage_index",
-            "exfil_gb",
-            "mttc_min",
-            "incidents",
-        ):
-            a = [x[metric] for x, y in pairs if x[metric] is not None and y[metric] is not None]
-            b = [y[metric] for x, y in pairs if x[metric] is not None and y[metric] is not None]
-            diffs = [p - q for p, q in zip(a, b, strict=True)]
-            if len(diffs) >= 5 and any(diffs):
-                result = wilcoxon(a, b, zero_method="zsplit")
-                tests[metric] = {
-                    "n": len(diffs),
-                    "median_difference": _median(diffs),
-                    "p_value": round(float(result.pvalue), 4),
-                }
-            else:
-                tests[metric] = {
-                    "n": len(diffs),
-                    "median_difference": _median(diffs) if diffs else None,
-                    "p_value": None,
-                }
-        out[f"{reference}_vs_{other}"] = tests
-    return out
+    pairs = [(by[(reference, s)], by[(other, s)]) for s in seeds if (other, s) in by]
+    tests = {}
+    for metric in PAIRED_METRICS:
+        a = [x[metric] for x, y in pairs if x[metric] is not None and y[metric] is not None]
+        b = [y[metric] for x, y in pairs if x[metric] is not None and y[metric] is not None]
+        diffs = [p - q for p, q in zip(a, b, strict=True)]
+        if len(diffs) >= 5 and any(diffs):
+            result = wilcoxon(a, b, zero_method="zsplit")
+            tests[metric] = {
+                "n": len(diffs),
+                "median_difference": _median(diffs),
+                "p_value": round(float(result.pvalue), 4),
+            }
+        else:
+            tests[metric] = {
+                "n": len(diffs),
+                "median_difference": _median(diffs) if diffs else None,
+                "p_value": None,
+            }
+    return tests
+
+
+def compare(rows: list[dict[str, Any]], reference: str = "agent") -> dict[str, Any]:
+    """Paired Wilcoxon signed-rank tests of the reference configuration against each other one."""
+    by = {(r["config"], r["seed"]): r for r in rows if "error" not in r}
+    others = sorted({config for config, _ in by if config != reference})
+    return {f"{reference}_vs_{other}": _paired(by, reference, other) for other in others}
+
+
+def compare_pairs(rows: list[dict[str, Any]], pairs: list[tuple[str, str]]) -> dict[str, Any]:
+    """Paired tests of chosen pairs, e.g. each configuration against itself with a delay."""
+    by = {(r["config"], r["seed"]): r for r in rows if "error" not in r}
+    return {f"{a}_vs_{b}": _paired(by, a, b) for a, b in pairs}
 
 
 def specs_for(
     modes: list[str], seeds: list[int], hours: float = 48.0, models: str = "models", **kwargs: Any
 ) -> list[RunSpec]:
-    """``modes``: agent, detectors or rules, optionally with options such as agent+fastblock."""
+    """``modes``: agent, detectors or rules, optionally with options such as agent+fastblock,
+    agent+delay15 (held actions approved after 15 minutes) or agent+noanalyst (never)."""
     options = {"fastblock": "fast_block", "verifier": "verifier"}
     specs = []
     for i, seed in enumerate(seeds):
         for config in modes:
             mode, *extra = config.split("+")
-            unknown = [o for o in extra if o not in options]
-            if unknown:
-                raise ValueError(f"unknown option {unknown[0]!r} in {config!r}")
-            flags = {options[o]: True for o in extra}
+            flags: dict[str, Any] = {}
+            for option in extra:
+                delay = re.fullmatch(r"delay(\d+(?:\.\d+)?)", option)
+                if option in options:
+                    flags[options[option]] = True
+                elif delay:
+                    flags["approval_delay_min"] = float(delay.group(1))
+                elif option == "noanalyst":
+                    flags["approval_delay_min"] = None
+                else:
+                    raise ValueError(f"unknown option {option!r} in {config!r}")
             specs.append(RunSpec(mode=mode, seed=seed, hours=hours, start=seed_start(i),
                                  models=models, **(kwargs | flags)))  # fmt: skip
     return specs

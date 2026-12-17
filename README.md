@@ -263,6 +263,7 @@ uv run soc evaluate models                           # M1-M3 on the held-out tes
 uv run soc evaluate m3-variants                      # M3 with its window features (ablation)
 uv run soc evaluate e2e --seeds 401-410              # agent vs both baselines
 uv run soc evaluate e2e --modes agent+fastblock      # ... and with the spray blocked before triage
+uv run soc evaluate approvals                        # held actions approved after 5, 15, 30 min or never
 uv run soc evaluate llm --seeds 401-403              # the agent on gpt-oss:20b
 uv run soc evaluate llm --seeds 401-403 --verifier   # ... with the evidence verifier
 uv run soc evaluate s1 --seeds 301-303               # S1, with and without retraining
