@@ -4,6 +4,7 @@
 //   docs/assets/incident.png    an incident: its risk, techniques, entities and alert lanes
 //   docs/assets/trace.png       the agent's investigation of that incident, tool call by tool call
 //   docs/assets/evaluation.png  the agent against the two baselines, over ten seeds
+//   docs/assets/review.png      human review: held actions approved after a delay or never, apart from the rest
 //   docs/assets/drift.png       scenario S1: false alerts after the move to remote work, with and without retraining
 //   docs/assets/queue.png       the incident queue                                         (gallery: the console
 //   docs/assets/evidence.png    the evidence behind the agent's verdict, filterable        without the sidebar)
@@ -185,6 +186,12 @@ if (wanted("shots")) {
   await rest();
   await page.screenshot({ path: join(assets, "evaluation.png") });
   console.log("docs/assets/evaluation.png");
+
+  await clickText('[role="tab"]', "Human review");
+  await waitFor("Approval delay");
+  await sleep(1800);
+  await rest();
+  await shotMain("review.png");
 
   await clickText('[role="tab"]', "Drift (S1)");
   await waitFor("Seed 301");

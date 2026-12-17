@@ -181,10 +181,10 @@ The evaluation also uses a scripted analyst: a deterministic expert system that 
 The report with every table and the raw numbers is in [docs/evaluation](docs/evaluation/README.md), and on the console's Evaluation page.
 
 <p align="center">
-  <img src="docs/assets/evaluation.png" width="857" alt="The evaluation page: over ten seeds each, the agent stopped 10 of 10 intrusions with 0 false containments, detectors with playbooks 10 of 10 with 46, and Sigma-style rules 10 of 10 with 33; median times to detect and contain, exfiltrated data, incidents and actions per run">
+  <img src="docs/assets/evaluation.png" width="857" alt="The evaluation page: over ten seeds each, the agent stopped 10 of 10 intrusions with 0 false containments, detectors with playbooks 10 of 10 with 46, and Sigma-style rules 10 of 10 with 33; median times to detect and contain, exfiltrated data, incidents and actions per run, and the actions each held for approval, all approved automatically">
 </p>
 
-**End to end: ten seeds of 48 hours, the same attacks for every configuration.** Every configuration stopped every intrusion before exfiltration, at very different costs:
+**End to end: ten seeds of 48 hours, the same attacks for every configuration.** There is no analyst in these runs, so every action that needs one was approved automatically and at once; [human review](#human-review) below shows what changes when it waits. Every configuration stopped every intrusion before exfiltration, at very different costs:
 
 | | Agent (scripted analyst) | Detectors + playbooks | Rules + playbooks | Agent + fast block |
 | --- | --- | --- | --- | --- |
@@ -217,6 +217,27 @@ The agent's 73 containment actions all hit the attacker (action correctness 1.00
 </p>
 
 **What the numbers leave open.** Everything runs on one simulated company and one campaign, whose look-alikes were written by the same team that wrote the detectors; the default calibration of benign activity is hand-set priors shaped like the LANL data, and `soc calibrate` refits it from the public datasets, which are not redistributed here. The ten-seed comparison uses the scripted analyst; the local LLM ran on three seeds, too few to test, and on a laptop GPU, so its latency, not its reasoning alone, shapes the time to contain. The detectors' test weeks come from the same simulator as their training weeks.
+
+### Human review
+
+All the results above come from runs without an analyst, where every action that needs one was approved automatically and at once. In 7 of the agent's 10 runs the attack was stopped by isolating a host, an action that outside the evaluation waits for an analyst. The baselines had isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host. An analyst could have rejected those, but the rest of their false containments (37 and 24) are blocked addresses and revoked sessions, which never wait for anyone, so the agent's lead in false containments does not come from the automatic approvals.
+
+**Approval delay.** The same ten seeds again, with a stand-in that approves every held action 5, 15 or 30 minutes after it was held, or never, as if no analyst were on duty:
+
+| Held actions approved | at once | after 5 min | after 15 min | after 30 min | never |
+| --- | --- | --- | --- | --- | --- |
+| Agent: stopped before exfiltration | 10/10 | 10/10 | 10/10 | 10/10 | 3/10 |
+| Agent: furthest stage (mean of 9) | 4.4 | 4.4 | 4.5 | 4.7 | 7.0 |
+| Detectors + playbooks: stopped before exfiltration | 10/10 | 10/10 | 10/10 | 10/10 | 10/10 |
+| Detectors + playbooks: furthest stage | 3.4 | 3.4 | 3.4 | 3.5 | 4.6 |
+
+Up to half an hour the delay changes little: every attack was still stopped before exfiltration. With the agent the attacker reached credential access in 3 more runs at 30 minutes, which is not a significant change (p = 0.25). Without an analyst it is different. The agent's isolations were never approved, and the attacker exfiltrated data in 7 of 10 runs, 2.0 GB a run on average (p = 0.016). The playbooks still stopped all ten with blocks and revokes, which do not wait, although the attacker got as far as collection in 4 of them. The agent is more careful about what it contains, so it needs the analyst more.
+
+**Analyst sessions.** The stand-in approves everything, so it measures the response time but not the decisions. For those, each of us will play the analyst in the live demo (`soc demo --pause-for-approval`), approving or rejecting every held action without seeing the ground truth while the clock waits, and `soc evaluate review` scores the decisions and the response times. The sessions are planned for 21-27 December; they get their own table in the report and on the console's Human review tab.
+
+<p align="center">
+  <img src="docs/assets/review.png" width="857" alt="The Human review tab of the evaluation page: how far the attacker got with the agent and with the detectors and playbooks when held actions are approved at once, after 5, 15 or 30 minutes, or never; the three steps of an analyst session; and the first rows of the approval delay runs">
+</p>
 
 ## Running it
 
