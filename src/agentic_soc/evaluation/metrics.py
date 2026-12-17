@@ -8,14 +8,23 @@
 - Triage: alert-to-incident reduction; for the agent, verdict precision/recall/F1 on the
   incidents it decided (an incident is an attack if any of its alerts holds a malicious event),
   correctness of its actions, invalid tool-call rate and latency.
+- Approvals: the actions that needed an analyst's approval (high impact, or held by the limit on
+  automatic actions) and what happened to them, and whether the attack was stopped by an action
+  that needs approval. Unattended runs approve them automatically, at once or after a delay.
 """
 
 from __future__ import annotations
 
 import statistics
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
+
+from agentic_soc.schemas import ACTION_IMPACT
+
+# Who approves held actions when no analyst does: the policy gate at once, or a stand-in after a delay.
+AUTOMATIC_APPROVERS = {"policy:auto", "auto-analyst"}
 
 STAGES = [
     "spray",
@@ -63,6 +72,60 @@ def prf(tp: int, fp: int, fn: int) -> dict[str, float | None]:
     return {"precision": precision, "recall": recall, "f1": f1, "tp": tp, "fp": fp, "fn": fn}
 
 
+def needs_approval(action: Any) -> bool:
+    """Whether the action had to wait for an analyst's approval: high-impact actions, and actions
+    the limit on automatic actions held. Actions an analyst asks for run at once."""
+    if action.requested_by == "analyst" or action.status == "denied":
+        return False
+    return (
+        ACTION_IMPACT[action.type] == "high"
+        or action.approved_by == "auto-analyst"
+        or action.status in {"pending_approval", "rejected"}
+    )
+
+
+def stopped_by(row: dict[str, Any]) -> list[str] | None:
+    """The containment actions that stopped the attack. Runs recorded before the simulator listed
+    them only have the stall reason, which names the action in most cases (None: unknown)."""
+    if "stopped_by" in row:
+        return list(row["stopped_by"] or [])
+    reason = row.get("stall_reason") or ""
+    for word, action in (("isolated", "isolate_host"), ("disabled", "disable_account"),
+                         ("blocked", "block_ip")):  # fmt: skip
+        if word in reason:
+            return [action]
+    return None if "compromised account" in reason else []
+
+
+def stopped_by_approved_action(row: dict[str, Any]) -> bool | None:
+    """Whether an action that needs an analyst's approval stopped the attack."""
+    actions = stopped_by(row)
+    if actions is None:
+        return None
+    return row.get("campaign_status", "stalled") == "stalled" and any(
+        ACTION_IMPACT.get(a) == "high" for a in actions
+    )
+
+
+def approval_metrics(
+    actions: list[Any], on_attack: Callable[[Any], bool], cfg: Any
+) -> dict[str, Any]:
+    held = [a for a in actions if needs_approval(a)]
+    approved = [a for a in held if a.status == "executed"]
+    return {
+        # automatic: nobody decides (at once or after delay_min); analyst: held actions wait for one
+        "approval": "automatic" if cfg.auto_approve else "analyst",
+        "delay_min": round(cfg.approval_delay_s / 60, 1) if cfg.auto_approve else None,
+        "needed": len(held),
+        "approved": len(approved),
+        "approved_automatically": sum(a.approved_by in AUTOMATIC_APPROVERS for a in approved),
+        "approved_on_attack": sum(on_attack(a) for a in approved),
+        "rejected": sum(a.status == "rejected" for a in held),
+        "waiting": sum(a.status == "pending_approval" for a in held),
+        "by_type": dict(Counter(a.type for a in approved)),
+    }
+
+
 def run_metrics(outcome: Any, labels: set[str]) -> dict[str, Any]:
     """``outcome``: a RunOutcome; ``labels``: ids of the malicious events of the run."""
     truth = outcome.truth
@@ -103,6 +166,7 @@ def run_metrics(outcome: Any, labels: set[str]) -> dict[str, Any]:
         "campaign_start": campaign.get("start"),
         "campaign_status": campaign.get("status"),
         "stall_reason": campaign.get("stall_reason"),
+        "stopped_by": list(campaign.get("stopped_by") or []),
         "furthest_stage": furthest,
         "furthest_stage_index": STAGES.index(furthest) + 1 if furthest else 0,
         "detected": first_alert is not None,
@@ -118,6 +182,9 @@ def run_metrics(outcome: Any, labels: set[str]) -> dict[str, Any]:
         "actions_on_attack": len(on_attack),
         "false_containments": len(false),
         "false_containments_by_type": dict(Counter(a.type for a in false)),
+        "approvals": approval_metrics(
+            list(pipeline.actions.actions.values()), contains_attack, pipeline.cfg
+        ),
         "alerts": n_alerts,
         "incidents": len(incidents),
         "attack_incidents": len(attack_incidents),

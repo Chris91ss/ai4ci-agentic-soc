@@ -140,6 +140,7 @@ class Campaign:
 
         self.compromised: dict[str, datetime] = {}  # user_id -> time the password was found
         self.burned: set[str] = set()
+        self.burned_by: dict[str, str] = {}  # user_id -> the action that made the account unusable
         self.victim: User | None = None
         self.ws: Host | None = None
         self.access_ip: str | None = None
@@ -154,6 +155,7 @@ class Campaign:
         self.exfil_blocked = 0.0
         self.status = "pending" if self.cfg.enabled else "disabled"
         self.stall_reason: str | None = None
+        self.stopped_by: list[str] = []  # the containment actions behind the stall, if any
         self.stage_times: dict[str, datetime] = {}
         self.pivots: list[dict[str, str]] = []
         self.used_ips: set[str] = set()
@@ -196,9 +198,11 @@ class Campaign:
     def _mark(self, stage: str, t: datetime) -> None:
         self.stage_times.setdefault(stage, t)
 
-    def _stall(self, t: datetime, reason: str) -> list[SimEvent]:
+    def _stall(self, t: datetime, reason: str, by: tuple[str, ...] = ()) -> list[SimEvent]:
+        """``by``: the containment actions that stopped the attack (none if it failed by itself)."""
         if self.status in {"pending", "active"}:
             self.status, self.stall_reason = "stalled", reason
+            self.stopped_by = sorted(set(by))
             self.stage_times.setdefault("stalled", t)
             self._agenda = [task for task in self._agenda if task.name == "beacon"]
             heapq.heapify(self._agenda)
@@ -248,9 +252,11 @@ class Campaign:
 
     def _lost_control(self, t: datetime, stage: str) -> list[SimEvent]:
         if self.ws is not None and self._isolated(self.ws, t):
-            return self._stall(t, f"foothold {self.ws.host_id} isolated before {stage}")
+            return self._stall(
+                t, f"foothold {self.ws.host_id} isolated before {stage}", ("isolate_host",)
+            )
         if self.ws is not None and self.ws.host_id in self.implants and not self.c2_alive:
-            return self._stall(t, f"C2 infrastructure blocked before {stage}")
+            return self._stall(t, f"C2 infrastructure blocked before {stage}", ("block_ip",))
         self._schedule(t + self._gap(10, 30), "access", resume=stage)
         return []
 
@@ -375,12 +381,16 @@ class Campaign:
         c = self.control
         ips = [ip for ip in self.access_ips if not c.is_blocked(ip, t)]
         if not ips:
-            return self._stall(t, f"access infrastructure blocked before {resume}")
+            return self._stall(t, f"access infrastructure blocked before {resume}", ("block_ip",))
         ip = ips[0]
         label = self._label("initial_access", "T1078")
         candidates = [uid for uid in self.compromised if uid not in self.burned]
         if not candidates:
-            return self._stall(t, f"no usable compromised account before {resume}")
+            return self._stall(
+                t,
+                f"no usable compromised account before {resume}",
+                tuple(self.burned_by.values()),
+            )
         uid = candidates[0]
         user = self.ent.users_by_id[uid]
         self.used_ips.add(ip)
@@ -392,6 +402,9 @@ class Campaign:
             reason = "mfa_denied"  # revocation demands MFA, which the attacker cannot pass
         if reason:
             self.burned.add(uid)
+            self.burned_by[uid] = (
+                "disable_account" if reason == "account_disabled" else "revoke_sessions"
+            )
             self._schedule(t + self._gap(10, 30), "access", resume=resume)
             return [self.si.make(t, user.upn, ip, "vpn", "vpn", "password", "failure",
                                  source="vpn-legacy", failure_reason=reason,
@@ -415,7 +428,9 @@ class Campaign:
         if self.ws is None or self.victim is None or not self._session_alive(t):
             return self._lost_control(t, then)
         if self._isolated(self.ws, t):
-            return self._stall(t, f"foothold {self.ws.host_id} isolated before {then}")
+            return self._stall(
+                t, f"foothold {self.ws.host_id} isolated before {then}", ("isolate_host",)
+            )
         ws, user = self.ws, self.victim
         label = self._label("initial_access", "T1021.001")
         size = self._u(2e7, 8e7)
@@ -499,7 +514,9 @@ class Campaign:
         if self.control.is_blocked(c2, t):
             self._note_block(c2, t, threshold=1)
             if not self.c2_alive:
-                return events + self._stall(t, "C2 infrastructure blocked before execution")
+                return events + self._stall(
+                    t, "C2 infrastructure blocked before execution", ("block_ip",)
+                )
             self._schedule(t + self._gap(10, 30), "execution")
             return events
         dll = f"C:\\Users\\{account}\\AppData\\Local\\Temp\\{self._rand_name()}.dll"
@@ -587,7 +604,12 @@ class Campaign:
             failed = self.si.make(t, principal, ws_ip, self.staging.role, "network", "ntlm", "failure",
                                   source="dc", failure_reason="account_disabled",
                                   dst_host=self.staging.host_id, label=smb)  # fmt: skip
-            return [failed, *self._stall(t, "privileged account disabled before lateral movement")]
+            return [
+                failed,
+                *self._stall(
+                    t, "privileged account disabled before lateral movement", ("disable_account",)
+                ),
+            ]
         self._mark("lateral_movement", t)
         events: list[SimEvent] = []
         tt = t
@@ -613,7 +635,9 @@ class Campaign:
             tt += self._gap(2, 6)
         staging = self.staging
         if self._isolated(staging, tt):
-            return events + self._stall(tt, "staging host isolated during lateral movement")
+            return events + self._stall(
+                tt, "staging host isolated during lateral movement", ("isolate_host",)
+            )
         size = self._u(1e7, 5e7)
         events += [
             self.si.make(tt, principal, ws_ip, "rdp", "remote_interactive", "kerberos", source="dc",
@@ -633,7 +657,8 @@ class Campaign:
             return []
         staging, admin = self.staging, self.admin
         if staging is None or admin is None or self._isolated(staging, t):
-            return self._stall(t, "staging host isolated before collection")
+            by = ("isolate_host",) if self._isolated(staging, t) else ()
+            return self._stall(t, "staging host isolated before collection", by)
         if not self._can_operate_ws(t):
             return self._lost_control(t, "collection")
         if self.control.is_disabled(admin, t):
@@ -641,7 +666,12 @@ class Campaign:
                                   "remote_interactive", "kerberos", "failure", source="dc",
                                   failure_reason="account_disabled", dst_host=staging.host_id,
                                   label=self._label("collection", "T1560.001"))  # fmt: skip
-            return [failed, *self._stall(t, "privileged account disabled before collection")]
+            return [
+                failed,
+                *self._stall(
+                    t, "privileged account disabled before collection", ("disable_account",)
+                ),
+            ]
         self._mark("collection", t)
         collection = self._label("collection", "T1560.001")
         c2_label = self._label("command_and_control", "T1071.001")
@@ -705,13 +735,14 @@ class Campaign:
             return []
         staging = self.staging
         if staging is None or not self._implant_alive(staging, t):
+            by: tuple[str, ...] = ()
             if staging is not None and self._isolated(staging, t):
-                reason = "staging host isolated"
+                reason, by = "staging host isolated", ("isolate_host",)
             elif not self.c2_alive:
-                reason = "C2 infrastructure blocked"
+                reason, by = "C2 infrastructure blocked", ("block_ip",)
             else:
                 reason = "no C2 channel on the staging host"
-            return self._stall(t, f"{reason} before exfiltration")
+            return self._stall(t, f"{reason} before exfiltration", by)
         c2 = self.c2_ips[self.c2_index]
         chunk = self._u(8e7, 2.5e8)
         event = self.fl.make(t, staging.static_ip or "", c2, self.c2_port, chunk, chunk * 0.002,
@@ -729,7 +760,10 @@ class Campaign:
         elif self.c2_alive:
             self._schedule(t + self._gap(1, 4), "exfiltration")
         else:
-            return [event, *self._stall(t, "C2 infrastructure blocked during exfiltration")]
+            return [
+                event,
+                *self._stall(t, "C2 infrastructure blocked during exfiltration", ("block_ip",)),
+            ]
         return [event]
 
     # ------------------------------------------------------------------ ground truth
@@ -741,6 +775,7 @@ class Campaign:
             "campaign_id": self.id,
             "status": self.status,
             "stall_reason": self.stall_reason,
+            "stopped_by": self.stopped_by,
             "start": iso(self.start),
             "stage_times": {
                 k: iso(v) for k, v in sorted(self.stage_times.items(), key=lambda kv: kv[1])

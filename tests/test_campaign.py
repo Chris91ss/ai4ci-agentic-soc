@@ -140,6 +140,7 @@ def test_spray_blocked_without_pivot_stalls() -> None:
     truth = campaign.truth()
     assert truth["status"] == "stalled"
     assert truth["stall_reason"] == "password spray found no valid account"
+    assert truth["stopped_by"] == []  # the attack failed by itself; no containment stopped it
     assert truth["exfil_bytes"] == 0 and truth["entities"]["hosts"] == []
 
 
@@ -151,6 +152,7 @@ def test_isolating_the_foothold_stops_the_campaign() -> None:
     events, _ = run(campaign, start=t)
     truth = campaign.truth()
     assert truth["status"] == "stalled" and "isolated" in truth["stall_reason"]
+    assert truth["stopped_by"] == ["isolate_host"]
     assert truth["exfil_bytes"] == 0
     ws_ip = campaign.ent.dhcp_ip(ws, t)
     assert not [e for e in events if e.stream == "flow" and e.payload["src_ip"] == ws_ip]
@@ -173,6 +175,7 @@ def test_blocking_c2_rotates_then_stalls() -> None:
     events, _ = run(campaign, start=t)
     truth = campaign.truth()
     assert truth["status"] == "stalled" and "C2" in truth["stall_reason"]
+    assert truth["stopped_by"] == ["block_ip"]
     assert truth["exfil_bytes"] == 0
     blocked = [e for e in events if e.stream == "flow" and e.payload["fw_action"] == "blocked"]
     assert blocked and len(truth["c2_ips"]) == 3
@@ -186,6 +189,7 @@ def test_disabling_the_harvested_admin_stops_lateral_movement() -> None:
     truth = campaign.truth()
     assert truth["status"] == "stalled"
     assert truth["stall_reason"] == "privileged account disabled before lateral movement"
+    assert truth["stopped_by"] == ["disable_account"]
     assert "lateral_movement" not in truth["stage_times"]
     failures = [
         e

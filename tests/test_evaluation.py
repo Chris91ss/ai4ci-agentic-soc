@@ -9,7 +9,7 @@ import pytest
 
 from agentic_soc.evaluation import STAGES, aggregate, compare, render, run_metrics
 from agentic_soc.evaluation.e2e import RunSpec, seed_start, specs_for
-from agentic_soc.evaluation.metrics import percentile, prf
+from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
 
 START = datetime(2026, 3, 16, 10, tzinfo=UTC)
 
@@ -30,7 +30,7 @@ def _outcome(actions: list[SimpleNamespace]) -> SimpleNamespace:
         store=SimpleNamespace(list_alerts=lambda **_: []),
         actions=SimpleNamespace(actions={a.action_id: a for a in actions}),
         correlation=SimpleNamespace(incidents={}, alert_incident={}),
-        cfg=SimpleNamespace(mode="detectors"),
+        cfg=SimpleNamespace(mode="detectors", auto_approve=True, approval_delay_s=0.0),
         stats={"events": 100},
         decisions=[],
         log=[],
@@ -38,9 +38,10 @@ def _outcome(actions: list[SimpleNamespace]) -> SimpleNamespace:
     return SimpleNamespace(truth={"campaign": campaign, "run": {"seed": 1}}, pipeline=pipeline)
 
 
-def _action(target: str, at: datetime, status: str = "executed") -> SimpleNamespace:
-    return SimpleNamespace(action_id=f"A-{target}-{at:%H%M}", type="revoke_sessions", target=target,
-                           status=status, executed_at=at, requested_by="playbook")  # fmt: skip
+def _action(target: str, at: datetime, status: str = "executed", **fields) -> SimpleNamespace:
+    action = {"action_id": f"A-{target}-{at:%H%M}", "type": "revoke_sessions", "target": target,
+              "status": status, "executed_at": at, "requested_by": "playbook", "approved_by": "policy:auto"}  # fmt: skip
+    return SimpleNamespace(**(action | fields))
 
 
 def test_containment_counts_only_after_the_campaign_started() -> None:
@@ -59,6 +60,37 @@ def test_containment_counts_only_after_the_campaign_started() -> None:
     assert row["stopped_before_exfiltration"]
 
 
+def test_approvals_count_the_actions_that_waited_for_an_analyst() -> None:
+    at = START + timedelta(minutes=20)
+    actions = [
+        _action("WS-0001", at, type="isolate_host"),  # high impact, approved at once by the gate
+        _action("alice", at),  # low impact: runs at once without an approval
+        _action(
+            "203.0.113.9", at, type="block_ip", approved_by="auto-analyst"
+        ),  # over the hourly limit
+        _action("WS-0002", at, type="isolate_host", status="pending_approval", approved_by=None),
+        _action("bob", at, type="disable_account", status="denied", approved_by=None),
+        _action("WS-0003", at, type="isolate_host", requested_by="analyst", approved_by="analyst"),
+    ]
+    approvals = run_metrics(_outcome(actions), set())["approvals"]
+    assert (approvals["needed"], approvals["approved"], approvals["waiting"]) == (3, 2, 1)
+    assert approvals["approved_on_attack"] == 2 and approvals["approval"] == "automatic"
+    assert approvals["by_type"] == {"isolate_host": 1, "block_ip": 1}
+
+
+def test_what_stopped_the_attack() -> None:
+    assert stopped_by_approved_action(
+        {"stopped_by": ["isolate_host"], "campaign_status": "stalled"}
+    )
+    assert stopped_by_approved_action({"stopped_by": ["block_ip", "revoke_sessions"]}) is False
+    # Runs recorded before the simulator listed the actions: the stall reason names most of them.
+    isolated = {"stall_reason": "foothold WS-0187 isolated before credential_access"}
+    assert stopped_by_approved_action(isolated) is True
+    assert stopped_by_approved_action({"stall_reason": "C2 infrastructure blocked"}) is False
+    revoked_or_disabled = {"stall_reason": "no usable compromised account before discovery"}
+    assert stopped_by_approved_action(revoked_or_disabled) is None
+
+
 def test_decisions_on_merged_incidents_count_for_the_survivor() -> None:
     outcome = _outcome([])
     pipeline = outcome.pipeline
@@ -69,7 +101,7 @@ def test_decisions_on_merged_incidents_count_for_the_survivor() -> None:
     pipeline.correlation = SimpleNamespace(
         incidents={"INC-2": survivor}, alert_incident={"AL-1": "INC-2"}
     )
-    pipeline.cfg = SimpleNamespace(mode="agent")
+    pipeline.cfg.mode = "agent"
     pipeline.log = [{"kind": "merge", "incident_id": "INC-2", "merged": "INC-3"},
                     {"kind": "merge", "incident_id": "INC-3", "merged": "INC-4"}]  # fmt: skip
 
@@ -136,6 +168,7 @@ def test_report_renders_every_section() -> None:
     text = render(results)
     assert "# " in text and "results.json" in text
     assert "Agent" in text and "rules" in text.lower()
+    assert "approved automatically and at once" in text and "## Human review" not in text
 
 
 def test_seeds_start_on_successive_mondays() -> None:

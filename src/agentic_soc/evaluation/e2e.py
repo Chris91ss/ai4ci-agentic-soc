@@ -18,7 +18,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from agentic_soc.evaluation.metrics import percentile, prf
+from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
 
 EVAL_START = datetime(2026, 3, 16, tzinfo=UTC)  # a Monday after the dataset's test weeks
 
@@ -254,7 +254,20 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "incidents_mean": _mean([r["incidents"] for r in runs]),
             "alert_reduction_mean": _mean([r["alert_reduction"] for r in runs]),
             "wall_s_mean": _mean([r["wall_s"] for r in runs]),
+            "stopped_by_approved_action": sum(stopped_by_approved_action(r) is True for r in runs),
         }
+        approvals = [r["approvals"] for r in runs if r.get("approvals")]
+        if approvals:
+            summary["approvals"] = {
+                "runs": len(approvals),
+                "needed_mean": _mean([a["needed"] for a in approvals]),
+                "approved": sum(a["approved"] for a in approvals),
+                "approved_on_attack": sum(a["approved_on_attack"] for a in approvals),
+                "waiting": sum(a["waiting"] for a in approvals),
+                "waiting_mean": _mean([a["waiting"] for a in approvals]),
+                "rejected": sum(a["rejected"] for a in approvals),
+                "by_type": dict(sum((Counter(a["by_type"]) for a in approvals), Counter())),
+            }
         agents = [r["agent"] for r in runs if r.get("agent")]
         if agents:
             tp = sum(a["verdict"]["tp"] for a in agents)

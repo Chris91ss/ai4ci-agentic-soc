@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
 from typing import Any
+
+from agentic_soc.evaluation.metrics import stopped_by_approved_action
 
 CONFIG_NAMES = {
     "agent": "Agent (scripted analyst) + M1-M3",
@@ -12,6 +15,13 @@ CONFIG_NAMES = {
     "rules": "Rules + playbooks",
     "agent+retrain": "Agent, M1 retrained on drift",
 }
+
+AUTOMATIC = (
+    "There is no analyst in these runs. Every action that needs an analyst's approval (disabling an "
+    "account, isolating a host, and any action over the limit of 12 automatic actions an hour) was "
+    "approved automatically and at once, so these results do not measure analyst decisions or response "
+    "time."
+)
 
 
 def _name(config: str) -> str:
@@ -176,6 +186,31 @@ def _s2(variants: list[dict[str, Any]]) -> str:
     return table + "\n\n" + shed
 
 
+def _approvals(runs: list[dict[str, Any]], order: list[str]) -> str:
+    """What the automatic approvals did in each configuration's runs."""
+    rows = []
+    for config in order:
+        rs = [r for r in runs if r.get("config") == config and "error" not in r]
+        if not rs:
+            continue
+        counted = [r["approvals"] for r in rs if r.get("approvals")]
+        stopped = [stopped_by_approved_action(r) for r in rs]
+        unknown = sum(s is None for s in stopped)
+        types: dict[str, int] = {}
+        for a in counted:
+            for kind, n in a["by_type"].items():
+                types[kind] = types.get(kind, 0) + n
+        rows.append([_name(config), str(len(rs)),
+                     _fmt(statistics.fmean(a["needed"] for a in counted)) if counted else "–",
+                     str(sum(a["approved"] for a in counted)) if counted else "–",
+                     ", ".join(f"{k} {v}" for k, v in sorted(types.items())) or "–",
+                     str(sum(a["approved_on_attack"] for a in counted)) if counted else "–",
+                     f"{sum(s is True for s in stopped)} of {len(rs)}"
+                     + (f" ({unknown} unknown)" if unknown else "")])  # fmt: skip
+    return _table(["Configuration", "Runs", "Actions needing approval (mean per run)", "Approved automatically",
+                   "By type", "…on the attacker", "Attacks stopped by an action that needs approval"], rows)  # fmt: skip
+
+
 def render(results: dict[str, Any]) -> str:
     parts = ["# Evaluation", "",
              f"Generated {results.get('generated', '')}. Raw numbers: [results.json](results.json).", ""]  # fmt: skip
@@ -192,7 +227,9 @@ def render(results: dict[str, Any]) -> str:
                   "company (org_seed 7), one attack per run, on weeks after the dataset's test weeks. Times are "
                   "measured from the start of the attack; MTTD counts window and delivery delays, MTTC is the first "
                   "executed action on an entity the attacker used, after the attack started. False containments "
-                  "are executed actions on anything else, or on a future victim before the attack.", "", _e2e(e2e["summary"], configs), ""]  # fmt: skip
+                  "are executed actions on anything else, or on a future victim before the attack.", "",
+                  AUTOMATIC, "", _e2e(e2e["summary"], configs), "",
+                  "Approvals in these runs:", "", _approvals(e2e["runs"], configs), ""]  # fmt: skip
         if e2e.get("tests"):
             parts += [
                 "Paired comparisons over the same seeds (Wilcoxon signed-rank):",
@@ -203,8 +240,13 @@ def render(results: dict[str, Any]) -> str:
         parts += ["### Triage agent", "", _agent(e2e["summary"]), ""]
     if "llm" in results:
         llm = results["llm"]
-        parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", _e2e(llm["summary"], list(llm["summary"])), "",
-                  _agent(llm["summary"]), ""]  # fmt: skip
+        note = "Approvals as in the end-to-end runs: automatic and at once."
+        if any(not r.get("approvals") for r in llm["runs"] if "error" not in r):
+            note += (" These runs are from before the approvals were counted, so for them only what stopped "
+                     "the attack is known, from the stall reason.")  # fmt: skip
+        parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", note, "",
+                  _e2e(llm["summary"], list(llm["summary"])), "", _agent(llm["summary"]), "",
+                  _approvals(llm["runs"], list(dict.fromkeys(r["config"] for r in llm["runs"]))), ""]  # fmt: skip
     if "s1" in results:
         parts += [
             "## S1: drift (move to remote work over ZTNA)",
@@ -213,13 +255,21 @@ def render(results: dict[str, Any]) -> str:
             "pre-shift peak sign-in volume. Recovered after: hours from the shift until the false-alert "
             "rate over the last three busy hours is back within twice the pre-shift busy-hour rate (or "
             "that rate plus one); – means not within the run. Next day: the rate 24-36 hours after the "
-            "shift, and its ratio to the pre-shift busy-hour rate.",
+            "shift, and its ratio to the pre-shift busy-hour rate. Approvals were automatic and at once, "
+            "as in the end-to-end runs.",
             "",
             _s1(results["s1"]["runs"]),
             "",
+            _approvals(
+                results["s1"]["runs"],
+                list(dict.fromkeys(r["config"] for r in results["s1"]["runs"])),
+            ),
+            "",
         ]
     if "s2" in results:
-        parts += ["## S2: high load (10x event burst)", "", _s2(results["s2"]), ""]
+        parts += ["## S2: high load (10x event burst)", "",
+                  "Approvals were automatic and at once, as in the end-to-end runs.", "",
+                  _s2(results["s2"]), ""]  # fmt: skip
     return "\n".join(parts).rstrip() + "\n"
 
 
