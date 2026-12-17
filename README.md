@@ -33,7 +33,7 @@ Agentic SOC is a Security Operations Center for a simulated company of 200 peopl
 | **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; three seeds on the local LLM |
 | **[Evidence and feedback](#the-console)** | Every verdict stored with the events, detector scores, entity baselines and tool calls it cites, filterable by entity, stream, detector and time; analyst feedback feeds per-detector false-positive statistics | Tests that every cited item exists and that feedback reaches the statistics |
 | **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint and build in CI; this README's images are regenerated from the static build in headless Chrome |
-| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, S1 drift, S2 load, and the local LLM | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
+| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, and the local LLM | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
 
 **Contents:** [Try it](#try-it) · [The console](#the-console) · [How an incident is handled](#how-an-incident-is-handled) · [The simulated enterprise](#the-simulated-enterprise) · [Detectors](#detectors) · [The triage agent](#the-triage-agent) · [Results](#results) · [Running it](#running-it) · [Layout](#repository-layout) · [Tests and CI](#tests-and-ci) · [Credits](#authors-and-credits)
 
@@ -170,7 +170,7 @@ It ends with a decision validated against a JSON Schema: verdict, ATT&CK techniq
 - **Untrusted data is quoted.** Every log field reaches the model wrapped as untrusted data, and text that looks like an instruction is flagged, so a command line cannot steer it.
 - **Dismissals must cite evidence,** and a high-risk incident it dismisses is escalated to an analyst instead.
 - **No hallucinated evidence.** Every evidence ID and action target in a decision must have appeared in a tool result of the conversation; an invalid decision gets two repair attempts with schema-constrained output.
-- **Actions pass a policy gate** with an allow-list and impact levels: revoking sessions and blocking an external address run at once; disabling an account and isolating a host wait for an analyst's approval, auto-approved in unattended evaluation runs. Only an analyst may isolate protected infrastructure (domain controllers, VPN, proxy, EDR, backup, mail), and internal, office and major providers' addresses and service accounts are refused.
+- **Actions pass a policy gate** with an allow-list and impact levels: revoking sessions and blocking an external address run at once; disabling an account and isolating a host wait for an analyst's approval, and so does any action after the first 12 automatic ones in an hour. Only an analyst may isolate protected infrastructure (domain controllers, VPN, proxy, EDR, backup, mail), and internal, office and major providers' addresses and service accounts are refused.
 - **The evidence verifier** (`--verifier`), the RFC's stretch goal, checks each action against the alerts the agent cited before it runs: a blocked address must have sprayed, signed in as a stolen account or be the far end of C2 or exfiltration, and not be a corporate or cloud egress; an account must have been used from attacker-like infrastructure or have run attacker tooling; an isolated host must show late-stage activity or C2. It is deterministic and reads only the cited alerts, never the rationale.
 - **Tool calls are checked.** A call the tools cannot use is rejected with the reason, and the model tries again. The tools also accept what a model tends to write instead: an entity without its `user:`, `host:` or `ip:` prefix, a stream called "sign-in", and a time bound they cannot read, which falls back to the default window with a note in the result.
 
@@ -321,7 +321,7 @@ End-to-end runs are 48-hour closed loops on successive weeks. Each reports the t
 │   ├── evidence/               # evidence bundles and analyst feedback
 │   ├── pipeline/               # the pipeline, in virtual time or live on threads
 │   ├── api/                    # the console API, server-sent events, the static export
-│   ├── evaluation/             # metrics, end to end, model level, S2 load, the report
+│   ├── evaluation/             # metrics, end to end, model level, human review, S2 load, the report
 │   └── cli.py                  # soc
 ├── web/                        # the Next.js console and the README's capture script
 ├── config/                     # the simulator, its calibration, scenarios S1 and S2
@@ -347,7 +347,7 @@ cd web && npm run lint && npm run build   # the console
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| CI | Python | `uv sync --frozen`, ruff, and the 182 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation |
+| CI | Python | `uv sync --frozen`, ruff, and the 195 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
 | CI | Web | `npm ci`, ESLint and the production build of the console |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 

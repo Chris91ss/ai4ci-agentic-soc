@@ -1,6 +1,6 @@
 # Milestone 2: Architecture and implementation plan
 
-**Authors:** Adi, Cristi, Dragos | **Course:** AI4CI | **Date:** November 2026
+**Authors:** Adi, Cristi, Dragos | **Course:** AI4CI | **Date:** November 2026, revised in December after the Milestone 2 feedback
 
 This document describes the architecture of Agentic SOC and our plan until the final presentation. It builds on our proposal, [RFC-0001](../rfc/0001-agentic-soc.md).
 
@@ -140,7 +140,7 @@ flowchart TB
 
 *Figure 3. Response: from an incident to containment.*
 
-Incidents with a risk below 0.5 are only logged. The others wait in the agent's queue, ordered by priority. The agent can only read data and act through the tools of the MCP server. Its actions go through the evidence verifier and the policy gate, and the playbooks' actions go through the policy gate as well. Low-impact actions (revoking sessions, blocking an external IP) run immediately, while high-impact ones (disabling an account, isolating a host) wait for an analyst. Executed actions are published on the `actions` topic, and the simulator applies them. Every step is written to an audit log protected by a hash chain.
+Incidents with a risk below 0.5 are only logged. The others wait in the agent's queue, ordered by priority. The agent can only read data and act through the tools of the MCP server. Its actions go through the evidence verifier and the policy gate, and the playbooks' actions go through the policy gate as well. Low-impact actions (revoking sessions, blocking an external IP) run immediately, while high-impact ones (disabling an account, isolating a host) wait for an analyst. Section 6 lists the exact rules. Executed actions are published on the `actions` topic, and the simulator applies them. Every step is written to an audit log protected by a hash chain.
 
 **Interfaces.**
 
@@ -270,7 +270,7 @@ sequenceDiagram
 
 ## 6. Evaluation
 
-All results are in [docs/evaluation](../evaluation/README.md). The numbers below were measured on 14 November. We will re-run all experiments this week (see the plan).
+All results are in [docs/evaluation](../evaluation/README.md). The numbers below come from the re-run on 20 November (section 8) and from the human review runs on 17 December.
 
 **Baselines.**
 
@@ -279,34 +279,55 @@ All results are in [docs/evaluation](../evaluation/README.md). The numbers below
 
 We compare both with our system, with and without the evidence verifier.
 
+**Which actions need an analyst.** The policy gate checks every action that the agent or a playbook proposes. It runs the action at once, holds it for an analyst, or refuses it. The rules are the same in all experiments and in the live demo:
+
+| Action | Impact | What the gate does | Refused for |
+| --- | --- | --- | --- |
+| Revoke an account's sessions | low | runs it at once | service and system accounts |
+| Block an IP address | low | runs it at once | internal and office addresses, big cloud and SaaS providers |
+| Disable an account | high | holds it for an analyst | service and system accounts |
+| Isolate a host | high | holds it for an analyst | protected servers: domain controllers, EDR, VPN, proxy, monitoring, backup, WSUS and mail |
+
+Three more rules apply. After 12 automatic actions within one hour, every further action is also held for an analyst, so a confused agent cannot lock out half the company. The agent and the playbooks can take at most 6 actions per incident. A protected server can only be isolated when an analyst asks for it, which the console does not offer yet, so in our runs no protected server is ever isolated.
+
 **Evaluation data.**
 
 - Model level: two held-out test periods, 4 days in total.
-- End to end: 10 simulated 48-hour runs (seeds 401-410), each with a different attack timing. All configurations use the same seeds, so we can compare them in pairs with a Wilcoxon signed-rank test. So far the agent was the scripted analyst on all 10 seeds and gpt-oss:20b on 3 of them. There is no analyst in these runs, so high-impact actions are approved automatically.
+- End to end: 10 simulated 48-hour runs (seeds 401-410), each with a different attack timing. All configurations use the same seeds, so we can compare them in pairs with a Wilcoxon signed-rank test. So far the agent was the scripted analyst on all 10 seeds and gpt-oss:20b on 3 of them.
 - S1, drift: 3 runs of 72 hours in which most employees switch to working from home on the second day.
 - S2, load: a run through Redpanda with 10 times the normal event rate for one hour during the attack, once with the normal LLM speed and once with an LLM 4 times slower.
+- Analyst sessions: six live demo runs on seeds 601-606, which none of us has looked at before.
+
+**Human review.** In a real SOC an analyst approves the high-impact actions, so the results also depend on how fast the analyst answers and whether the decision is right. We keep three kinds of results apart, each with its own table in the report:
+
+1. *Automatic approval.* None of the experiments above has an analyst. Every held action is approved automatically and at once, which is the best case for containment, so these results do not measure analyst decisions or response time. Every run also records how many actions needed approval and whether one of them stopped the attack. In the end-to-end runs the action that stopped the attack was the isolation of a host in 7 of the agent's 10 runs. The baselines had their isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host.
+2. *Approval delay.* The 10 end-to-end seeds again, for the agent and for the detectors with playbooks, but a stand-in approves every held action 5, 15 or 30 minutes after it was held, or never (no analyst on duty). This measures what a slow analyst costs. It still does not measure decisions, because the stand-in approves everything.
+3. *Analyst sessions.* Each of us plays the analyst in the live demo twice, once with the agent and once with the detectors and playbooks, without seeing the ground truth, and approves or rejects every held action in the console. The simulation clock stops while an action waits, so a session measures the decisions and the response time, not the attack. A decision is correct when the analyst approves an action on something the attacker used, or rejects an action on anything else.
 
 **Expected outputs.** For each incident: the verdict, the cited evidence, the actions and the agent's full trace. For each run: a summary, the pipeline log and the ground truth of the attack. For each experiment: a JSON file with the results and the report.
 
-**Metrics and first results.**
+**Metrics and results.**
 
 | Level | Metrics | Results so far |
 | --- | --- | --- |
 | Detectors | PR-AUC, recall at 1% false positives, false positives per day, detection delay | PR-AUC 0.996 (M1 per account), 0.979 (M1 per IP), 0.999 (M2), 0.749 (M3) |
-| Agent | verdict precision and recall, correct actions, invalid tool calls, latency | scripted analyst: precision 1.0, recall 0.68; gpt-oss:20b: precision 0.57, recall 0.80, 18% invalid tool calls |
-| End to end | attacks stopped before exfiltration, time to detect and to contain, false containments, alert reduction | all three configurations stopped 10 of 10 attacks; 0 false containments for the agent against 46 and 33 for the baselines; 81% fewer items for the analysts |
+| Agent | verdict precision and recall, correct actions, invalid tool calls, latency | scripted analyst: precision 1.0, recall 0.68; gpt-oss:20b: precision 0.67, recall 0.67, 3.5% invalid tool calls |
+| End to end, automatic approval | attacks stopped before exfiltration, time to detect and to contain, false containments, alert reduction | all three configurations stopped 10 of 10 attacks; 0 false containments for the agent against 46 and 33 for the baselines; 81% fewer items for the analysts |
+| Approval delay | the same, and the actions still waiting at the end of the run | with approvals after up to 30 minutes every attack was still stopped before exfiltration; with no analyst the agent stopped 3 of 10 attacks, the playbooks all 10 |
+| Analyst sessions | correct decisions, wrong approvals and rejections, response time | planned for 21-27 December |
 | S1 (drift) | time to the alarm, false alerts per hour, with and without retraining | alarm after 4 hours; false alerts went from under 1 to about 14 per hour, then back to about 2 with retraining (8 to 10 without) |
-| S2 (load) | stream lag, agent timeouts, circuit breaker | stream lag stayed at about one minute; with the slower LLM, 4 of 15 triages timed out, the playbooks took over and the attack was still stopped |
+| S2 (load) | stream lag, agent timeouts, circuit breaker | stream lag stayed at about one minute; with the slower LLM, 4 of 16 triages timed out, the playbooks took over and the attack was still stopped |
 
-The agent made significantly fewer false containments than both baselines (p = 0.004 and p = 0.002), but it contained the attack about 3 minutes later than the detectors with playbooks.
+The agent made significantly fewer false containments than both baselines (p = 0.004 and p = 0.002), but it contained the attack about 3 minutes later than the detectors with playbooks. This advantage does not come from the automatic approvals: of the baselines' 46 and 33 false containments, only 9 each were isolations that an analyst could have rejected. But the agent depends on the analyst more than the playbooks do. It stops most attacks by isolating a host, which waits for an analyst, while the playbooks block addresses and revoke sessions straight from the alerts, and those actions never wait.
 
 **Failure scenarios.**
 
 - **Prompt injection.** The attacker hides instructions for "AI analysts" in command lines and user agents. Log text reaches the LLM only as quoted data, decisions have to cite evidence, and the gate and verifier are normal code. The injection is part of every simulated attack, and a planned ablation removes the quoting to see how often it succeeds.
 - **The LLM is slow or down.** Timeouts, the queue limit and the circuit breaker hand incidents to the playbooks (tested in S2).
 - **Benign drift.** In S1 the move to remote work makes M1 raise many false alerts, and employees now connect through a new cloud (ZTNA) address. The drift monitor and retraining reduce the false alerts. Blocking that address would cut off the whole company, so the agent only blocks addresses from hosting or anonymiser networks, and the evidence verifier refuses cloud and office addresses. There were no false containments in S1.
-- **False containment.** An innocent user or host could be blocked. High-impact actions need an analyst, and we count false containments in every run (0 for the scripted analyst, 2 for gpt-oss:20b in 3 runs, 1 with the verifier).
-- **Invented evidence and invalid tool calls.** They are rejected and the agent has to fix them. We report the rate of invalid tool calls (18% for gpt-oss:20b).
+- **False containment.** An innocent user or host could be blocked. High-impact actions need an analyst, and we count false containments in every run (0 for the scripted analyst; 4 for gpt-oss:20b in 3 runs, 2 with the verifier). The analyst sessions show whether an analyst catches the wrong ones.
+- **The analyst is slow or away.** A held action does nothing until someone decides, and meanwhile the attack goes on. The approval delay runs measure this. With approvals after up to 30 minutes every attack was still stopped before exfiltration, but with no analyst at all the agent's isolations were never approved and the attacker exfiltrated data in 7 of 10 runs. The live demo shows a notification for every held action, and low-impact actions never wait.
+- **Invented evidence and invalid tool calls.** They are rejected and the agent has to fix them. We report the rate of invalid tool calls (3.5% for gpt-oss:20b after the tool fixes of 20 November, 18% before).
 
 ## 7. Implementation plan
 
@@ -321,12 +342,12 @@ The agent made significantly fewer false containments than both baselines (p = 0
 | 10 | 30 Nov‑6 Dec | Rebuild the data, retrain M1-M3 and re-run the evaluation with the new calibration | Results for both calibrations |
 | 11 | 7‑13 Dec | gpt-oss:20b on all 10 seeds, with and without the verifier. Start a second attack campaign (different initial access, C2 and exfiltration) | LLM results with significance tests; the second campaign in the simulator |
 | 12 | 14‑20 Dec | Test the system on the second campaign without changing the detectors. Compare Qwen3 with gpt-oss:20b | Generalisation and model comparison |
-| Break | 21‑27 Dec | Ablations: no quoting, no verifier, no scoring tools | Ablation results |
+| Break | 21‑27 Dec | Ablations: no quoting, no verifier, no scoring tools. Analyst sessions in the live demo, two for each of us | Ablation results. Human review results |
 | Break | 28 Dec‑3 Jan | DeepLog-style LSTM compared with M3 | DeepLog results |
 | 13 | 4‑10 Jan | Final report, slides and a demo video | Report and slides |
 | 14 | 11‑17 Jan | Final presentation | |
 
-By the progress review on 31 December we expect to have finished everything up to the ablations, with DeepLog still in progress.
+By the progress review on 31 December we expect to have finished everything up to the ablations and the analyst sessions, with DeepLog still in progress.
 
 **Risks.**
 
@@ -334,6 +355,7 @@ By the progress review on 31 December we expect to have finished everything up t
 - One LLM run takes 12-25 minutes and the plan needs about 60 runs, so we will run them overnight.
 - Qwen3-30B-A3B needs about 19 GB of memory, which may be too much on a laptop with 24 GB. In that case we use Qwen3-14B.
 - The second campaign could turn out too easy or too hard. We will fix its design before measuring anything and report the results either way.
+- Six analyst sessions give only a few dozen decisions, made by the people who built the system. We report them as a first look at human review, not as a statistical test.
 
 ## 8. Changes to this plan
 
@@ -346,3 +368,12 @@ We will write down here any significant change to this plan, with the reason.
 - We tried giving M3 the nine window features its rows already have. It was not better on the validation week, so M3 stays as it is.
 
 The plan for the next weeks does not change.
+
+**17 December (week 12).** The Milestone 2 feedback asked us to expand the evaluation plan for human review: to state which actions need approval, and to report the runs with automatic approvals apart from any results that measure analyst decisions and response time. We changed the evaluation as follows:
+
+- Section 6 now has a table of the actions and what the policy gate does with each of them, and the rules for the hourly limit, the limit per incident and protected servers.
+- All our results so far come from runs with automatic approval. The report, the README and the console now say so next to each of them. Every run also records how many actions needed approval and whether one of them stopped the attack. In 7 of the agent's 10 end-to-end runs the attack was stopped by isolating a host, an action that waits for an analyst outside the evaluation.
+- New approval delay runs, where a stand-in approves held actions after 5, 15 or 30 minutes, or never, with their own section in the report and a Human review tab in the console. Up to 30 minutes the delay changed little, but with no analyst the agent stopped only 3 of 10 attacks before exfiltration, while the playbooks still stopped all 10.
+- New analyst sessions in the live demo (`soc demo --pause-for-approval`, scored by `soc evaluate review`). They are planned for 21-27 December, together with the ablations.
+
+Nothing else in the plan changes.
