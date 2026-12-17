@@ -1,6 +1,6 @@
 "use client";
 
-import { IconActivityHeartbeat, IconCpu2, IconFileAnalytics, IconFlask, IconRadar2, IconWorld } from "@tabler/icons-react";
+import { IconActivityHeartbeat, IconCpu2, IconFileAnalytics, IconFlask, IconRadar2, IconUserCheck, IconWorld } from "@tabler/icons-react";
 import { useState } from "react";
 
 import { Detectors } from "@/components/evaluation/detectors";
@@ -8,6 +8,7 @@ import { DriftS1 } from "@/components/evaluation/drift";
 import { EndToEnd } from "@/components/evaluation/e2e";
 import { LocalLlm } from "@/components/evaluation/llm";
 import { LoadS2 } from "@/components/evaluation/load";
+import { HumanReview } from "@/components/evaluation/review";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { TabPanel, Tabs, type TabItem } from "@/components/ui/tabs";
@@ -24,7 +25,7 @@ export default function EvaluationPage() {
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-gradient text-2xl font-semibold tracking-tight">Evaluation</h1>
-        <p className="mt-1 text-sm text-dim">The agent against the baselines over many seeds, the detectors on held-out weeks, drift and load.</p>
+        <p className="mt-1 text-sm text-dim">The agent against the baselines over many seeds, the detectors on held-out weeks, human review, drift and load.</p>
       </div>
       {data ? (
         <div className="flex items-center gap-2">
@@ -64,6 +65,9 @@ export default function EvaluationPage() {
 
   const candidates: (TabItem | undefined)[] = [
     data.e2e ? { value: "e2e", label: "End to end", icon: <IconFlask size={15} />, count: data.e2e.runs.length } : undefined,
+    data.approval_delay || data.review
+      ? { value: "review", label: "Human review", icon: <IconUserCheck size={15} />, count: (data.approval_delay?.runs.length ?? 0) + (data.review?.sessions.length ?? 0) }
+      : undefined,
     data.models ? { value: "models", label: "Detectors", icon: <IconRadar2 size={15} />, count: Object.keys(data.models.kinds).length } : undefined,
     data.s1 ? { value: "s1", label: "Drift (S1)", icon: <IconWorld size={15} />, count: data.s1.runs.length } : undefined,
     data.s2 ? { value: "s2", label: "Load (S2)", icon: <IconActivityHeartbeat size={15} />, count: data.s2.length } : undefined,
@@ -80,6 +84,11 @@ export default function EvaluationPage() {
           {data.e2e ? (
             <TabPanel value="e2e">
               <EndToEnd e2e={data.e2e} />
+            </TabPanel>
+          ) : null}
+          {data.approval_delay || data.review ? (
+            <TabPanel value="review">
+              <HumanReview delays={data.approval_delay} review={data.review} />
             </TabPanel>
           ) : null}
           {data.models ? (

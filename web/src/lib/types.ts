@@ -360,6 +360,33 @@ export interface ConfigSummary {
   alert_reduction_mean: number | null;
   wall_s_mean: number | null;
   agent?: AgentSummary;
+  /** Runs whose attack was stopped by an action that needs an analyst's approval. */
+  stopped_by_approved_action?: number;
+  approvals?: ApprovalSummary;
+}
+
+/** Actions that needed an analyst's approval: high impact, or over the hourly limit on automatic actions. */
+export interface RunApprovals {
+  approval: "automatic" | "analyst";
+  delay_min: number | null;
+  needed: number;
+  approved: number;
+  approved_automatically: number;
+  approved_on_attack: number;
+  rejected: number;
+  waiting: number;
+  by_type: Record<string, number>;
+}
+
+export interface ApprovalSummary {
+  runs: number;
+  needed_mean: number | null;
+  approved: number;
+  approved_on_attack: number;
+  waiting: number;
+  waiting_mean: number | null;
+  rejected: number;
+  by_type: Record<string, number>;
 }
 
 export interface EvalRun {
@@ -371,6 +398,8 @@ export interface EvalRun {
   furthest_stage_index: number;
   campaign_status: string;
   stall_reason: string | null;
+  stopped_by?: string[];
+  approvals?: RunApprovals;
   detected: boolean;
   mttd_min: number | null;
   contained: boolean;
@@ -461,4 +490,32 @@ export interface Evaluation {
   s1?: { runs: EvalRun[]; summary: Record<string, ConfigSummary> };
   s2?: S2Variant[];
   s2_samples?: Record<string, S2Sample[]>;
+  approval_delay?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
+  review?: { sessions: ReviewSession[] };
+}
+
+export interface PairedTest {
+  n: number;
+  median_difference: number | null;
+  p_value: number | null;
+}
+
+/** An analyst session in the live demo, scored against the ground truth. */
+export interface ReviewSession {
+  name: string;
+  analyst: string | null;
+  seed: number | null;
+  held: number;
+  should_approve: number;
+  decided: number;
+  approved: number;
+  rejected: number;
+  waiting: number;
+  correct: number;
+  wrong_approvals: number;
+  wrong_rejections: number;
+  response_s_median: number | null;
+  response_s_p95: number | null;
+  response_s_max: number | null;
+  campaign: { status: string; stall_reason: string | null; stopped_by: string[] | null; furthest_stage: string | null; exfil_gb: number };
 }

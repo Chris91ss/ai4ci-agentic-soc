@@ -1,6 +1,6 @@
 "use client";
 
-import { IconChartArrows, IconFlask, IconScale, IconShieldCheck, IconTargetArrow } from "@tabler/icons-react";
+import { IconChartArrows, IconFlask, IconHourglass, IconScale, IconShieldCheck, IconTargetArrow } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -101,6 +101,18 @@ export function ConfigCard({ config, s, index }: { config: string; s: ConfigSumm
           <Badge>invalid tool calls {fmtPercent(s.agent.invalid_tool_call_rate, 1)}</Badge>
           <Badge>latency {fmtDuration(s.agent.latency_mean_s)} (p95 {fmtDuration(s.agent.latency_p95_s)})</Badge>
           {s.agent.timeouts ? <Badge tone="warn">{s.agent.timeouts === 1 ? "1 timeout" : `${s.agent.timeouts} timeouts`}</Badge> : null}
+        </div>
+      ) : null}
+      {s.approvals ? (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          <Badge tone="warn" icon={<IconHourglass size={12} />}>
+            {fmtNum(s.approvals.needed_mean, 1)} held for approval per run
+          </Badge>
+          {s.stopped_by_approved_action !== undefined ? (
+            <Badge>
+              {s.stopped_by_approved_action}/{s.runs} attacks stopped by one
+            </Badge>
+          ) : null}
         </div>
       ) : null}
     </motion.div>
@@ -264,6 +276,11 @@ export function EndToEnd({ e2e }: { e2e: NonNullable<Evaluation["e2e"]> }) {
         <IconFlask size={14} className="text-brand" />
         Each seed is one 48-hour closed loop: the simulator, the detectors, correlation and the response configuration react to each other,
         so containment changes what the attacker can do next.
+      </p>
+      <p className="flex items-center gap-2 text-xs text-dim">
+        <IconHourglass size={14} className="text-warn" />
+        There is no analyst in these runs: every action that needs approval (disabling an account, isolating a host, or more than 12 automatic
+        actions in an hour) was approved automatically and at once. The Human review tab shows runs where held actions wait.
       </p>
       <div className={cn("grid gap-4", configs.length >= 4 ? "md:grid-cols-2 xl:grid-cols-4" : "xl:grid-cols-3")}>
         {configs.map((c, i) => (
