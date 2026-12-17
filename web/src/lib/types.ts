@@ -40,6 +40,7 @@ export interface Health {
   breaker?: "closed" | "open" | "half_open";
   queue?: string[];
   agent_busy?: boolean;
+  approvals_waiting?: number;
 }
 
 export interface StreamCount {

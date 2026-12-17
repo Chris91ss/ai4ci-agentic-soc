@@ -257,6 +257,33 @@ def _approval_delay(delays: dict[str, Any]) -> str:
     return out
 
 
+def _review(review: dict[str, Any]) -> str:
+    sessions = review.get("sessions") or []
+    if not sessions:
+        return (
+            "No sessions recorded yet. A session is a live demo (`soc demo --pause-for-approval`) in which "
+            "one of us is the analyst and decides every held action in the console without seeing the ground "
+            "truth; `soc evaluate review` then scores the decisions against it."
+        )
+    rows = []
+    for s in sessions:
+        c = s["campaign"]
+        rows.append([s["name"], s.get("analyst") or "–", str(s.get("seed") or "–"), str(s["held"]),
+                     str(s["approved"]), str(s["rejected"]), str(s["waiting"]),
+                     f"{s['correct']}/{s['decided']}", str(s["wrong_approvals"]), str(s["wrong_rejections"]),
+                     _fmt(s["response_s_median"], 0), _fmt(s["response_s_p95"], 0),
+                     f"{c['status']}{' (' + c['stall_reason'] + ')' if c.get('stall_reason') else ''}"])  # fmt: skip
+    table = _table(["Session", "Analyst", "Seed", "Held actions", "Approved", "Rejected", "Not decided",
+                    "Correct decisions", "Wrong approvals", "Wrong rejections", "Response time median (s)",
+                    "Response time p95 (s)", "Campaign"], rows)  # fmt: skip
+    return (
+        "Live demo sessions in which one of us was the analyst. The simulation clock stops while an action "
+        "waits for approval, so the attack does not advance during the decision; response times are wall-clock "
+        "seconds. A decision is correct when the analyst approves an action on an entity the attacker used "
+        "after the attack started and rejects any other.\n\n" + table
+    )
+
+
 def render(results: dict[str, Any]) -> str:
     parts = ["# Evaluation", "",
              f"Generated {results.get('generated', '')}. Raw numbers: [results.json](results.json).", ""]  # fmt: skip
@@ -293,16 +320,18 @@ def render(results: dict[str, Any]) -> str:
         parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", note, "",
                   _e2e(llm["summary"], list(llm["summary"])), "", _agent(llm["summary"]), "",
                   _approvals(llm["runs"], list(dict.fromkeys(r["config"] for r in llm["runs"]))), ""]  # fmt: skip
-    if "approval_delay" in results:
+    if "approval_delay" in results or "review" in results:
         parts += ["## Human review", "",
                   "Results that depend on the analyst are kept apart from the runs above, where approvals were "
                   "automatic and at once.", ""]  # fmt: skip
-        parts += [
-            "### Approval delay (stand-in analyst)",
-            "",
-            _approval_delay(results["approval_delay"]),
-            "",
-        ]
+        if "approval_delay" in results:
+            parts += [
+                "### Approval delay (stand-in analyst)",
+                "",
+                _approval_delay(results["approval_delay"]),
+                "",
+            ]
+        parts += ["### Analyst sessions (live demo)", "", _review(results.get("review") or {}), ""]
     if "s1" in results:
         parts += [
             "## S1: drift (move to remote work over ZTNA)",

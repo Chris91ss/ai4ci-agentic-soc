@@ -2,7 +2,9 @@
 
 The simulator publishes to an in-memory broker at a chosen speed while the pipeline consumes it
 with the agent on a background thread, so incidents, agent traces and held actions appear in the
-console as the attack unfolds, and an analyst can approve or reject containment.
+console as the attack unfolds, and an analyst can approve or reject containment. The clock can
+stop while the agent investigates (a slow local LLM) or while an action waits for the analyst
+(analyst sessions, which measure decisions rather than the attack's progress).
 """
 
 from __future__ import annotations
@@ -29,9 +31,11 @@ class LiveDemo:
         store: Store,
         speed: float = 120.0,
         pause_for_agent: bool = False,
+        pause_for_approval: bool = False,
     ) -> None:
         config.worker = "threaded"
         self.pause_for_agent = pause_for_agent
+        self.pause_for_approval = pause_for_approval
         self.sim = sim
         self.broker = InMemoryBroker()
         self.simulator = LiveSimulator(sim, self.broker, speed=speed)
@@ -42,12 +46,15 @@ class LiveDemo:
 
     @property
     def paused(self) -> bool:
-        """The simulation is waiting for the agent (``pause_for_agent``)."""
+        """The simulation is waiting for the agent (``pause_for_agent``) or for an analyst to
+        decide a held action (``pause_for_approval``)."""
         worker = self.pipeline.worker
-        return self.pause_for_agent and worker is not None and worker.busy
+        agent = self.pause_for_agent and worker is not None and worker.busy
+        return agent or (self.pause_for_approval and bool(self.pipeline.waiting_approval))
 
     def start(self) -> None:
-        hold = (lambda: self.paused) if self.pause_for_agent else None
+        pausing = self.pause_for_agent or self.pause_for_approval
+        hold = (lambda: self.paused) if pausing else None
         self.threads = [
             threading.Thread(target=self.simulator.run, kwargs={"stop": self.stop, "hold": hold},
                              name="simulator", daemon=True),

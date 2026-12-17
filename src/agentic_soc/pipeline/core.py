@@ -159,6 +159,8 @@ class SocPipeline:
                 per_call = cfg.seconds_per_llm_call if isinstance(llm, ScriptedLLM) else None
                 self.worker = VirtualTimeAgentWorker(self, agent, per_call, cfg.wall_time_scale)
         self._approvals: dict[str, datetime] = {}
+        # Held actions not yet decided; read without the lock by the live demo's clock.
+        self.waiting_approval: set[str] = set()
         self.stats: Counter[str] = Counter()
         self.decisions: list[dict[str, Any]] = []
         self.log: list[dict[str, Any]] = []  # pipeline events for reports and the console
@@ -462,10 +464,16 @@ class SocPipeline:
             state.status = "open"
 
     def _on_action(self, action: Action) -> None:
+        # Live runs also record the wall-clock time: analyst response times are measured in it.
+        wall = {"wall": datetime.now(UTC)} if self.cfg.worker == "threaded" else {}
         self._log("action", action_id=action.action_id, incident_id=action.incident_id,
                   type=action.type, target=action.target, status=action.status,
-                  requested_by=action.requested_by)  # fmt: skip
+                  requested_by=action.requested_by, approved_by=action.approved_by, **wall)  # fmt: skip
         self.stats[f"actions_{action.status}"] += 1
+        if action.status == "pending_approval":
+            self.waiting_approval.add(action.action_id)
+        else:
+            self.waiting_approval.discard(action.action_id)
         if action.status == "pending_approval" and self.cfg.auto_approve:
             self._approvals[action.action_id] = self.now() + timedelta(
                 seconds=self.cfg.approval_delay_s

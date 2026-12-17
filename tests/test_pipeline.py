@@ -176,6 +176,30 @@ def test_held_actions_wait_for_the_approval_delay(mini_soc, playbook_run) -> Non
     assert later["furthest_stage_index"] >= at_once["furthest_stage_index"]
 
 
+def test_live_demo_stands_still_while_an_action_waits_for_the_analyst(mini_soc) -> None:
+    from agentic_soc.pipeline.demo import LiveDemo
+
+    sim = Simulator(load_config(overrides=RUN))
+    config = PipelineConfig(mode="detectors", auto_approve=False)
+    demo = LiveDemo(sim, mini_soc.detectors, config, Store.memory(), pause_for_approval=True)
+    host = sim.ent.workstations[0].host_id
+    actions = demo.pipeline.actions
+    held = actions.propose("INC-1", "isolate_host", host, "playbook", sim.clock)
+    assert held.status == "pending_approval" and demo.paused
+    demo.pause_for_approval = False
+    assert not demo.paused  # an ordinary demo keeps its clock running
+    demo.pause_for_approval = True
+    actions.approve(held.action_id, "chris", sim.clock)
+    assert not demo.paused
+    # Both clocks are logged, so the analyst's response time can be measured afterwards.
+    logged = [e for e in demo.pipeline.log if e["kind"] == "action"]
+    assert [(e["status"], e["approved_by"]) for e in logged] == [
+        ("pending_approval", None),
+        ("executed", "chris"),
+    ]
+    assert all(e["wall"] is not None for e in logged)
+
+
 def test_soc_run_cli_writes_a_run_directory(mini_soc, tmp_path) -> None:
     import json
 

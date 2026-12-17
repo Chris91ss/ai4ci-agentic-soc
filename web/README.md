@@ -18,6 +18,9 @@ The console talks to the FastAPI backend (`agentic_soc.api`):
 uv run soc demo --speed 120
 # ... the same with the agent on the local LLM, the clock paused while it investigates ...
 uv run soc demo --llm ollama:gpt-oss:20b --pause-for-agent
+# ... an analyst session: the clock stops while an action waits for you to approve or reject it
+# (then `uv run soc evaluate review --name ana1 --analyst ana` scores your decisions) ...
+uv run soc demo --seed 601 --pause-for-approval
 # ... or a recorded run (read-only, replayed in the activity feed)
 uv run soc api --run data/soc-runs/agent-seed201
 

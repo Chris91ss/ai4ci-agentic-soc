@@ -4,6 +4,7 @@ import {
   IconBroadcast,
   IconClock,
   IconCommand,
+  IconHourglass,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlayerSkipForward,
@@ -46,6 +47,11 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
         {health?.agent_busy ? (
           <Badge tone="brand" icon={<motion.span animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 2, ease: "linear" }}><IconRobot size={12} /></motion.span>}>
             {health.run?.pause_for_agent ? "Agent triaging · clock paused" : "Agent triaging"}
+          </Badge>
+        ) : null}
+        {health?.run?.pause_for_approval && health.approvals_waiting ? (
+          <Badge tone="warn" icon={<IconHourglass size={12} />}>
+            {health.approvals_waiting === 1 ? "1 action waits for you" : `${health.approvals_waiting} actions wait for you`} · clock paused
           </Badge>
         ) : null}
 

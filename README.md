@@ -52,7 +52,7 @@ uv run soc demo --speed 120            # simulator, pipeline, console API; attac
 cd web && npm install && npm run dev   # the console, on http://localhost:3000
 ```
 
-The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates.
+The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth.
 
 ## The console
 
@@ -75,7 +75,7 @@ The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollam
 
 - **The agent trace** shows each decision with its rationale, the actions it proposed and the evidence it cited, and every step of the investigation: which MCP tool it called, with which arguments, how long it took, and what came back. Here it also noticed the attacker's instruction to AI analysts, planted in a command line, and flagged it instead of obeying it.
 - **The evidence** behind a verdict lists the triggering events, the detector scores with their top features, the baselines of the entities involved and the tool calls, each with the ID the agent cited, filterable by entity, stream, detector and time window, so a suspected false positive can be checked rather than taken on trust.
-- **Response** holds the actions, with approve and reject for the high-impact ones in a live run, and the analyst's verdict, which feeds the per-detector false-positive statistics on the **Metrics** page, beside the drift monitor. In the live demo every action that waits for an analyst also pops up as a notification with a link to its incident, and it goes away once someone approves or rejects it. The **Audit log** is hash-chained and can be verified from the console.
+- **Response** holds the actions, with approve and reject for the high-impact ones in a live run, and the analyst's verdict, which feeds the per-detector false-positive statistics on the **Metrics** page, beside the drift monitor. In the live demo every action that waits for an analyst also pops up as a notification with a link to its incident, and it goes away once someone approves or rejects it; with `--pause-for-approval` the clock stops until then. The **Audit log** is hash-chained and can be verified from the console.
 
 <table>
   <tr>
@@ -243,6 +243,7 @@ The console API (FastAPI) serves a recorded run read-only, or a live demo in whi
 ```bash
 uv run soc api --run data/soc-runs/agent-seed201           # a recorded run, read-only
 uv run soc demo --speed 120                                # live, with approvals
+uv run soc demo --seed 601 --pause-for-approval            # an analyst session: the clock waits for you
 uv run soc export --run data/soc-runs/s1-retrain-seed301   # into web/public/data
 ```
 
@@ -264,6 +265,7 @@ uv run soc evaluate m3-variants                      # M3 with its window featur
 uv run soc evaluate e2e --seeds 401-410              # agent vs both baselines
 uv run soc evaluate e2e --modes agent+fastblock      # ... and with the spray blocked before triage
 uv run soc evaluate approvals                        # held actions approved after 5, 15, 30 min or never
+uv run soc evaluate review --name ana1 --analyst ana # score an analyst session of the live demo
 uv run soc evaluate llm --seeds 401-403              # the agent on gpt-oss:20b
 uv run soc evaluate llm --seeds 401-403 --verifier   # ... with the evidence verifier
 uv run soc evaluate s1 --seeds 301-303               # S1, with and without retraining

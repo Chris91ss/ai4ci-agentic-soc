@@ -658,6 +658,10 @@ def demo(
     pause_for_agent: bool = typer.Option(
         False, help="Stop the simulation clock while the agent investigates (for a slow local LLM)."
     ),
+    pause_for_approval: bool = typer.Option(
+        False,
+        help="Stop the simulation clock while an action waits for the analyst (analyst sessions).",
+    ),
     models: Path = typer.Option(Path("models"), help="Model registry."),
     approval_delay: float | None = typer.Option(
         None, help="Auto-approve held actions after this many simulated seconds (default: analyst)."
@@ -675,6 +679,9 @@ def demo(
     from agentic_soc.simulator.engine import Simulator
     from agentic_soc.storage import Store
 
+    if pause_for_approval and approval_delay is not None:
+        # The clock stands still while an action waits, so a simulated delay would never pass.
+        raise typer.BadParameter("--pause-for-approval needs an analyst, not --approval-delay")
     campaign = {"start_offset_h": attack_after, "start_jitter_h": 0.0}
     cfg = _sim_config(None, None, seed, hours, False,
                       extra={"org_seed": org_seed, "start": start, "campaign": campaign})  # fmt: skip
@@ -687,21 +694,27 @@ def demo(
     sim = Simulator(cfg)
     (out / "inventory.json").write_text(json.dumps(sim.ent.inventory(), indent=1) + "\n")
     runner = LiveDemo(sim, ModelRegistry(models).load_set(), config, store, speed=speed,
-                      pause_for_agent=pause_for_agent)  # fmt: skip
+                      pause_for_agent=pause_for_agent, pause_for_approval=pause_for_approval)  # fmt: skip
+    session = {"seed": seed, "speed": speed, "pause_for_agent": pause_for_agent,
+               "pause_for_approval": pause_for_approval}  # fmt: skip
     service = ConsoleService(store, pipeline=runner.pipeline, broker=runner.broker,
-                             run={"name": "live demo", "mode": mode, "seed": seed, "speed": speed,
-                                  "pause_for_agent": pause_for_agent},
+                             run={"name": "live demo", "mode": mode} | session,
                              evaluation_dir=Path("docs/evaluation"))  # fmt: skip
     runner.start()
-    pausing = ", paused while the agent investigates" if pause_for_agent else ""
+    pausing = [p for p, on in (("the agent investigates", pause_for_agent),
+                               ("an action waits for approval", pause_for_approval)) if on]  # fmt: skip
+    paused = f", paused while {' or '.join(pausing)}" if pausing else ""
     console.print(
-        f"live demo at {speed:g}x{pausing}: console API on http://{host}:{port}/api; Ctrl-C to stop"
+        f"live demo at {speed:g}x{paused}: console API on http://{host}:{port}/api; Ctrl-C to stop"
     )
     try:
         _serve(service, host, port, cors)
     finally:
         runner.close()
-        (out / "truth.json").write_text(json.dumps(sim.truth(), indent=2, default=str) + "\n")
+        # A run directory like `soc run` writes: `soc evaluate review` scores an analyst session
+        # from it, and `soc api --run` replays it.
+        summary = runner.pipeline.summary() | session | {"org_seed": org_seed}
+        _write_run(out, summary, sim.truth(), runner.pipeline)
 
 
 eval_app = typer.Typer(
@@ -864,6 +877,35 @@ def evaluate_approvals(
         "tests": compare_pairs(reference + rows, pairs),
     }
     console.print(f"report: {_update_results('approval_delay', result, out)}")
+
+
+@eval_app.command("review")
+def evaluate_review(
+    name: str = typer.Option(..., help="Session name, e.g. session-1."),
+    analyst: str = typer.Option(..., help="Who was the analyst."),
+    run: Path = typer.Option(Path("data/soc-runs/demo"), help="Directory the demo wrote."),
+    out: Path = typer.Option(EVAL_DIR),
+) -> None:
+    """Human review: score an analyst session in the live demo against the ground truth."""
+    from agentic_soc.evaluation.review import review_metrics
+
+    with (run / "log.jsonl").open() as fh:
+        log = [json.loads(line) for line in fh if line.strip()]
+    truth = json.loads((run / "truth.json").read_text())
+    summary = json.loads((run / "summary.json").read_text())
+    if not summary.get("pause_for_approval"):
+        console.print(
+            "[yellow]the clock ran on while actions waited (no --pause-for-approval)[/yellow]"
+        )
+    session = {"name": name, "analyst": analyst, "seed": summary.get("seed"),
+               "speed": summary.get("speed"), "paused_for_approval": summary.get("pause_for_approval")}  # fmt: skip
+    session |= review_metrics(log, truth)
+    console.print(f"{name}: {session['held']} held, {session['correct']}/{session['decided']} decided "
+                  f"correctly, median response {session['response_s_median']} s")  # fmt: skip
+    path = out / "results.json"
+    earlier = json.loads(path.read_text()) if path.exists() else {}
+    sessions = [s for s in earlier.get("review", {}).get("sessions", []) if s.get("name") != name]
+    console.print(f"report: {_update_results('review', {'sessions': [*sessions, session]}, out)}")
 
 
 @eval_app.command("llm")

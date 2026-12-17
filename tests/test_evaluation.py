@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentic_soc.evaluation import STAGES, aggregate, compare, render, run_metrics
+from agentic_soc.evaluation import STAGES, aggregate, compare, render, review_metrics, run_metrics
 from agentic_soc.evaluation.e2e import RunSpec, seed_start, specs_for
 from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
 
@@ -89,6 +89,63 @@ def test_what_stopped_the_attack() -> None:
     assert stopped_by_approved_action({"stall_reason": "C2 infrastructure blocked"}) is False
     revoked_or_disabled = {"stall_reason": "no usable compromised account before discovery"}
     assert stopped_by_approved_action(revoked_or_disabled) is None
+
+
+def test_review_scores_the_analysts_decisions() -> None:
+    wall = datetime(2026, 12, 20, 14, tzinfo=UTC)
+
+    def entry(action_id, target, status, minute, second, kind="isolate_host", by=None):
+        return {"kind": "action", "action_id": action_id, "incident_id": "INC-1", "type": kind,
+                "target": target, "status": status, "requested_by": "agent", "approved_by": by,
+                "time": (START + timedelta(minutes=minute)).isoformat(),
+                "wall": (wall + timedelta(seconds=second)).isoformat()}  # fmt: skip
+
+    log = [
+        entry("A1", "WS-0001", "pending_approval", 10, 0),  # the foothold: approved, correct
+        entry("A1", "WS-0001", "executed", 10, 40, by="ana"),
+        entry("A2", "WS-0042", "pending_approval", 11, 50),  # a bystander approved: wrong
+        entry("A2", "WS-0042", "executed", 11, 70, by="ana"),
+        entry(
+            "A3", "alice", "pending_approval", 12, 80, kind="disable_account"
+        ),  # the victim rejected
+        entry("A3", "alice", "rejected", 12, 110, kind="disable_account", by="ana"),
+        entry("A4", "WS-0099", "pending_approval", 13, 120),  # a bystander rejected: correct
+        entry("A4", "WS-0099", "rejected", 13, 150, by="ana"),
+        entry("A5", "203.0.113.9", "pending_approval", 14, 160, kind="block_ip"),  # never decided
+    ]
+    truth = _outcome([]).truth
+    review = review_metrics(log, truth)
+    assert (review["held"], review["decided"], review["waiting"]) == (5, 4, 1)
+    assert (review["approved"], review["rejected"], review["should_approve"]) == (2, 2, 3)
+    assert (review["correct"], review["wrong_approvals"], review["wrong_rejections"]) == (2, 1, 1)
+    assert review["response_s_median"] == 30.0 and review["response_s_max"] == 40.0
+    assert review["campaign"]["furthest_stage"] == "initial_access"
+
+
+def test_review_cli_scores_a_session_from_the_demo_directory(tmp_path) -> None:
+    import json
+
+    from typer.testing import CliRunner
+
+    from agentic_soc.cli import app
+
+    run, out = tmp_path / "demo", tmp_path / "evaluation"
+    run.mkdir()
+    wall = datetime(2026, 12, 20, 14, tzinfo=UTC)
+    held = {"kind": "action", "action_id": "A1", "incident_id": "INC-1", "type": "isolate_host",
+            "target": "WS-0001", "requested_by": "agent", "time": START + timedelta(minutes=10)}  # fmt: skip
+    approved = {"status": "executed", "approved_by": "ana", "wall": wall + timedelta(seconds=25)}
+    log = [held | {"status": "pending_approval", "wall": wall}, held | approved]
+    # Written the way the demo writes its run directory (datetimes as str).
+    (run / "log.jsonl").write_text("".join(json.dumps(e, default=str) + "\n" for e in log))
+    (run / "truth.json").write_text(json.dumps(_outcome([]).truth))
+    (run / "summary.json").write_text(json.dumps({"seed": 601, "pause_for_approval": True}))
+    args = ["evaluate", "review", "--name", "ana-1", "--analyst", "ana", "--run", str(run)]
+    result = CliRunner().invoke(app, [*args, "--out", str(out)])
+    assert result.exit_code == 0, result.output
+    (session,) = json.loads((out / "results.json").read_text())["review"]["sessions"]
+    assert (session["seed"], session["correct"], session["response_s_median"]) == (601, 1, 25.0)
+    assert "| ana-1 | ana | 601 |" in (out / "README.md").read_text()
 
 
 def test_decisions_on_merged_incidents_count_for_the_survivor() -> None:
@@ -178,7 +235,7 @@ def test_report_renders_every_section() -> None:
     text = render(results)
     # Results that depend on the analyst get their own section, after the automatic ones.
     assert text.index("## End to end") < text.index("## Human review")
-    assert "after 15 min" in text
+    assert "after 15 min" in text and "No sessions recorded yet" in text
 
 
 def test_approval_options_name_the_configuration() -> None:

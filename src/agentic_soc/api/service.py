@@ -116,6 +116,7 @@ class ConsoleService:
                 "breaker": self.pipeline.router.breaker.state,
                 "queue": self.pipeline.router.queued(),
                 "agent_busy": bool(self.pipeline.worker and self.pipeline.worker.busy),
+                "approvals_waiting": len(self.pipeline.waiting_approval),
             }
         return jsonable(out)
 
