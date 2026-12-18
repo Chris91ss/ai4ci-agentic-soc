@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-18 14:04 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-18 19:06 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -100,20 +100,40 @@ Approvals as in the end-to-end runs: automatic and at once.
 
 | Configuration | Runs | Detected | MTTD (min, median) | Contained | MTTC (min, median) | Stopped before exfiltration | Exfiltrated (GB, mean) | Furthest stage (mean of 9) | False containments (mean) | Runs without false containment | Alerts (mean) | Incidents (mean) | Alert reduction |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Agent (scripted analyst) + M1-M3 | 3 | 100% | 12.4 | 100% | 15.4 | 100% | 0.00 | 5.0 | 0.0 | 100% | 198 | 30 | 0.840 |
-| Agent (gpt-oss:20b) + M1-M3 | 3 | 100% | 12.4 | 100% | 13.4 | 100% | 0.00 | 3.7 | 1.7 | 0% | 226 | 30 | 0.860 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | 100% | 12.4 | 100% | 15.4 | 100% | 0.00 | 6.3 | 1.3 | 33% | 268 | 29 | 0.890 |
+| Agent (scripted analyst) + M1-M3 | 10 | 100% | 11.5 | 100% | 16.2 | 100% | 0.00 | 4.4 | 0.0 | 100% | 182 | 30 | 0.810 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 11.5 | 100% | 15.6 | 100% | 0.00 | 4.0 | 0.8 | 50% | 253 | 30 | 0.880 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 10 | 100% | 11.5 | 100% | 15.2 | 100% | 0.00 | 5.6 | 0.7 | 50% | 245 | 30 | 0.870 |
 
 | Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Agent (scripted analyst) + M1-M3 | 35 | 1.000 | 0.714 | 0.833 | 7/7 | 1.000 | 0.0000 | 118.8 | 165.2 | 0 | 0 |
-| Agent (gpt-oss:20b) + M1-M3 | 28 | 0.625 | 0.833 | 0.714 | 5/6 | 0.740 | 0.0202 | 74.2 | 162.5 | 2 | 0 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 36 | 0.600 | 0.600 | 0.600 | 4/5 | 0.800 | 0.0252 | 64.0 | 109.5 | 1 | 2 |
+| Agent (scripted analyst) + M1-M3 | 111 | 1.000 | 0.680 | 0.810 | 25/25 | 1.000 | 0.0000 | 117.5 | 165.2 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 90 | 0.739 | 0.680 | 0.708 | 24/25 | 0.870 | 0.0070 | 71.0 | 162.5 | 5 | 4 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 106 | 0.700 | 0.583 | 0.636 | 23/24 | 0.880 | 0.0094 | 66.6 | 172.5 | 3 | 5 |
 
 | Configuration | Runs | Actions needing approval (mean per run) | Approved automatically | By type | …on the attacker | Attacks stopped by an action that needs approval |
 |---|---|---|---|---|---|---|
-| Agent (gpt-oss:20b) + M1-M3 | 3 | 1.0 | 3 | isolate_host 3 | 3 | 3 of 3 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | 1.0 | 3 | isolate_host 3 | 3 | 3 of 3 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 1.4 | 14 | isolate_host 14 | 13 | 10 of 10 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 10 | 1.2 | 12 | isolate_host 12 | 11 | 10 of 10 |
+
+Paired comparisons over the same seeds (Wilcoxon signed-rank, median difference: the first configuration minus the second):
+
+| Comparison | Metric | Paired runs | Median difference | Wilcoxon p |
+|---|---|---|---|---|
+| agent vs agent:gpt-oss:20b | false_containments | 10 | -0.50 | 0.0625 |
+| agent vs agent:gpt-oss:20b | furthest_stage_index | 10 | 1.00 | 0.6797 |
+| agent vs agent:gpt-oss:20b | exfil_gb | 10 | 0.00 | – |
+| agent vs agent:gpt-oss:20b | mttc_min | 10 | 1.50 | 0.1250 |
+| agent vs agent:gpt-oss:20b | incidents | 10 | 0.00 | 1.0000 |
+| agent vs agent:gpt-oss:20b+verifier | false_containments | 10 | -0.50 | 0.0625 |
+| agent vs agent:gpt-oss:20b+verifier | furthest_stage_index | 10 | -2.00 | 0.1094 |
+| agent vs agent:gpt-oss:20b+verifier | exfil_gb | 10 | 0.00 | – |
+| agent vs agent:gpt-oss:20b+verifier | mttc_min | 10 | 1.50 | 0.0156 |
+| agent vs agent:gpt-oss:20b+verifier | incidents | 10 | 0.50 | 0.4375 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | false_containments | 10 | 0.00 | 1.0000 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | furthest_stage_index | 10 | -2.00 | 0.0781 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | exfil_gb | 10 | 0.00 | – |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | mttc_min | 10 | 0.00 | 0.7500 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | incidents | 10 | 0.00 | 0.9219 |
 
 ## Human review
 
