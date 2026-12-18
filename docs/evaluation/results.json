@@ -153,7 +153,7 @@
    }
   }
  },
- "generated": "2026-12-17 16:48 UTC",
+ "generated": "2026-12-18 14:04 UTC",
  "e2e": {
   "runs": [
    {
@@ -5541,60 +5541,74 @@
   {
    "phases": {
     "before": {
-     "samples": 341,
-     "stream_lag_s_p50": 0.3,
-     "stream_lag_s_p95": 60.3,
-     "stream_lag_s_max": 61.4,
+     "samples": 336,
+     "stream_lag_s_p50": 0.2,
+     "stream_lag_s_p95": 60.2,
+     "stream_lag_s_max": 61.1,
      "stream_lag_wall_s_p95": 1.0,
-     "consumer_lag_max": 51630,
-     "consumer_lag_p95": 309,
-     "events_per_wall_s": 228.7,
+     "consumer_lag_max": 88161,
+     "consumer_lag_p95": 317,
+     "events_per_wall_s": 229.0,
      "agent_queue_max": 1
     },
     "burst": {
-     "samples": 113,
+     "samples": 111,
      "stream_lag_s_p50": 0.0,
      "stream_lag_s_p95": 60.0,
-     "stream_lag_s_max": 60.0,
+     "stream_lag_s_max": 60.1,
      "stream_lag_wall_s_p95": 1.0,
-     "consumer_lag_max": 3229,
-     "consumer_lag_p95": 3128,
-     "events_per_wall_s": 3005.7,
+     "consumer_lag_max": 3236,
+     "consumer_lag_p95": 3114,
+     "events_per_wall_s": 3027.6,
      "agent_queue_max": 1
     },
     "after": {
-     "samples": 234,
+     "samples": 230,
      "stream_lag_s_p50": 0.1,
-     "stream_lag_s_p95": 60.1,
-     "stream_lag_s_max": 60.5,
+     "stream_lag_s_p95": 60.2,
+     "stream_lag_s_max": 60.7,
      "stream_lag_wall_s_p95": 1.0,
-     "consumer_lag_max": 970,
-     "consumer_lag_p95": 325,
-     "events_per_wall_s": 299.6,
+     "consumer_lag_max": 973,
+     "consumer_lag_p95": 361,
+     "events_per_wall_s": 299.0,
      "agent_queue_max": 1
     }
    },
    "routes": {
     "log": 26,
-    "agent": 16
+    "agent": 15
    },
    "routes_during_burst": {
-    "agent": 6,
-    "log": 18
+    "log": 18,
+    "agent": 5
    },
-   "event_rate_multiplier": 10.9,
+   "event_rate_multiplier": 10.93,
    "shed_to_playbooks": 0,
    "shed_during_burst": 0,
    "agent_timeouts": 0,
    "breaker_trips": 0,
    "decisions": {
-    "agent": 16
+    "agent": 15
    },
-   "events": 260956,
+   "events": 261442,
    "campaign": {
     "status": "stalled",
-    "stall_reason": "foothold WS-0158 isolated before credential_access",
+    "stall_reason": "no usable compromised account before execution",
+    "stopped_by": [
+     "revoke_sessions"
+    ],
     "exfil_gb": 0.0
+   },
+   "approvals": {
+    "approval": "automatic",
+    "delay_min": 0.0,
+    "needed": 0,
+    "approved": 0,
+    "approved_automatically": 0,
+    "approved_on_attack": 0,
+    "rejected": 0,
+    "waiting": 0,
+    "by_type": {}
    },
    "burst": {
     "start": "2026-03-17T08:00:00+00:00",
@@ -5610,14 +5624,14 @@
   {
    "phases": {
     "before": {
-     "samples": 340,
-     "stream_lag_s_p50": 0.2,
-     "stream_lag_s_p95": 60.2,
-     "stream_lag_s_max": 61.0,
+     "samples": 336,
+     "stream_lag_s_p50": 0.3,
+     "stream_lag_s_p95": 60.3,
+     "stream_lag_s_max": 62.1,
      "stream_lag_wall_s_p95": 1.0,
-     "consumer_lag_max": 69840,
-     "consumer_lag_p95": 305,
-     "events_per_wall_s": 228.8,
+     "consumer_lag_max": 106239,
+     "consumer_lag_p95": 308,
+     "events_per_wall_s": 229.0,
      "agent_queue_max": 1
     },
     "burst": {
@@ -5627,44 +5641,60 @@
      "stream_lag_s_max": 60.0,
      "stream_lag_wall_s_p95": 1.0,
      "consumer_lag_max": 3228,
-     "consumer_lag_p95": 3146,
-     "events_per_wall_s": 3035.2,
+     "consumer_lag_p95": 3133,
+     "events_per_wall_s": 3025.5,
      "agent_queue_max": 1
     },
     "after": {
-     "samples": 234,
+     "samples": 231,
      "stream_lag_s_p50": 0.1,
-     "stream_lag_s_p95": 60.1,
-     "stream_lag_s_max": 60.8,
+     "stream_lag_s_p95": 60.2,
+     "stream_lag_s_max": 61.4,
      "stream_lag_wall_s_p95": 1.0,
-     "consumer_lag_max": 3018,
+     "consumer_lag_max": 434,
      "consumer_lag_p95": 323,
-     "events_per_wall_s": 322.5,
+     "events_per_wall_s": 299.3,
      "agent_queue_max": 1
     }
    },
    "routes": {
     "log": 26,
-    "agent": 16
+    "agent": 15
    },
    "routes_during_burst": {
     "agent": 6,
     "log": 18
    },
-   "event_rate_multiplier": 10.9,
+   "event_rate_multiplier": 10.91,
    "shed_to_playbooks": 0,
    "shed_during_burst": 0,
    "agent_timeouts": 4,
    "breaker_trips": 1,
    "decisions": {
-    "agent": 12,
+    "agent": 11,
     "playbook": 4
    },
-   "events": 261018,
+   "events": 261077,
    "campaign": {
     "status": "stalled",
     "stall_reason": "foothold WS-0158 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
     "exfil_gb": 0.0
+   },
+   "approvals": {
+    "approval": "automatic",
+    "delay_min": 0.0,
+    "needed": 1,
+    "approved": 1,
+    "approved_automatically": 1,
+    "approved_on_attack": 1,
+    "rejected": 0,
+    "waiting": 0,
+    "by_type": {
+     "isolate_host": 1
+    }
    },
    "burst": {
     "start": "2026-03-17T08:00:00+00:00",
@@ -5685,9 +5715,12 @@
     "seed": 401,
     "campaign_start": "2026-03-16T17:00:22.885Z",
     "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0145 isolated before credential_access",
-    "furthest_stage": "command_and_control",
-    "furthest_stage_index": 5,
+    "stall_reason": "foothold WS-0085 isolated before execution",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "discovery",
+    "furthest_stage_index": 3,
     "detected": true,
     "mttd_min": 15.6,
     "detectors_on_attack": [
@@ -5701,281 +5734,35 @@
     "stopped_before_exfiltration": true,
     "exfil_gb": 0.0,
     "actions_executed": 10,
-    "actions_on_attack": 8,
-    "false_containments": 2,
+    "actions_on_attack": 9,
+    "false_containments": 1,
     "false_containments_by_type": {
-     "block_ip": 1,
-     "revoke_sessions": 1
+     "block_ip": 1
     },
-    "alerts": 222,
-    "incidents": 26,
-    "attack_incidents": 2,
-    "alert_to_incident_ratio": 8.54,
-    "alert_reduction": 0.8829,
-    "events": 416693,
-    "drift_alarms": 0,
-    "retrains": 0,
-    "agent": {
-     "decisions": 12,
-     "incidents_decided": 8,
-     "verdict": {
-      "precision": 0.6666666666666666,
-      "recall": 1.0,
-      "f1": 0.8,
-      "tp": 2,
-      "fp": 1,
-      "fn": 0
-     },
-     "attack_incidents_flagged": 2,
-     "attack_incidents_decided": 2,
-     "attack_dismissals_escalated": 0,
-     "action_correctness": 0.6,
-     "invalid_tool_call_rate": 0.0392,
-     "llm_calls": 67,
-     "tool_calls": 49,
-     "invalid_tool_calls": 2,
-     "latency_mean_s": 55.3,
-     "latency_p95_s": 95.16,
-     "timeouts": 2,
-     "failures": 0,
-     "escalated_dismissals": 0
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
     },
-    "drift": null,
-    "name": "agent:gpt-oss:20b-seed401",
-    "config": "agent:gpt-oss:20b",
-    "start": "2026-03-16T00:00:00+00:00",
-    "wall_s": 1108.4
-   },
-   {
-    "mode": "agent",
-    "seed": 402,
-    "campaign_start": "2026-03-23T21:33:37.167Z",
-    "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0187 isolated before execution",
-    "furthest_stage": "discovery",
-    "furthest_stage_index": 3,
-    "detected": true,
-    "mttd_min": 12.4,
-    "detectors_on_attack": [
-     "M1-ip",
-     "M1-user",
-     "M2",
-     "M3"
-    ],
-    "contained": true,
-    "mttc_min": 14.4,
-    "stopped_before_exfiltration": true,
-    "exfil_gb": 0.0,
-    "actions_executed": 6,
-    "actions_on_attack": 4,
-    "false_containments": 2,
-    "false_containments_by_type": {
-     "block_ip": 1,
-     "revoke_sessions": 1
-    },
-    "alerts": 264,
-    "incidents": 32,
-    "attack_incidents": 2,
-    "alert_to_incident_ratio": 8.25,
-    "alert_reduction": 0.8788,
-    "events": 413725,
-    "drift_alarms": 0,
-    "retrains": 0,
-    "agent": {
-     "decisions": 8,
-     "incidents_decided": 4,
-     "verdict": {
-      "precision": 0.5,
-      "recall": 0.5,
-      "f1": 0.5,
-      "tp": 1,
-      "fp": 1,
-      "fn": 1
-     },
-     "attack_incidents_flagged": 2,
-     "attack_incidents_decided": 2,
-     "attack_dismissals_escalated": 1,
-     "action_correctness": 0.6667,
-     "invalid_tool_call_rate": 0.0323,
-     "llm_calls": 39,
-     "tool_calls": 30,
-     "invalid_tool_calls": 1,
-     "latency_mean_s": 61.2,
-     "latency_p95_s": 121.28,
-     "timeouts": 0,
-     "failures": 0,
-     "escalated_dismissals": 1
-    },
-    "drift": null,
-    "name": "agent:gpt-oss:20b-seed402",
-    "config": "agent:gpt-oss:20b",
-    "start": "2026-03-23T00:00:00+00:00",
-    "wall_s": 554.6
-   },
-   {
-    "mode": "agent",
-    "seed": 403,
-    "campaign_start": "2026-03-30T20:35:26.134Z",
-    "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0156 isolated before execution",
-    "furthest_stage": "discovery",
-    "furthest_stage_index": 3,
-    "detected": true,
-    "mttd_min": 10.6,
-    "detectors_on_attack": [
-     "M1-ip",
-     "M1-user",
-     "M2",
-     "M3"
-    ],
-    "contained": true,
-    "mttc_min": 11.6,
-    "stopped_before_exfiltration": true,
-    "exfil_gb": 0.0,
-    "actions_executed": 4,
-    "actions_on_attack": 4,
-    "false_containments": 0,
-    "false_containments_by_type": {},
-    "alerts": 250,
-    "incidents": 30,
-    "attack_incidents": 2,
-    "alert_to_incident_ratio": 8.33,
-    "alert_reduction": 0.88,
-    "events": 426413,
-    "drift_alarms": 0,
-    "retrains": 0,
-    "agent": {
-     "decisions": 10,
-     "incidents_decided": 5,
-     "verdict": {
-      "precision": 1.0,
-      "recall": 0.5,
-      "f1": 0.6666666666666666,
-      "tp": 1,
-      "fp": 0,
-      "fn": 1
-     },
-     "attack_incidents_flagged": 1,
-     "attack_incidents_decided": 2,
-     "attack_dismissals_escalated": 1,
-     "action_correctness": 1.0,
-     "invalid_tool_call_rate": 0.0312,
-     "llm_calls": 44,
-     "tool_calls": 31,
-     "invalid_tool_calls": 1,
-     "latency_mean_s": 58.0,
-     "latency_p95_s": 114.19,
-     "timeouts": 0,
-     "failures": 0,
-     "escalated_dismissals": 0
-    },
-    "drift": null,
-    "name": "agent:gpt-oss:20b-seed403",
-    "config": "agent:gpt-oss:20b",
-    "start": "2026-03-30T00:00:00+00:00",
-    "wall_s": 649.6
-   },
-   {
-    "mode": "agent",
-    "seed": 401,
-    "campaign_start": "2026-03-16T17:00:22.885Z",
-    "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0145 isolated before collection",
-    "furthest_stage": "lateral_movement",
-    "furthest_stage_index": 7,
-    "detected": true,
-    "mttd_min": 15.6,
-    "detectors_on_attack": [
-     "M1-ip",
-     "M1-user",
-     "M2",
-     "M3"
-    ],
-    "contained": true,
-    "mttc_min": 19.6,
-    "stopped_before_exfiltration": true,
-    "exfil_gb": 0.0,
-    "actions_executed": 6,
-    "actions_on_attack": 6,
-    "false_containments": 0,
-    "false_containments_by_type": {},
-    "alerts": 237,
+    "alerts": 139,
     "incidents": 25,
     "attack_incidents": 2,
-    "alert_to_incident_ratio": 9.48,
-    "alert_reduction": 0.8945,
-    "events": 416750,
+    "alert_to_incident_ratio": 5.56,
+    "alert_reduction": 0.8201,
+    "events": 416249,
     "drift_alarms": 0,
     "retrains": 0,
     "agent": {
-     "decisions": 15,
-     "incidents_decided": 8,
-     "verdict": {
-      "precision": 0.6666666666666666,
-      "recall": 1.0,
-      "f1": 0.8,
-      "tp": 2,
-      "fp": 1,
-      "fn": 0
-     },
-     "attack_incidents_flagged": 2,
-     "attack_incidents_decided": 2,
-     "attack_dismissals_escalated": 0,
-     "action_correctness": 1.0,
-     "invalid_tool_call_rate": 0.0204,
-     "llm_calls": 67,
-     "tool_calls": 48,
-     "invalid_tool_calls": 1,
-     "latency_mean_s": 67.1,
-     "latency_p95_s": 108.7,
-     "timeouts": 0,
-     "failures": 0,
-     "escalated_dismissals": 0
-    },
-    "drift": null,
-    "name": "agent:gpt-oss:20b+verifier-seed401",
-    "config": "agent:gpt-oss:20b+verifier",
-    "start": "2026-03-16T00:00:00+00:00",
-    "wall_s": 1076.6
-   },
-   {
-    "mode": "agent",
-    "seed": 402,
-    "campaign_start": "2026-03-23T21:33:37.167Z",
-    "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0158 isolated before credential_access",
-    "furthest_stage": "command_and_control",
-    "furthest_stage_index": 5,
-    "detected": true,
-    "mttd_min": 12.4,
-    "detectors_on_attack": [
-     "M1-ip",
-     "M1-user",
-     "M2",
-     "M3"
-    ],
-    "contained": true,
-    "mttc_min": 16.4,
-    "stopped_before_exfiltration": true,
-    "exfil_gb": 0.0,
-    "actions_executed": 8,
-    "actions_on_attack": 6,
-    "false_containments": 2,
-    "false_containments_by_type": {
-     "block_ip": 1,
-     "revoke_sessions": 1
-    },
-    "alerts": 283,
-    "incidents": 32,
-    "attack_incidents": 2,
-    "alert_to_incident_ratio": 8.84,
-    "alert_reduction": 0.8869,
-    "events": 413509,
-    "drift_alarms": 0,
-    "retrains": 0,
-    "agent": {
-     "decisions": 10,
-     "incidents_decided": 4,
+     "decisions": 11,
+     "incidents_decided": 9,
      "verdict": {
       "precision": 0.6666666666666666,
       "recall": 1.0,
@@ -5988,30 +5775,115 @@
      "attack_incidents_decided": 2,
      "attack_dismissals_escalated": 0,
      "action_correctness": 0.75,
+     "invalid_tool_call_rate": 0.0208,
+     "llm_calls": 63,
+     "tool_calls": 47,
+     "invalid_tool_calls": 1,
+     "latency_mean_s": 59.8,
+     "latency_p95_s": 99.79,
+     "timeouts": 2,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed401",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 1291.4
+   },
+   {
+    "mode": "agent",
+    "seed": 402,
+    "campaign_start": "2026-03-23T21:33:37.167Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0187 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 12.4,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 13.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 7,
+    "actions_on_attack": 5,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 271,
+    "incidents": 32,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 8.47,
+    "alert_reduction": 0.8819,
+    "events": 413745,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 8,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8,
+      "tp": 2,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.7143,
      "invalid_tool_call_rate": 0.0,
-     "llm_calls": 54,
-     "tool_calls": 41,
+     "llm_calls": 31,
+     "tool_calls": 23,
      "invalid_tool_calls": 0,
-     "latency_mean_s": 91.9,
-     "latency_p95_s": 150.41,
+     "latency_mean_s": 82.6,
+     "latency_p95_s": 141.05,
      "timeouts": 0,
      "failures": 0,
      "escalated_dismissals": 0
     },
     "drift": null,
-    "name": "agent:gpt-oss:20b+verifier-seed402",
-    "config": "agent:gpt-oss:20b+verifier",
+    "name": "agent:gpt-oss:20b-seed402",
+    "config": "agent:gpt-oss:20b",
     "start": "2026-03-23T00:00:00+00:00",
-    "wall_s": 997.2
+    "wall_s": 765.4
    },
    {
     "mode": "agent",
     "seed": 403,
     "campaign_start": "2026-03-30T20:35:26.134Z",
     "campaign_status": "stalled",
-    "stall_reason": "foothold WS-0156 isolated before credential_access",
-    "furthest_stage": "command_and_control",
-    "furthest_stage_index": 5,
+    "stall_reason": "foothold WS-0156 isolated before execution",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "discovery",
+    "furthest_stage_index": 3,
     "detected": true,
     "mttd_min": 10.6,
     "detectors_on_attack": [
@@ -6024,21 +5896,116 @@
     "mttc_min": 11.6,
     "stopped_before_exfiltration": true,
     "exfil_gb": 0.0,
-    "actions_executed": 7,
-    "actions_on_attack": 7,
-    "false_containments": 0,
-    "false_containments_by_type": {},
-    "alerts": 263,
-    "incidents": 30,
+    "actions_executed": 8,
+    "actions_on_attack": 6,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 267,
+    "incidents": 32,
     "attack_incidents": 2,
-    "alert_to_incident_ratio": 8.77,
-    "alert_reduction": 0.8859,
-    "events": 426438,
+    "alert_to_incident_ratio": 8.34,
+    "alert_reduction": 0.8801,
+    "events": 426427,
     "drift_alarms": 0,
     "retrains": 0,
     "agent": {
-     "decisions": 10,
+     "decisions": 9,
      "incidents_decided": 5,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 1,
+      "fp": 1,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 0.75,
+     "invalid_tool_call_rate": 0.0357,
+     "llm_calls": 38,
+     "tool_calls": 27,
+     "invalid_tool_calls": 1,
+     "latency_mean_s": 80.3,
+     "latency_p95_s": 162.48,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed403",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-30T00:00:00+00:00",
+    "wall_s": 814.3
+   },
+   {
+    "mode": "agent",
+    "seed": 401,
+    "campaign_start": "2026-03-16T17:00:22.885Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0085 isolated before collection",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 15.6,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 18.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 8,
+    "actions_on_attack": 8,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 240,
+    "incidents": 25,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 9.6,
+    "alert_reduction": 0.8958,
+    "events": 416509,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 16,
+     "incidents_decided": 9,
      "verdict": {
       "precision": 1.0,
       "recall": 0.5,
@@ -6047,17 +6014,180 @@
       "fp": 0,
       "fn": 1
      },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0333,
+     "llm_calls": 79,
+     "tool_calls": 58,
+     "invalid_tool_calls": 2,
+     "latency_mean_s": 66.9,
+     "latency_p95_s": 94.66,
+     "timeouts": 1,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b+verifier-seed401",
+    "config": "agent:gpt-oss:20b+verifier",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 1403.5
+   },
+   {
+    "mode": "agent",
+    "seed": 402,
+    "campaign_start": "2026-03-23T21:33:37.167Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0187 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 12.4,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 15.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 8,
+    "actions_on_attack": 5,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 275,
+    "incidents": 31,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 8.87,
+    "alert_reduction": 0.8873,
+    "events": 413751,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 8,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.5,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 37,
+     "tool_calls": 28,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 59.8,
+     "latency_p95_s": 73.14,
+     "timeouts": 0,
+     "failures": 1,
+     "escalated_dismissals": 2
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b+verifier-seed402",
+    "config": "agent:gpt-oss:20b+verifier",
+    "start": "2026-03-23T00:00:00+00:00",
+    "wall_s": 649.4
+   },
+   {
+    "mode": "agent",
+    "seed": 403,
+    "campaign_start": "2026-03-30T20:35:26.134Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0145 isolated before collection",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 10.6,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 11.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 9,
+    "actions_on_attack": 8,
+    "false_containments": 1,
+    "false_containments_by_type": {
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 288,
+    "incidents": 31,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 9.29,
+    "alert_reduction": 0.8924,
+    "events": 426296,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 12,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 1,
+      "fp": 1,
+      "fn": 1
+     },
      "attack_incidents_flagged": 1,
      "attack_incidents_decided": 2,
      "attack_dismissals_escalated": 1,
-     "action_correctness": 1.0,
-     "invalid_tool_call_rate": 0.0303,
-     "llm_calls": 45,
-     "tool_calls": 32,
+     "action_correctness": 0.8889,
+     "invalid_tool_call_rate": 0.0323,
+     "llm_calls": 44,
+     "tool_calls": 30,
      "invalid_tool_calls": 1,
-     "latency_mean_s": 62.5,
-     "latency_p95_s": 114.25,
-     "timeouts": 1,
+     "latency_mean_s": 65.4,
+     "latency_p95_s": 109.53,
+     "timeouts": 0,
      "failures": 0,
      "escalated_dismissals": 0
     },
@@ -6065,7 +6195,7 @@
     "name": "agent:gpt-oss:20b+verifier-seed403",
     "config": "agent:gpt-oss:20b+verifier",
     "start": "2026-03-30T00:00:00+00:00",
-    "wall_s": 1064.7
+    "wall_s": 871.1
    }
   ],
   "summary": {
@@ -6090,7 +6220,20 @@
     "alerts_mean": 197.67,
     "incidents_mean": 29.67,
     "alert_reduction_mean": 0.84,
-    "wall_s_mean": 216.97,
+    "wall_s_mean": 473.83,
+    "stopped_by_approved_action": 3,
+    "approvals": {
+     "runs": 3,
+     "needed_mean": 1.0,
+     "approved": 3,
+     "approved_on_attack": 3,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 3
+     }
+    },
     "agent": {
      "decisions": 35,
      "verdict": {
@@ -6105,8 +6248,8 @@
      "attack_incidents_decided": 7,
      "action_correctness_mean": 1.0,
      "invalid_tool_call_rate": 0.0,
-     "latency_mean_s": 118.73,
-     "latency_p95_s": 165.06,
+     "latency_mean_s": 118.8,
+     "latency_p95_s": 165.17,
      "timeouts": 0,
      "escalated_dismissals": 0
     }
@@ -6117,41 +6260,54 @@
     "mttd_min_median": 12.4,
     "mttd_min_mean": 12.87,
     "contained": 1.0,
-    "mttc_min_median": 14.4,
-    "mttc_min_mean": 14.87,
+    "mttc_min_median": 13.4,
+    "mttc_min_mean": 14.53,
     "stopped_before_exfiltration": 1.0,
     "exfil_gb_mean": 0.0,
     "furthest_stage_mean": 3.67,
     "furthest_stage": {
-     "command_and_control": 1,
-     "discovery": 2
+     "discovery": 2,
+     "command_and_control": 1
     },
-    "false_containments_mean": 1.33,
-    "false_containments_total": 4,
-    "runs_without_false_containment": 0.3333333333333333,
-    "actions_executed_mean": 6.67,
-    "alerts_mean": 245.33,
-    "incidents_mean": 29.33,
-    "alert_reduction_mean": 0.88,
-    "wall_s_mean": 770.87,
+    "false_containments_mean": 1.67,
+    "false_containments_total": 5,
+    "runs_without_false_containment": 0.0,
+    "actions_executed_mean": 8.33,
+    "alerts_mean": 225.67,
+    "incidents_mean": 29.67,
+    "alert_reduction_mean": 0.86,
+    "wall_s_mean": 957.03,
+    "stopped_by_approved_action": 3,
+    "approvals": {
+     "runs": 3,
+     "needed_mean": 1.0,
+     "approved": 3,
+     "approved_on_attack": 3,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 3
+     }
+    },
     "agent": {
-     "decisions": 30,
+     "decisions": 28,
      "verdict": {
-      "precision": 0.6666666666666666,
-      "recall": 0.6666666666666666,
-      "f1": 0.6666666666666666,
-      "tp": 4,
-      "fp": 2,
-      "fn": 2
+      "precision": 0.625,
+      "recall": 0.8333333333333334,
+      "f1": 0.7142857142857143,
+      "tp": 5,
+      "fp": 3,
+      "fn": 1
      },
      "attack_incidents_flagged": 5,
      "attack_incidents_decided": 6,
-     "action_correctness_mean": 0.76,
-     "invalid_tool_call_rate": 0.0351,
-     "latency_mean_s": 58.17,
-     "latency_p95_s": 121.28,
+     "action_correctness_mean": 0.74,
+     "invalid_tool_call_rate": 0.0202,
+     "latency_mean_s": 74.23,
+     "latency_p95_s": 162.48,
      "timeouts": 2,
-     "escalated_dismissals": 1
+     "escalated_dismissals": 0
     }
    },
    "agent:gpt-oss:20b+verifier": {
@@ -6160,41 +6316,54 @@
     "mttd_min_median": 12.4,
     "mttd_min_mean": 12.87,
     "contained": 1.0,
-    "mttc_min_median": 16.4,
-    "mttc_min_mean": 15.87,
+    "mttc_min_median": 15.4,
+    "mttc_min_mean": 15.2,
     "stopped_before_exfiltration": 1.0,
     "exfil_gb_mean": 0.0,
-    "furthest_stage_mean": 5.67,
+    "furthest_stage_mean": 6.33,
     "furthest_stage": {
-     "lateral_movement": 1,
-     "command_and_control": 2
+     "lateral_movement": 2,
+     "command_and_control": 1
     },
-    "false_containments_mean": 0.67,
-    "false_containments_total": 2,
-    "runs_without_false_containment": 0.6666666666666666,
-    "actions_executed_mean": 7.0,
-    "alerts_mean": 261.0,
+    "false_containments_mean": 1.33,
+    "false_containments_total": 4,
+    "runs_without_false_containment": 0.3333333333333333,
+    "actions_executed_mean": 8.33,
+    "alerts_mean": 267.67,
     "incidents_mean": 29.0,
     "alert_reduction_mean": 0.89,
-    "wall_s_mean": 1046.17,
+    "wall_s_mean": 974.67,
+    "stopped_by_approved_action": 3,
+    "approvals": {
+     "runs": 3,
+     "needed_mean": 1.0,
+     "approved": 3,
+     "approved_on_attack": 3,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 3
+     }
+    },
     "agent": {
-     "decisions": 35,
+     "decisions": 36,
      "verdict": {
-      "precision": 0.7142857142857143,
-      "recall": 0.8333333333333334,
-      "f1": 0.7692307692307692,
-      "tp": 5,
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1": 0.6,
+      "tp": 3,
       "fp": 2,
-      "fn": 1
+      "fn": 2
      },
-     "attack_incidents_flagged": 5,
-     "attack_incidents_decided": 6,
-     "action_correctness_mean": 0.92,
-     "invalid_tool_call_rate": 0.0163,
-     "latency_mean_s": 73.83,
-     "latency_p95_s": 150.41,
+     "attack_incidents_flagged": 4,
+     "attack_incidents_decided": 5,
+     "action_correctness_mean": 0.8,
+     "invalid_tool_call_rate": 0.0252,
+     "latency_mean_s": 64.03,
+     "latency_p95_s": 109.53,
      "timeouts": 1,
-     "escalated_dismissals": 0
+     "escalated_dismissals": 2
     }
    }
   }

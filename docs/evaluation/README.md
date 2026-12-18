@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-17 16:48 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-18 14:04 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -96,24 +96,24 @@ Paired comparisons over the same seeds (Wilcoxon signed-rank):
 
 ### Local LLM (gpt-oss:20b via Ollama)
 
-Approvals as in the end-to-end runs: automatic and at once. These runs are from before the approvals were counted, so for them only what stopped the attack is known, from the stall reason.
+Approvals as in the end-to-end runs: automatic and at once.
 
 | Configuration | Runs | Detected | MTTD (min, median) | Contained | MTTC (min, median) | Stopped before exfiltration | Exfiltrated (GB, mean) | Furthest stage (mean of 9) | False containments (mean) | Runs without false containment | Alerts (mean) | Incidents (mean) | Alert reduction |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Agent (scripted analyst) + M1-M3 | 3 | 100% | 12.4 | 100% | 15.4 | 100% | 0.00 | 5.0 | 0.0 | 100% | 198 | 30 | 0.840 |
-| Agent (gpt-oss:20b) + M1-M3 | 3 | 100% | 12.4 | 100% | 14.4 | 100% | 0.00 | 3.7 | 1.3 | 33% | 245 | 29 | 0.880 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | 100% | 12.4 | 100% | 16.4 | 100% | 0.00 | 5.7 | 0.7 | 67% | 261 | 29 | 0.890 |
+| Agent (gpt-oss:20b) + M1-M3 | 3 | 100% | 12.4 | 100% | 13.4 | 100% | 0.00 | 3.7 | 1.7 | 0% | 226 | 30 | 0.860 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | 100% | 12.4 | 100% | 15.4 | 100% | 0.00 | 6.3 | 1.3 | 33% | 268 | 29 | 0.890 |
 
 | Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Agent (scripted analyst) + M1-M3 | 35 | 1.000 | 0.714 | 0.833 | 7/7 | 1.000 | 0.0000 | 118.7 | 165.1 | 0 | 0 |
-| Agent (gpt-oss:20b) + M1-M3 | 30 | 0.667 | 0.667 | 0.667 | 5/6 | 0.760 | 0.0351 | 58.2 | 121.3 | 2 | 1 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 35 | 0.714 | 0.833 | 0.769 | 5/6 | 0.920 | 0.0163 | 73.8 | 150.4 | 1 | 0 |
+| Agent (scripted analyst) + M1-M3 | 35 | 1.000 | 0.714 | 0.833 | 7/7 | 1.000 | 0.0000 | 118.8 | 165.2 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 28 | 0.625 | 0.833 | 0.714 | 5/6 | 0.740 | 0.0202 | 74.2 | 162.5 | 2 | 0 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 36 | 0.600 | 0.600 | 0.600 | 4/5 | 0.800 | 0.0252 | 64.0 | 109.5 | 1 | 2 |
 
 | Configuration | Runs | Actions needing approval (mean per run) | Approved automatically | By type | …on the attacker | Attacks stopped by an action that needs approval |
 |---|---|---|---|---|---|---|
-| Agent (gpt-oss:20b) + M1-M3 | 3 | – | – | – | – | 3 of 3 |
-| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | – | – | – | – | 3 of 3 |
+| Agent (gpt-oss:20b) + M1-M3 | 3 | 1.0 | 3 | isolate_host 3 | 3 | 3 of 3 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 3 | 1.0 | 3 | isolate_host 3 | 3 | 3 of 3 |
 
 ## Human review
 
@@ -209,14 +209,14 @@ Approvals were automatic and at once, as in the end-to-end runs.
 
 | Variant | Phase | Events consumed / wall s | Stream lag p50 (sim s) | Stream lag p95 (sim s) | Stream lag p95 (wall s) | Consumer lag max (msgs) | Agent queue max |
 |---|---|---|---|---|---|---|---|
-| LLM ×1 in burst | before | 229 | 0 | 60 | 1.00 | 51630 | 1 |
-| LLM ×1 in burst | burst | 3006 | 0 | 60 | 1.00 | 3229 | 1 |
-| LLM ×1 in burst | after | 300 | 0 | 60 | 1.00 | 970 | 1 |
-| LLM ×4 in burst | before | 229 | 0 | 60 | 1.00 | 69840 | 1 |
-| LLM ×4 in burst | burst | 3035 | 0 | 60 | 1.00 | 3228 | 1 |
-| LLM ×4 in burst | after | 322 | 0 | 60 | 1.00 | 3018 | 1 |
+| LLM ×1 in burst | before | 229 | 0 | 60 | 1.00 | 88161 | 1 |
+| LLM ×1 in burst | burst | 3028 | 0 | 60 | 1.00 | 3236 | 1 |
+| LLM ×1 in burst | after | 299 | 0 | 60 | 1.00 | 973 | 1 |
+| LLM ×4 in burst | before | 229 | 0 | 60 | 1.00 | 106239 | 1 |
+| LLM ×4 in burst | burst | 3026 | 0 | 60 | 1.00 | 3228 | 1 |
+| LLM ×4 in burst | after | 299 | 0 | 60 | 1.00 | 434 | 1 |
 
-| Variant | Event rate in burst | Routes (agent / playbook) | Shed to playbooks | Agent timeouts | Breaker trips | Decisions (agent / playbook) | Campaign |
-|---|---|---|---|---|---|---|---|
-| LLM ×1 in burst | ×10.9 | 16 / 0 | 0 | 0 | 0 | 16 / 0 | stalled (foothold WS-0158 isolated before credential_access) |
-| LLM ×4 in burst | ×10.9 | 16 / 0 | 0 | 4 | 1 | 12 / 4 | stalled (foothold WS-0158 isolated before credential_access) |
+| Variant | Event rate in burst | Routes (agent / playbook) | Shed to playbooks | Agent timeouts | Breaker trips | Decisions (agent / playbook) | Approved automatically | Campaign |
+|---|---|---|---|---|---|---|---|---|
+| LLM ×1 in burst | ×10.9 | 15 / 0 | 0 | 0 | 0 | 15 / 0 | 0 | stalled (no usable compromised account before execution) |
+| LLM ×4 in burst | ×10.9 | 15 / 0 | 0 | 4 | 1 | 11 / 4 | 1 | stalled (foothold WS-0158 isolated before credential_access) |
