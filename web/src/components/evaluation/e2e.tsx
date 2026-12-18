@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { STAGE_COLOR, STAGE_LABEL, STAGES, axis, configMeta, fmtMinutes, fmtNum, fmtP, tooltipStyle } from "./shared";
 
 const ORDER = ["agent", "detectors", "rules", "agent+fastblock"];
-const TEST_LABEL: Record<string, string> = {
+export const TEST_LABEL: Record<string, string> = {
   false_containments: "False containments",
   furthest_stage_index: "Furthest attack stage",
   exfil_gb: "Exfiltrated GB",

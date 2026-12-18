@@ -1,14 +1,15 @@
 "use client";
 
-import { IconCpu2 } from "@tabler/icons-react";
+import { IconCpu2, IconScale } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 
+import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { fmtDuration, fmtPercent } from "@/lib/format";
-import type { Evaluation, EvalRun } from "@/lib/types";
+import type { Evaluation, EvalRun, PairedTest } from "@/lib/types";
 
-import { ConfigCard, sortConfigs } from "./e2e";
-import { STAGE_COLOR, STAGE_LABEL, configMeta, fmtMinutes, fmtNum } from "./shared";
+import { ConfigCard, TEST_LABEL, sortConfigs } from "./e2e";
+import { STAGE_COLOR, STAGE_LABEL, configMeta, fmtMinutes, fmtNum, fmtP } from "./shared";
 
 function RunCell({ run }: { run?: EvalRun }) {
   if (!run) return <td className="px-4 py-2 text-faint">—</td>;
@@ -34,6 +35,50 @@ function RunCell({ run }: { run?: EvalRun }) {
         {run.agent?.invalid_tool_call_rate ? <span>invalid calls {fmtPercent(run.agent.invalid_tool_call_rate, 1)}</span> : null}
       </div>
     </td>
+  );
+}
+
+function Tests({ tests }: { tests: Record<string, Record<string, PairedTest>> }) {
+  return (
+    <Card>
+      <CardHeader
+        icon={<IconScale size={16} />}
+        title="Paired tests over the seeds"
+        subtitle="Wilcoxon signed-rank tests (median difference: the first configuration minus the second)"
+      />
+      <div className="overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="text-faint">
+            <tr className="border-b border-line">
+              {["Comparison", "Metric", "Pairs", "Median difference", "p-value", ""].map((h) => (
+                <th key={h} className="px-4 py-2 font-medium">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line/60">
+            {Object.entries(tests).flatMap(([pair, metrics]) => {
+              const [first, second] = pair.split("_vs_");
+              return Object.entries(metrics).map(([metric, t]) => (
+                <tr key={`${pair}-${metric}`}>
+                  <td className="px-4 py-2 text-ink">
+                    {configMeta(first).short} vs {configMeta(second ?? "").short}
+                  </td>
+                  <td className="px-4 py-2">{TEST_LABEL[metric] ?? metric}</td>
+                  <td className="px-4 py-2 font-mono">{t.n}</td>
+                  <td className="px-4 py-2 font-mono">{fmtNum(t.median_difference)}</td>
+                  <td className="px-4 py-2 font-mono">{fmtP(t.p_value)}</td>
+                  <td className="px-4 py-2">
+                    {t.p_value !== null && t.p_value < 0.05 ? <Badge tone="ok">significant</Badge> : <Badge>n.s.</Badge>}
+                  </td>
+                </tr>
+              ));
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Card>
   );
 }
 
@@ -82,6 +127,7 @@ export function LocalLlm({ llm, e2e }: { llm: NonNullable<Evaluation["llm"]>; e2
           </table>
         </div>
       </Card>
+      {llm.tests && Object.keys(llm.tests).length ? <Tests tests={llm.tests} /> : null}
     </div>
   );
 }

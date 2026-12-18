@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from agentic_soc.evaluation import STAGES, aggregate, compare, render, review_metrics, run_metrics
-from agentic_soc.evaluation.e2e import RunSpec, seed_start, specs_for
+from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_start, specs_for
 from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
 
 START = datetime(2026, 3, 16, 10, tzinfo=UTC)
@@ -236,6 +236,13 @@ def test_report_renders_every_section() -> None:
     # Results that depend on the analyst get their own section, after the automatic ones.
     assert text.index("## End to end") < text.index("## Human review")
     assert "after 15 min" in text and "No sessions recorded yet" in text
+    local = [_row("agent:gpt-oss:20b", s, false_containments=s) for s in range(6)]
+    scripted = [_row("agent", s) for s in range(6)]
+    pairs = [("agent", "agent:gpt-oss:20b")]
+    results["llm"] = {"runs": local, "summary": aggregate(local + scripted),
+                      "tests": compare_pairs(local + scripted, pairs)}  # fmt: skip
+    text = render(results)
+    assert "| agent vs agent:gpt-oss:20b | false_containments | 6 |" in text
 
 
 def test_approval_options_name_the_configuration() -> None:

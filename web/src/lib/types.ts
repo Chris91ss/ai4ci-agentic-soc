@@ -486,7 +486,7 @@ export interface Evaluation {
   models?: { test_runs: string[]; test_days: number; kinds: Record<string, ModelKind> };
   m3_variants?: { validation_runs: string[]; test_runs: string[]; positives: { validation: number; test: number }; variants: M3Variant[] };
   e2e?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, { n: number; median_difference: number | null; p_value: number | null }>> };
-  llm?: { runs: EvalRun[]; summary: Record<string, ConfigSummary> };
+  llm?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests?: Record<string, Record<string, PairedTest>> };
   s1?: { runs: EvalRun[]; summary: Record<string, ConfigSummary> };
   s2?: S2Variant[];
   s2_samples?: Record<string, S2Sample[]>;

@@ -910,7 +910,7 @@ def evaluate_review(
 
 @eval_app.command("llm")
 def evaluate_llm(
-    seeds: str = typer.Option("401-403", help="Seeds (same as the end-to-end runs)."),
+    seeds: str = typer.Option("401-410", help="Seeds (same as the end-to-end runs)."),
     llm: str = typer.Option("ollama:gpt-oss:20b"),
     hours: float = typer.Option(48.0),
     workers: int = typer.Option(1, help="Parallel runs (one local LLM serves them all)."),
@@ -922,7 +922,7 @@ def evaluate_llm(
 ) -> None:
     """The agent on a local LLM through Ollama (latency charged in simulated time)."""
     from agentic_soc.evaluation import aggregate, run_many
-    from agentic_soc.evaluation.e2e import RunSpec, seed_start
+    from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_start
 
     seed_list = _seeds(seeds)
     all_seeds = _seeds("401-410")
@@ -946,7 +946,15 @@ def evaluate_llm(
         for r in earlier.get("e2e", {}).get("runs", [])
         if r.get("config") == "agent" and r["seed"] in seeds_run
     ]
-    result = {"runs": rows, "summary": aggregate(rows + scripted)}
+    # Paired tests: each model against the scripted analyst, and with the verifier against without.
+    configs = sorted({r["config"] for r in rows if "error" not in r})
+    pairs = [("agent", c) for c in configs]
+    pairs += [(c, f"{c}+verifier") for c in configs if f"{c}+verifier" in configs]
+    result = {
+        "runs": rows,
+        "summary": aggregate(rows + scripted),
+        "tests": compare_pairs(rows + scripted, pairs),
+    }
     console.print(f"report: {_update_results('llm', result, out)}")
 
 

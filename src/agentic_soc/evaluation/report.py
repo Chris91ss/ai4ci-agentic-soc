@@ -321,6 +321,14 @@ def render(results: dict[str, Any]) -> str:
         parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", note, "",
                   _e2e(llm["summary"], list(llm["summary"])), "", _agent(llm["summary"]), "",
                   _approvals(llm["runs"], list(dict.fromkeys(r["config"] for r in llm["runs"]))), ""]  # fmt: skip
+        if llm.get("tests"):
+            parts += [
+                "Paired comparisons over the same seeds (Wilcoxon signed-rank, median difference: the first "
+                "configuration minus the second):",
+                "",
+                _tests(llm["tests"]),
+                "",
+            ]
     if "approval_delay" in results or "review" in results:
         parts += ["## Human review", "",
                   "Results that depend on the analyst are kept apart from the runs above, where approvals were "
