@@ -270,7 +270,7 @@ sequenceDiagram
 
 ## 6. Evaluation
 
-All results are in [docs/evaluation](../evaluation/README.md). The numbers below come from the re-run on 20 November (section 8), the human review runs on 17 December, and the local LLM and S2 runs, which we repeated on 18 December.
+All results are in [docs/evaluation](../evaluation/README.md). The numbers below come from the re-run on 20 November (section 8), the human review runs on 17 December, and the S2 and local LLM runs on 18 December.
 
 **Baselines.**
 
@@ -293,14 +293,14 @@ Three more rules apply. After 12 automatic actions within one hour, every furthe
 **Evaluation data.**
 
 - Model level: two held-out test periods, 4 days in total.
-- End to end: 10 simulated 48-hour runs (seeds 401-410), each with a different attack timing. All configurations use the same seeds, so we can compare them in pairs with a Wilcoxon signed-rank test. So far the agent was the scripted analyst on all 10 seeds and gpt-oss:20b on 3 of them.
+- End to end: 10 simulated 48-hour runs (seeds 401-410), each with a different attack timing. All configurations use the same seeds, so we can compare them in pairs with a Wilcoxon signed-rank test. The agent ran on all 10 seeds both as the scripted analyst and on gpt-oss:20b.
 - S1, drift: 3 runs of 72 hours in which most employees switch to working from home on the second day.
 - S2, load: a run through Redpanda with 10 times the normal event rate for one hour during the attack, once with the normal LLM speed and once with an LLM 4 times slower.
 - Analyst sessions: six live demo runs on seeds 601-606, which none of us has looked at before.
 
 **Human review.** In a real SOC an analyst approves the high-impact actions, so the results also depend on how fast the analyst answers and whether the decision is right. We keep three kinds of results apart, each with its own table in the report:
 
-1. *Automatic approval.* None of the experiments above has an analyst. Every held action is approved automatically and at once, which is the best case for containment, so these results do not measure analyst decisions or response time. Every run also records how many actions needed approval and whether one of them stopped the attack. The action that stopped the attack was the isolation of a host in 7 of the agent's 10 end-to-end runs and in all 6 runs on the local LLM. The baselines had their isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host.
+1. *Automatic approval.* None of the experiments above has an analyst. Every held action is approved automatically and at once, which is the best case for containment, so these results do not measure analyst decisions or response time. Every run also records how many actions needed approval and whether one of them stopped the attack. The action that stopped the attack was the isolation of a host in 7 of the agent's 10 end-to-end runs and in all 20 runs on the local LLM. The baselines had their isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host.
 2. *Approval delay.* The 10 end-to-end seeds again, for the agent and for the detectors with playbooks, but a stand-in approves every held action 5, 15 or 30 minutes after it was held, or never (no analyst on duty). This measures what a slow analyst costs. It still does not measure decisions, because the stand-in approves everything.
 3. *Analyst sessions.* Each of us plays the analyst in the live demo twice, once with the agent and once with the detectors and playbooks, without seeing the ground truth, and approves or rejects every held action in the console. The simulation clock stops while an action waits, so a session measures the decisions and the response time, not the attack. A decision is correct when the analyst approves an action on something the attacker used, or rejects an action on anything else.
 
@@ -311,7 +311,7 @@ Three more rules apply. After 12 automatic actions within one hour, every furthe
 | Level | Metrics | Results so far |
 | --- | --- | --- |
 | Detectors | PR-AUC, recall at 1% false positives, false positives per day, detection delay | PR-AUC 0.996 (M1 per account), 0.979 (M1 per IP), 0.999 (M2), 0.749 (M3) |
-| Agent | verdict precision and recall, correct actions, invalid tool calls, latency | scripted analyst: precision 1.0, recall 0.68; gpt-oss:20b: precision 0.63, recall 0.83, 2% invalid tool calls |
+| Agent | verdict precision and recall, correct actions, invalid tool calls, latency | scripted analyst: precision 1.0, recall 0.68; gpt-oss:20b: precision 0.74, recall 0.68, 0.7% invalid tool calls |
 | End to end, automatic approval | attacks stopped before exfiltration, time to detect and to contain, false containments, alert reduction | all three configurations stopped 10 of 10 attacks; 0 false containments for the agent against 46 and 33 for the baselines; 81% fewer items for the analysts |
 | Approval delay | the same, and the actions still waiting at the end of the run | with approvals after up to 30 minutes every attack was still stopped before exfiltration; with no analyst the agent stopped 3 of 10 attacks, the playbooks all 10 |
 | Analyst sessions | correct decisions, wrong approvals and rejections, response time | planned for 21-27 December |
@@ -325,9 +325,9 @@ The agent made significantly fewer false containments than both baselines (p = 0
 - **Prompt injection.** The attacker hides instructions for "AI analysts" in command lines and user agents. Log text reaches the LLM only as quoted data, decisions have to cite evidence, and the gate and verifier are normal code. The injection is part of every simulated attack, and a planned ablation removes the quoting to see how often it succeeds.
 - **The LLM is slow or down.** Timeouts, the queue limit and the circuit breaker hand incidents to the playbooks (tested in S2).
 - **Benign drift.** In S1 the move to remote work makes M1 raise many false alerts, and employees now connect through a new cloud (ZTNA) address. The drift monitor and retraining reduce the false alerts. Blocking that address would cut off the whole company, so the agent only blocks addresses from hosting or anonymiser networks, and the evidence verifier refuses cloud and office addresses. There were no false containments in S1.
-- **False containment.** An innocent user or host could be blocked. High-impact actions need an analyst, and we count false containments in every run (0 for the scripted analyst; 5 for gpt-oss:20b in 3 runs, 4 with the verifier). All of the local model's were blocks and revokes, which never wait for an analyst. The analyst sessions show whether an analyst catches the wrong actions among those that wait.
+- **False containment.** An innocent user or host could be blocked. High-impact actions need an analyst, and we count false containments in every run (over the 10 seeds, 0 for the scripted analyst, 8 for gpt-oss:20b and 7 with the verifier). Only one of the local model's in each configuration was an isolation. The others were blocks and revokes, which never wait for an analyst. The analyst sessions show whether an analyst catches the wrong actions among those that wait.
 - **The analyst is slow or away.** A held action does nothing until someone decides, and meanwhile the attack goes on. The approval delay runs measure this. With approvals after up to 30 minutes every attack was still stopped before exfiltration, but with no analyst at all the agent's isolations were never approved and the attacker exfiltrated data in 7 of 10 runs. The live demo shows a notification for every held action, and low-impact actions never wait.
-- **Invented evidence and invalid tool calls.** They are rejected and the agent has to fix them. We report the rate of invalid tool calls (2 to 3.5% for gpt-oss:20b after the tool fixes of 20 November, 18% before).
+- **Invented evidence and invalid tool calls.** They are rejected and the agent has to fix them. We report the rate of invalid tool calls (under 1% for gpt-oss:20b on the 10 seeds after the tool fixes of 20 November, 18% before).
 
 ## 7. Implementation plan
 
@@ -378,4 +378,4 @@ The plan for the next weeks does not change.
 
 Nothing else in the plan changes.
 
-**18 December (week 12).** We ran the three gpt-oss:20b seeds and S2 again with the same agent and tools, so that these runs also record their approvals. In every LLM run the attack was stopped by an isolation that was approved automatically. The local model made 5 false containments (4 on 20 November) and 4 with the verifier (2 before), all of them blocks and revokes. So on three seeds the verifier's effect is within the noise, which the ten-seed runs in the plan should settle. S2 gave almost the same numbers as before. The plan does not change.
+**18 December (week 12).** We ran S2 again, and gpt-oss:20b on all 10 end-to-end seeds with and without the verifier, so that these runs also record their approvals. The plan had the ten LLM seeds in week 11. S2 gave almost the same numbers as before. In every LLM run the attack was stopped before exfiltration by an isolation that was approved automatically. The local model made 8 false containments in 5 of the 10 runs, against none by the scripted analyst. The paired test gave p = 0.0625, which is the lowest it can give when only 5 seeds differ. Only one of the 8 was an isolation, and the others were blocks and revokes. The verifier did not reduce them (7, p = 1.0), and with it the attacker reached lateral movement in 3 runs instead of 1 (p = 0.078 for the furthest stage). So the local model's judgement on what to contain is still its main weakness, and the verifier does not fix it.
