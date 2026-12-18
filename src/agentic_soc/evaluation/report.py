@@ -187,11 +187,12 @@ def _s2(variants: list[dict[str, Any]]) -> str:
     table = _table(["Variant", "Phase", "Events consumed / wall s", "Stream lag p50 (sim s)", "Stream lag p95 (sim s)",
                     "Stream lag p95 (wall s)", "Consumer lag max (msgs)", "Agent queue max"], rows)  # fmt: skip
     shed = _table(["Variant", "Event rate in burst", "Routes (agent / playbook)", "Shed to playbooks", "Agent timeouts",
-                   "Breaker trips", "Decisions (agent / playbook)", "Campaign"],
+                   "Breaker trips", "Decisions (agent / playbook)", "Approved automatically", "Campaign"],
                   [[f"LLM ×{v['llm_slowdown']:g} in burst", f"×{_fmt(v['event_rate_multiplier'])}",
                     f"{v['routes'].get('agent', 0)} / {v['routes'].get('playbook', 0)}", str(v["shed_to_playbooks"]),
                     str(v["agent_timeouts"]), str(v["breaker_trips"]),
                     f"{v['decisions'].get('agent', 0)} / {v['decisions'].get('playbook', 0)}",
+                    str(v["approvals"]["approved"]) if v.get("approvals") else "–",
                     f"{v['campaign']['status']}{' (' + v['campaign']['stall_reason'] + ')' if v['campaign'].get('stall_reason') else ''}"]
                    for v in variants])  # fmt: skip
     return table + "\n\n" + shed

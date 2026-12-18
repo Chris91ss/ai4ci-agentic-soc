@@ -18,7 +18,12 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
-from agentic_soc.evaluation.metrics import parse_time, percentile
+from agentic_soc.evaluation.metrics import (
+    approval_metrics,
+    attack_check,
+    parse_time,
+    percentile,
+)
 
 
 def _simulate(
@@ -234,8 +239,12 @@ def _summarise(samples: list[dict[str, Any]], burst: tuple[Any, Any], speed: flo
         "campaign": {
             "status": campaign.get("status"),
             "stall_reason": campaign.get("stall_reason"),
+            "stopped_by": campaign.get("stopped_by"),
             "exfil_gb": round((campaign.get("exfil_bytes") or 0) / 1e9, 3),
         },
+        "approvals": approval_metrics(
+            list(pipeline.actions.actions.values()), attack_check(campaign), pipeline.cfg
+        ),
         "burst": {
             "start": burst[0].isoformat(),
             "end": burst[1].isoformat(),

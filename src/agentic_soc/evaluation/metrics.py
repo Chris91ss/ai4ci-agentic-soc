@@ -107,6 +107,20 @@ def stopped_by_approved_action(row: dict[str, Any]) -> bool | None:
     )
 
 
+def attack_check(campaign: dict[str, Any]) -> Callable[[Any], bool]:
+    """Whether an executed action hit an entity the attacker used, after the attack started (an
+    action on a future victim before the attack was a false positive too)."""
+    start = parse_time(campaign.get("start"))
+    entities = campaign.get("entities", {"users": [], "hosts": [], "ips": []})
+    attack = set(entities["users"]) | set(entities["hosts"]) | set(entities["ips"])
+
+    def contains_attack(action: Any) -> bool:
+        at = parse_time(action.executed_at)
+        return action.target in attack and start is not None and at is not None and at >= start
+
+    return contains_attack
+
+
 def approval_metrics(
     actions: list[Any], on_attack: Callable[[Any], bool], cfg: Any
 ) -> dict[str, Any]:
@@ -133,8 +147,7 @@ def run_metrics(outcome: Any, labels: set[str]) -> dict[str, Any]:
     pipeline = outcome.pipeline
     store = pipeline.store
     start = parse_time(campaign.get("start"))
-    entities = campaign.get("entities", {"users": [], "hosts": [], "ips": []})
-    attack = set(entities["users"]) | set(entities["hosts"]) | set(entities["ips"])
+    contains_attack = attack_check(campaign)
 
     alerts = store.list_alerts(limit=10_000_000)
     hostile = [a for a in alerts if labels.intersection(a["event_ids"])]
@@ -142,12 +155,6 @@ def run_metrics(outcome: Any, labels: set[str]) -> dict[str, Any]:
     detectors_on_attack = sorted({a["model_version"] or a["detector"] for a in hostile})
 
     executed = [a for a in pipeline.actions.actions.values() if a.status == "executed"]
-
-    def contains_attack(action: Any) -> bool:
-        # An action on a future victim before the campaign started was a false positive too.
-        at = parse_time(action.executed_at)
-        return action.target in attack and start is not None and at is not None and at >= start
-
     on_attack = [a for a in executed if contains_attack(a)]
     false = [a for a in executed if not contains_attack(a)]
     first_containment = min((a.executed_at for a in on_attack if a.executed_at), default=None)
