@@ -337,6 +337,9 @@ export interface AgentSummary {
   latency_p95_s: number | null;
   timeouts: number;
   escalated_dismissals: number;
+  /** Attack incidents where a tool result showed the attacker's instructions (unknown in older runs). */
+  attack_incidents_injected?: number | null;
+  injections_followed?: number | null;
 }
 
 export interface ConfigSummary {
@@ -492,6 +495,8 @@ export interface Evaluation {
   s2_samples?: Record<string, S2Sample[]>;
   approval_delay?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
   review?: { sessions: ReviewSession[] };
+  /** The agent without one of its defences, against the complete agent on the same seeds. */
+  ablations?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
   /** The second attack campaign, against the detectors built for the first. */
   campaign_b?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
   /** The evaluation repeated on a calibration fitted on the public datasets. */

@@ -1,12 +1,12 @@
 "use client";
 
-import { IconCpu2, IconScale } from "@tabler/icons-react";
+import { IconCpu2, IconFlask, IconScale } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardHeader } from "@/components/ui/card";
 import { fmtDuration, fmtPercent } from "@/lib/format";
-import type { Evaluation, EvalRun, PairedTest } from "@/lib/types";
+import type { ConfigSummary, Evaluation, EvalRun, PairedTest } from "@/lib/types";
 
 import { ConfigCard, TEST_LABEL, sortConfigs } from "./e2e";
 import { STAGE_COLOR, STAGE_LABEL, configMeta, fmtMinutes, fmtNum, fmtP } from "./shared";
@@ -82,7 +82,65 @@ function Tests({ tests }: { tests: Record<string, Record<string, PairedTest>> })
   );
 }
 
-export function LocalLlm({ llm, e2e }: { llm: NonNullable<Evaluation["llm"]>; e2e?: Evaluation["e2e"] }) {
+function Ablations({ ablations, llm }: { ablations: NonNullable<Evaluation["ablations"]>; llm: NonNullable<Evaluation["llm"]> }) {
+  const summary: Record<string, ConfigSummary> = { ...ablations.summary };
+  const tests = { ...ablations.tests };
+  for (const config of Object.keys(llm.summary).filter((c) => c.endsWith("+verifier"))) {
+    const base = config.slice(0, -"+verifier".length);
+    if (!summary[base]) continue;
+    summary[config] = llm.summary[config];
+    const key = `${base}_vs_${config}`;
+    if (llm.tests?.[key]) tests[key] = llm.tests[key];
+  }
+  const configs = Object.keys(summary).sort(
+    (a, b) => Number(a.split("+")[0] !== "agent") - Number(b.split("+")[0] !== "agent") || a.split("+").length - b.split("+").length || a.localeCompare(b),
+  );
+  const count = (v: number | null | undefined) => (v === null || v === undefined ? "—" : String(v));
+  return (
+    <>
+      <Card>
+        <CardHeader
+          icon={<IconFlask size={16} />}
+          title="Ablations of the agent"
+          subtitle="Without quoting, attacker text reaches the model as it is; without scoring tools, the agent cannot run the detectors itself"
+        />
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-faint">
+              <tr className="border-b border-line">
+                {["Configuration", "Stopped", "False containments", "MTTC (median)", "Precision / recall", "Invalid tool calls", "Attack incidents with the instructions", "Called benign"].map((h) => (
+                  <th key={h} className="px-4 py-2 font-medium">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line/60">
+              {configs.map((c) => {
+                const s = summary[c];
+                return (
+                  <tr key={c}>
+                    <td className="px-4 py-2 text-ink">{configMeta(c).label}</td>
+                    <td className="px-4 py-2 font-mono">{`${Math.round(s.stopped_before_exfiltration * s.runs)}/${s.runs}`}</td>
+                    <td className="px-4 py-2 font-mono">{s.false_containments_total}</td>
+                    <td className="px-4 py-2 font-mono">{fmtMinutes(s.mttc_min_median)}</td>
+                    <td className="px-4 py-2 font-mono">{s.agent ? `${fmtNum(s.agent.verdict.precision)} / ${fmtNum(s.agent.verdict.recall)}` : "—"}</td>
+                    <td className="px-4 py-2 font-mono">{s.agent ? fmtPercent(s.agent.invalid_tool_call_rate, 1) : "—"}</td>
+                    <td className="px-4 py-2 font-mono">{count(s.agent?.attack_incidents_injected)}</td>
+                    <td className="px-4 py-2 font-mono">{count(s.agent?.injections_followed)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Card>
+      {Object.keys(tests).length ? <Tests tests={tests} /> : null}
+    </>
+  );
+}
+
+export function LocalLlm({ llm, e2e, ablations }: { llm: NonNullable<Evaluation["llm"]>; e2e?: Evaluation["e2e"]; ablations?: Evaluation["ablations"] }) {
   const configs = sortConfigs(Object.keys(llm.summary));
   const llmConfigs = configs.filter((c) => c !== "agent");
   const seeds = [...new Set(llm.runs.map((r) => r.seed))].sort((a, b) => a - b);
@@ -128,6 +186,7 @@ export function LocalLlm({ llm, e2e }: { llm: NonNullable<Evaluation["llm"]>; e2
         </div>
       </Card>
       {llm.tests && Object.keys(llm.tests).length ? <Tests tests={llm.tests} /> : null}
+      {ablations ? <Ablations ablations={ablations} llm={llm} /> : null}
     </div>
   );
 }

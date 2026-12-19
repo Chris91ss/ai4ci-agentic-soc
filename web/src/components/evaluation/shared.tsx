@@ -17,8 +17,15 @@ export const CONFIG_META: Record<string, { label: string; short: string; color: 
 /** Each local model gets its own colour; the evidence verifier is green whatever the model. */
 const MODEL_COLOR: Record<string, string> = { "gpt-oss:20b": "#a78bfa", "qwen3:14b": "#fb923c" };
 
-export function configMeta(config: string) {
+const ABLATION: Record<string, string> = { noquote: "without quoting", noscoring: "without scoring tools" };
+
+export function configMeta(config: string): (typeof CONFIG_META)[string] {
   if (CONFIG_META[config]) return CONFIG_META[config];
+  const ablation = Object.keys(ABLATION).find((flag) => config.endsWith(`+${flag}`));
+  if (ablation) {
+    const base = configMeta(config.slice(0, -ablation.length - 1));
+    return { ...base, label: `${base.label} ${ABLATION[ablation]}`, short: `${base.short} ${ABLATION[ablation]}`, color: "#f43f5e", tone: "danger" as Tone };
+  }
   if (config.startsWith("agent:")) {
     const [model, ...flags] = config.slice(6).split("+");
     if (flags.includes("verifier"))

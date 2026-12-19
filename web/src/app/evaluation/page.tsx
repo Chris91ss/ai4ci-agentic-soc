@@ -123,7 +123,7 @@ export default function EvaluationPage() {
           ) : null}
           {data.llm ? (
             <TabPanel value="llm">
-              <LocalLlm llm={data.llm} e2e={data.e2e} />
+              <LocalLlm llm={data.llm} e2e={data.e2e} ablations={data.ablations} />
             </TabPanel>
           ) : null}
           {data.campaign_b ? (
