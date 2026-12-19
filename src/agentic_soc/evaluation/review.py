@@ -5,12 +5,14 @@ and approves or rejects every held action in the console, without seeing the gro
 simulation clock stops while an action waits, so the decision itself does not let the attack
 advance, and response times are measured in wall-clock seconds (the pipeline log records both
 clocks for every action). Approving is correct when the action targets an entity the attacker
-used and was held after the attack started; rejecting is correct otherwise.
+used and was held after the attack started; rejecting is correct otherwise. An action the agent
+proposes again after a rejection waits again, and each wait is a decision of its own.
 """
 
 from __future__ import annotations
 
 import statistics
+from collections import Counter
 from typing import Any
 
 from agentic_soc.evaluation.metrics import (
@@ -27,28 +29,31 @@ def review_metrics(log: list[dict[str, Any]], truth: dict[str, Any]) -> dict[str
     start = parse_time(campaign.get("start"))
     entities = campaign.get("entities") or {"users": [], "hosts": [], "ips": []}
     attack = set(entities["users"]) | set(entities["hosts"]) | set(entities["ips"])
-    held: dict[str, dict[str, Any]] = {}
+    held: list[dict[str, Any]] = []
+    waiting: dict[str, dict[str, Any]] = {}  # action id -> its open wait, also in ``held``
+    attempts: Counter[str] = Counter()
     for entry in log:
         if entry.get("kind") != "action":
             continue
         action_id, status = entry["action_id"], entry["status"]
-        if status == "pending_approval":
-            held.setdefault(action_id, {
+        if status == "pending_approval" and action_id not in waiting:
+            attempts[action_id] += 1
+            waiting[action_id] = {
                 "action_id": action_id, "incident_id": entry.get("incident_id"), "type": entry["type"],
                 "target": entry["target"], "requested_by": entry.get("requested_by"),
+                "attempt": attempts[action_id],
                 "held_at": parse_time(entry["time"]), "held_wall": parse_time(entry.get("wall")),
+            }  # fmt: skip
+            held.append(waiting[action_id])
+        elif action_id in waiting and status in {"executed", "rejected"}:
+            waiting.pop(action_id).update({
+                "decision": "approved" if status == "executed" else "rejected",
+                "decided_by": entry.get("approved_by"),
+                "decided_at": parse_time(entry["time"]),
+                "decided_wall": parse_time(entry.get("wall")),
             })  # fmt: skip
-        elif action_id in held and status in {"executed", "rejected"}:
-            record = held[action_id]
-            if "decision" not in record:
-                record |= {
-                    "decision": "approved" if status == "executed" else "rejected",
-                    "decided_by": entry.get("approved_by"),
-                    "decided_at": parse_time(entry["time"]),
-                    "decided_wall": parse_time(entry.get("wall")),
-                }
     actions = []
-    for record in held.values():
+    for record in held:
         on_attack = (
             record["target"] in attack
             and start is not None
@@ -65,7 +70,7 @@ def review_metrics(log: list[dict[str, Any]], truth: dict[str, Any]) -> dict[str
             waited_min = round((record["decided_at"] - record["held_at"]).total_seconds() / 60, 1)
         actions.append({
             "action_id": record["action_id"], "incident_id": record["incident_id"], "type": record["type"],
-            "target": record["target"], "on_attack": on_attack,
+            "target": record["target"], "attempt": record["attempt"], "on_attack": on_attack,
             "decision": decision if by_analyst else ("automatic" if decision else None),
             "correct": (decision == "approved") == on_attack if by_analyst else None,
             "response_s": response_s, "simulated_wait_min": waited_min,

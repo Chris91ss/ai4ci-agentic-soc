@@ -113,12 +113,18 @@ def test_review_scores_the_analysts_decisions() -> None:
         entry("A4", "WS-0099", "pending_approval", 13, 120),  # a bystander rejected: correct
         entry("A4", "WS-0099", "rejected", 13, 150, by="ana"),
         entry("A5", "203.0.113.9", "pending_approval", 14, 160, kind="block_ip"),  # never decided
+        # The agent asks again for the foothold's isolation after a rejection: a second decision.
+        entry("A6", "WS-0001", "pending_approval", 15, 200),
+        entry("A6", "WS-0001", "rejected", 15, 210, by="ana"),
+        entry("A6", "WS-0001", "pending_approval", 16, 220),
+        entry("A6", "WS-0001", "executed", 16, 250, by="ana"),
     ]
     truth = _outcome([]).truth
     review = review_metrics(log, truth)
-    assert (review["held"], review["decided"], review["waiting"]) == (5, 4, 1)
-    assert (review["approved"], review["rejected"], review["should_approve"]) == (2, 2, 3)
-    assert (review["correct"], review["wrong_approvals"], review["wrong_rejections"]) == (2, 1, 1)
+    assert (review["held"], review["decided"], review["waiting"]) == (7, 6, 1)
+    assert (review["approved"], review["rejected"], review["should_approve"]) == (3, 3, 5)
+    assert (review["correct"], review["wrong_approvals"], review["wrong_rejections"]) == (3, 1, 2)
+    assert [a["attempt"] for a in review["actions"] if a["action_id"] == "A6"] == [1, 2]
     assert review["response_s_median"] == 30.0 and review["response_s_max"] == 40.0
     assert review["campaign"]["furthest_stage"] == "initial_access"
 

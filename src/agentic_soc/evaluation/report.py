@@ -262,6 +262,14 @@ def _approval_delay(delays: dict[str, Any]) -> str:
     return out
 
 
+def _outcome(campaign: dict[str, Any]) -> str:
+    if campaign.get("stall_reason"):
+        return f"{campaign['status']} ({campaign['stall_reason']})"
+    if campaign["status"] == "completed":
+        return f"completed ({campaign.get('exfil_gb') or 0:.1f} GB exfiltrated)"
+    return str(campaign["status"])
+
+
 def _review(review: dict[str, Any]) -> str:
     sessions = review.get("sessions") or []
     if not sessions:
@@ -282,7 +290,7 @@ def _review(review: dict[str, Any]) -> str:
                      str(s["approved"]), str(s["rejected"]), str(s["waiting"]),
                      f"{s['correct']}/{s['decided']}", str(s["wrong_approvals"]), str(s["wrong_rejections"]),
                      _fmt(s["response_s_median"], 0), _fmt(s["response_s_p95"], 0),
-                     f"{c['status']}{' (' + c['stall_reason'] + ')' if c.get('stall_reason') else ''}"])  # fmt: skip
+                     _outcome(c)])  # fmt: skip
     table = _table(["Session", "Analyst", "Seed", "Configuration", "Actions that wait", "Held actions",
                     "Approved", "Rejected", "Not decided",
                     "Correct decisions", "Wrong approvals", "Wrong rejections", "Response time median (s)",
@@ -291,8 +299,9 @@ def _review(review: dict[str, Any]) -> str:
         "Live demo sessions in which one of us was the analyst. The simulation clock stops while an action "
         "waits for approval, so the attack does not advance during the decision; response times are wall-clock "
         "seconds. A decision is correct when the analyst approves an action on an entity the attacker used "
-        "after the attack started and rejects any other. Under the normal rules only high-impact actions "
-        "wait for the analyst; with `--hold-all` every action does.\n\n" + table
+        "after the attack started and rejects any other; an action the agent asks for again after a rejection "
+        "is a new decision. Under the normal rules only high-impact actions wait for the analyst; with "
+        "`--hold-all` every action does.\n\n" + table
     )
 
 
