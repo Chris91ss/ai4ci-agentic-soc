@@ -253,16 +253,24 @@ function Sessions({ sessions }: { sessions: ReviewSession[] }) {
 }
 
 export function HumanReview({ delays, review }: { delays?: Evaluation["approval_delay"]; review?: Evaluation["review"] }) {
+  const sessions = review?.sessions ?? [];
   return (
     <div className="space-y-4">
       <p className="flex items-center gap-2 text-xs text-dim">
         <IconUserCheck size={14} className="text-brand" />
         Results that depend on the analyst, kept apart from the other tabs, where every held action was approved automatically and at once.
       </p>
-      <div className={delays ? "grid gap-4 xl:grid-cols-2" : undefined}>
-        {delays ? <DelayChart summary={delays.summary} /> : null}
-        <Sessions sessions={review?.sessions ?? []} />
-      </div>
+      {sessions.length ? (
+        <>
+          <Sessions sessions={sessions} />
+          {delays ? <DelayChart summary={delays.summary} /> : null}
+        </>
+      ) : (
+        <div className={delays ? "grid gap-4 xl:grid-cols-2" : undefined}>
+          {delays ? <DelayChart summary={delays.summary} /> : null}
+          <Sessions sessions={sessions} />
+        </div>
+      )}
       {delays ? <DelayTable summary={delays.summary} /> : null}
       {delays && Object.keys(delays.tests ?? {}).length ? <DelayTests tests={delays.tests} /> : null}
     </div>
