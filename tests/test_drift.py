@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import numpy as np
 import pytest
 
+from agentic_soc.detectors.registry import ModelRegistry
 from agentic_soc.drift import (
     DriftConfig,
     DriftMonitor,
@@ -115,15 +116,23 @@ def test_retrain_m1_refreshes_baselines_and_skips_the_attack(mini_soc) -> None:
         retrain_m1(current, [], mini_soc.inventory)
 
 
-def test_pipeline_monitors_drift_and_swaps_a_retrained_m1(agent_run) -> None:
+def test_pipeline_monitors_drift_and_swaps_a_retrained_m1(agent_run, tmp_path) -> None:
     pipeline = agent_run.pipeline
     assert pipeline.drift is not None
     old = pipeline.local_m1()
     profiles = pipeline.features.profiles
+    registry = ModelRegistry(tmp_path)
+    registry.save(old)
+    pipeline.cfg.registry = str(tmp_path)
     report = pipeline.retrain(pipeline.now())
+    pipeline.cfg.registry = None
     assert report is not None and report["parent"] == old.version
     new = pipeline.local_m1()
     assert new.version == report["version"] and pipeline.features.profiles is new.profiles
+    # Saved next to the old version, which stays promoted until an operator decides.
+    versions = {v["version"]: v["current"] for v in registry.versions("M1")}
+    assert versions == {old.version: True, new.version: False}
+    assert registry.load("M1", new.version).thresholds == new.thresholds
     assert (
         pipeline.features.extractor.profiles is new.profiles
         and pipeline.ctx.profiles is new.profiles

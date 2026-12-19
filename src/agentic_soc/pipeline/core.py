@@ -18,6 +18,7 @@ from agentic_soc.broker.base import Broker
 from agentic_soc.correlation import CorrelationEngine, IncidentState, IncidentUpdate
 from agentic_soc.detectors.base import Score
 from agentic_soc.detectors.m1 import M1Detector
+from agentic_soc.detectors.registry import ModelRegistry
 from agentic_soc.detectors.service import DetectorClient
 from agentic_soc.drift import DriftConfig as DriftSettings
 from agentic_soc.drift import DriftMonitor, recent_signins, retrain_m1
@@ -69,6 +70,9 @@ class PipelineConfig:
     retrain_on_drift: bool = False
     retrain_delay_h: float = 3.0
     retrain_window_h: float = 24.0
+    # Model registry where a retrained M1 is saved as a new version, not promoted: the running
+    # pipeline uses it at once, and `soc models --promote` keeps it after a restart.
+    registry: str | None = None
     drift: DriftSettings = field(default_factory=DriftSettings)
     router: RouterConfig = field(default_factory=RouterConfig)
     windows: WindowConfig = field(default_factory=WindowConfig)
@@ -560,6 +564,9 @@ class SocPipeline:
         if self.drift is not None:
             self.drift.reset(dict(new.references))
             self._next_drift_check = now + timedelta(hours=self.cfg.drift_check_every_h)
+        if self.cfg.registry:
+            path = ModelRegistry(self.cfg.registry).save(new, promote=False)
+            report = report | {"saved": str(path)}
         self.stats["retrains"] += 1
         self._log("retrain", **report)
         return report

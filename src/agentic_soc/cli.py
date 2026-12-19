@@ -484,7 +484,7 @@ def run(
     sim = Simulator(cfg)
     pipeline_cfg = PipelineConfig(mode=mode, llm=llm, approval_delay_s=approval_delay,  # type: ignore[arg-type]
                                   retrain_on_drift=retrain_on_drift, verifier=verifier,
-                                  fast_block=fast_block)  # fmt: skip
+                                  fast_block=fast_block, registry=str(models))  # fmt: skip
     runner = InProcessRun(sim, ModelRegistry(models).load_set(), pipeline_cfg, store)
     console.print(f"closed-loop run: {mode} ({llm if mode == 'agent' else 'playbooks'}), "
                   f"seed {cfg.seed}, org {org_seed}, {cfg.duration_h:g}h from {cfg.start:%Y-%m-%d %H:%M} -> {out}")  # fmt: skip
