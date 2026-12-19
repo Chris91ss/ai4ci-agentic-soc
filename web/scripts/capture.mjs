@@ -15,7 +15,9 @@
 //   docs/assets/palette.png     the command palette
 //   docs/assets/detectors.png   M1-M3 on the held-out test weeks
 //   docs/assets/load.png        scenario S2: a tenfold burst through Redpanda
-//   docs/assets/llm.png         the agent on gpt-oss:20b, with and without the evidence verifier
+//   docs/assets/llm.png         the agent on gpt-oss:20b, with and without the evidence verifier, and on Qwen3-14B
+//   docs/assets/campaign-b.png  the second campaign, against the detectors built for the first
+//   docs/assets/calibration.png the evaluation again on the calibration fitted on LANL and RBA
 //   docs/assets/demo.gif        a tour of the console (needs ffmpeg)
 //   public/social.png           the link preview, from scripts/social-card.html
 //
@@ -265,6 +267,16 @@ if (wanted("gallery")) {
   await sleep(1800);
   await rest();
   await shotMain("llm.png");
+
+  await clickText('[role="tab"]', "Campaign B");
+  await sleep(1800);
+  await rest();
+  await shotMain("campaign-b.png");
+
+  await clickText('[role="tab"]', "Calibration");
+  await sleep(1800);
+  await rest();
+  await shotMain("calibration.png");
 }
 
 // The tour, recorded as a screencast and turned into a GIF.

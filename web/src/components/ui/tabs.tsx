@@ -48,13 +48,13 @@ export function Tabs({
 }) {
   return (
     <TabsPrimitive.Root value={value} onValueChange={onValueChange} className={className}>
-      <TabsPrimitive.List className="flex gap-1 overflow-x-auto border-b border-line px-2">
+      <TabsPrimitive.List className="flex gap-0.5 overflow-x-auto border-b border-line px-2">
         {items.map((item) => (
           <TabsPrimitive.Trigger
             key={item.value}
             value={item.value}
             className={cn(
-              "relative flex h-10 items-center gap-1.5 whitespace-nowrap px-3 text-sm text-dim outline-none transition-colors hover:text-ink",
+              "relative flex h-10 items-center gap-1.5 whitespace-nowrap px-2.5 text-sm text-dim outline-none transition-colors hover:text-ink",
               value === item.value && "text-ink",
             )}
           >

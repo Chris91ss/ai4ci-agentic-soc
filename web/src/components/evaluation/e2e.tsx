@@ -2,6 +2,7 @@
 
 import { IconChartArrows, IconFlask, IconHourglass, IconScale, IconShieldCheck, IconTargetArrow } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
@@ -268,14 +269,14 @@ function Tests({ tests }: { tests: NonNullable<Evaluation["e2e"]>["tests"] }) {
   );
 }
 
-export function EndToEnd({ e2e }: { e2e: NonNullable<Evaluation["e2e"]> }) {
+export function EndToEnd({ e2e, intro }: { e2e: NonNullable<Evaluation["e2e"]>; intro?: ReactNode }) {
   const configs = sortConfigs(Object.keys(e2e.summary));
   return (
     <div className="space-y-4">
       <p className="flex items-center gap-2 text-xs text-dim">
-        <IconFlask size={14} className="text-brand" />
-        Each seed is one 48-hour closed loop: the simulator, the detectors, correlation and the response configuration react to each other,
-        so containment changes what the attacker can do next.
+        <IconFlask size={14} className="shrink-0 text-brand" />
+        {intro ??
+          "Each seed is one 48-hour closed loop: the simulator, the detectors, correlation and the response configuration react to each other, so containment changes what the attacker can do next."}
       </p>
       <p className="flex items-center gap-2 text-xs text-dim">
         <IconHourglass size={14} className="text-warn" />

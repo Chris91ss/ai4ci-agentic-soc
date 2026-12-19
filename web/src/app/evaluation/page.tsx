@@ -1,8 +1,19 @@
 "use client";
 
-import { IconActivityHeartbeat, IconCpu2, IconFileAnalytics, IconFlask, IconRadar2, IconUserCheck, IconWorld } from "@tabler/icons-react";
+import {
+  IconActivityHeartbeat,
+  IconAdjustmentsHorizontal,
+  IconCpu2,
+  IconFileAnalytics,
+  IconFlask,
+  IconMailExclamation,
+  IconRadar2,
+  IconUserCheck,
+  IconWorld,
+} from "@tabler/icons-react";
 import { useState } from "react";
 
+import { Calibration } from "@/components/evaluation/calibration";
 import { Detectors } from "@/components/evaluation/detectors";
 import { DriftS1 } from "@/components/evaluation/drift";
 import { EndToEnd } from "@/components/evaluation/e2e";
@@ -72,6 +83,10 @@ export default function EvaluationPage() {
     data.s1 ? { value: "s1", label: "Drift (S1)", icon: <IconWorld size={15} />, count: data.s1.runs.length } : undefined,
     data.s2 ? { value: "s2", label: "Load (S2)", icon: <IconActivityHeartbeat size={15} />, count: data.s2.length } : undefined,
     data.llm ? { value: "llm", label: "Local LLM", icon: <IconCpu2 size={15} />, count: data.llm.runs.length } : undefined,
+    data.campaign_b ? { value: "campaign-b", label: "Campaign B", icon: <IconMailExclamation size={15} />, count: data.campaign_b.runs.length } : undefined,
+    data.calibration
+      ? { value: "calibration", label: "Calibration", icon: <IconAdjustmentsHorizontal size={15} />, count: data.calibration.e2e.runs.length }
+      : undefined,
   ];
   const items = candidates.filter((item): item is TabItem => item !== undefined);
   const value = tab ?? items[0]?.value ?? "e2e";
@@ -109,6 +124,19 @@ export default function EvaluationPage() {
           {data.llm ? (
             <TabPanel value="llm">
               <LocalLlm llm={data.llm} e2e={data.e2e} />
+            </TabPanel>
+          ) : null}
+          {data.campaign_b ? (
+            <TabPanel value="campaign-b">
+              <EndToEnd
+                e2e={data.campaign_b}
+                intro="The second attack campaign: a phishing link, an implant that takes its commands from a Google Sheet, WMI lateral movement and an rclone upload to Google Drive, with no password spray and no VPN sign-in. The detectors, playbooks, rules and scripted analyst are the ones built for the first campaign, unchanged."
+              />
+            </TabPanel>
+          ) : null}
+          {data.calibration ? (
+            <TabPanel value="calibration">
+              <Calibration cal={data.calibration} models={data.models} e2e={data.e2e} />
             </TabPanel>
           ) : null}
         </div>

@@ -14,13 +14,16 @@ export const CONFIG_META: Record<string, { label: string; short: string; color: 
   "agent+fastblock": { label: "Agent + fast spray block", short: "Fast block", color: "#f472b6", tone: "brand", icon: <IconBolt size={15} /> },
 };
 
+/** Each local model gets its own colour; the evidence verifier is green whatever the model. */
+const MODEL_COLOR: Record<string, string> = { "gpt-oss:20b": "#a78bfa", "qwen3:14b": "#fb923c" };
+
 export function configMeta(config: string) {
   if (CONFIG_META[config]) return CONFIG_META[config];
   if (config.startsWith("agent:")) {
     const [model, ...flags] = config.slice(6).split("+");
     if (flags.includes("verifier"))
       return { label: `Agent on ${model} + verifier`, short: `${model} + verifier`, color: "#10b981", tone: "ok" as Tone, icon: <IconShieldCheck size={15} /> };
-    return { label: `Agent on ${model}`, short: model, color: "#a78bfa", tone: "signin" as Tone, icon: <IconCpu2 size={15} /> };
+    return { label: `Agent on ${model}`, short: model, color: MODEL_COLOR[model] ?? "#a78bfa", tone: "signin" as Tone, icon: <IconCpu2 size={15} /> };
   }
   return { label: config, short: config, color: "#9aa5b8", tone: "neutral" as Tone, icon: <IconBrain size={15} /> };
 }

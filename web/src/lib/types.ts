@@ -492,6 +492,37 @@ export interface Evaluation {
   s2_samples?: Record<string, S2Sample[]>;
   approval_delay?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
   review?: { sessions: ReviewSession[] };
+  /** The second attack campaign, against the detectors built for the first. */
+  campaign_b?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
+  /** The evaluation repeated on a calibration fitted on the public datasets. */
+  calibration?: {
+    name: string;
+    parameters: Record<string, CalibrationParams>;
+    models: { test_runs: string[]; test_days: number; kinds: Record<string, ModelKind> };
+    e2e: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, PairedTest>> };
+  };
+}
+
+export interface SizeDistribution {
+  median: number;
+  sigma: number;
+  tail_prob: number;
+  tail_alpha: number;
+  tail_xmin: number;
+}
+
+/** The simulator's benign activity model (config/calibration/*.yaml). */
+export interface CalibrationParams {
+  source: string;
+  user_hourly: number[];
+  server_hourly: number[];
+  weekly: number[];
+  flow_bytes: SizeDistribution;
+  flow_duration_ms: SizeDistribution;
+  signin_failure_rate: number;
+  mobile_share: number;
+  new_country_rate: number;
+  processes_per_host_hour: number;
 }
 
 export interface PairedTest {
