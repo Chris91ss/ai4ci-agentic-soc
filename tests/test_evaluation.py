@@ -10,6 +10,7 @@ import pytest
 from agentic_soc.evaluation import STAGES, aggregate, compare, render, review_metrics, run_metrics
 from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_start, specs_for
 from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
+from agentic_soc.simulator.calibration import load_calibration
 
 START = datetime(2026, 3, 16, 10, tzinfo=UTC)
 
@@ -243,6 +244,20 @@ def test_report_renders_every_section() -> None:
                       "tests": compare_pairs(local + scripted, pairs)}  # fmt: skip
     text = render(results)
     assert "| agent vs agent:gpt-oss:20b | false_containments | 6 |" in text
+    second = [_row(c, s, furthest_stage="collection") for c in ("agent", "rules") for s in range(3)]
+    results["campaign_b"] = {"runs": second, "summary": aggregate(second), "tests": {}}
+    fitted = load_calibration().model_dump() | {"source": "fitted on LANL", "mobile_share": 0.4}
+    results["calibration"] = {
+        "name": "fitted",
+        "parameters": {"default": load_calibration().model_dump(), "fitted": fitted},
+        "models": {"kinds": {}},
+        "e2e": {"runs": rows, "summary": aggregate(rows), "tests": {}},
+    }
+    text = render(results)
+    assert "## Second campaign (generalisation)" in text and "| collection |" in text
+    assert "| Rules + playbooks | 3 |" in text  # all three runs reached collection
+    assert "## Fitted calibration" in text and "| Mobile share of sign-ins |" in text
+    assert "40.00%" in text and "| Agent (scripted analyst) + M1-M3 | fitted |" in text
 
 
 def test_approval_options_name_the_configuration() -> None:

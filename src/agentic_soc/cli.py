@@ -205,6 +205,9 @@ def etl_build(
     plan: Path = typer.Option(Path("config/datasets.yaml"), help="Dataset plan."),
     data: Path = typer.Option(Path("data"), help="Data root (lake, features)."),
     force: bool = typer.Option(False, help="Re-simulate runs already in the lake."),
+    calibration: str | None = typer.Option(
+        None, help="Simulate with this calibration instead of the config's (another --data root)."
+    ),
 ) -> None:
     """Simulate the dataset plan into the lake and build baselines and feature tables."""
     import logging
@@ -214,7 +217,7 @@ def etl_build(
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     started = time.perf_counter()
-    report = build(load_plan(plan), data, force=force)
+    report = build(load_plan(plan), data, force=force, calibration=calibration)
     for run, info in report["features"].items():
         console.print(f"{run}: rows={info['rows']} positives={info['positives']}")
     console.print(f"splits: {report['splits']}  ({time.perf_counter() - started:.0f}s)")
@@ -812,15 +815,85 @@ def evaluate_e2e(
 
     specs = specs_for(modes.split(","), _seeds(seeds), hours, str(models))
     console.print(f"{len(specs)} runs on {workers} workers")
-    rows = run_many(specs, workers, _progress)
-    # Runs of other configurations or seeds from an earlier call are kept.
-    path = out / "results.json"
-    earlier = json.loads(path.read_text()).get("e2e", {}).get("runs", []) if path.exists() else []
-    fresh = {(r.get("config"), r.get("seed")) for r in rows}
-    rows = [r for r in earlier if (r.get("config"), r.get("seed")) not in fresh] + rows
-    rows.sort(key=lambda r: (r.get("config", ""), r.get("seed", 0)))
+    rows = _with_earlier(out, ("e2e",), run_many(specs, workers, _progress))
     result = {"runs": rows, "summary": aggregate(rows), "tests": compare(rows)}
     console.print(f"report: {_update_results('e2e', result, out)}")
+
+
+def _with_earlier(out: Path, section: tuple[str, ...], rows: list[dict]) -> list[dict]:
+    """The new runs and those of other configurations or seeds from an earlier call."""
+    path = out / "results.json"
+    earlier: dict = json.loads(path.read_text()) if path.exists() else {}
+    for key in section:
+        earlier = earlier.get(key, {})
+    fresh = {(r.get("config"), r.get("seed")) for r in rows}
+    kept = [r for r in earlier.get("runs", []) if (r.get("config"), r.get("seed")) not in fresh]
+    return sorted(kept + rows, key=lambda r: (r.get("config", ""), r.get("seed", 0)))
+
+
+CAMPAIGN_B = "config/scenarios/campaign-b.yaml"
+
+
+@eval_app.command("campaign-b")
+def evaluate_campaign_b(
+    seeds: str = typer.Option("401-410", help="Seeds (those of the end-to-end runs)."),
+    modes: str = typer.Option(
+        "agent,detectors,rules", help="Configurations, as in `soc evaluate e2e`."
+    ),
+    llm: str = typer.Option("scripted", help="The agent's LLM, e.g. ollama:gpt-oss:20b."),
+    hours: float = typer.Option(48.0),
+    workers: int = typer.Option(4, help="Parallel worker processes (1 with a local LLM)."),
+    models: Path = typer.Option(Path("models")),
+    out: Path = typer.Option(EVAL_DIR),
+) -> None:
+    """Generalisation: the second attack campaign, against detectors trained on the first."""
+    from agentic_soc.evaluation import aggregate, compare, run_many, specs_for
+
+    specs = specs_for(modes.split(","), _seeds(seeds), hours, str(models), llm=llm,
+                      scenarios=(CAMPAIGN_B,))  # fmt: skip
+    console.print(f"{len(specs)} runs on {workers} workers")
+    rows = _with_earlier(out, ("campaign_b",), run_many(specs, workers, _progress))
+    result = {"runs": rows, "summary": aggregate(rows), "tests": compare(rows)}
+    console.print(f"report: {_update_results('campaign_b', result, out)}")
+
+
+@eval_app.command("calibration")
+def evaluate_calibration(
+    calibration: str = typer.Option("fitted", help="Calibration to compare with the default."),
+    data: Path = typer.Option(
+        Path("data/fitted"), help="Data root built with `soc etl build --calibration`."
+    ),
+    models: Path = typer.Option(Path("models/fitted"), help="Models trained on that data."),
+    seeds: str = typer.Option("401-410", help="Seeds (those of the end-to-end runs)."),
+    modes: str = typer.Option(
+        "agent,detectors,rules", help="Configurations, as in `soc evaluate e2e`."
+    ),
+    hours: float = typer.Option(48.0),
+    workers: int = typer.Option(4, help="Parallel worker processes."),
+    out: Path = typer.Option(EVAL_DIR),
+) -> None:
+    """The detectors and the end-to-end runs again on another calibration of benign activity,
+    with datasets rebuilt and M1-M3 retrained on it."""
+    from agentic_soc.evaluation import aggregate, compare, evaluate_models, run_many, specs_for
+    from agentic_soc.simulator.calibration import load_calibration
+
+    model_level = evaluate_models(data / "features", models, data / "lake")
+    for kind, m in model_level["kinds"].items():
+        console.print(f"{kind}: PR-AUC {m['pr_auc']}, FP/day {m['false_positives_per_day']}")
+    specs = specs_for(modes.split(","), _seeds(seeds), hours, str(models),
+                      overrides={"calibration": calibration})  # fmt: skip
+    console.print(f"{len(specs)} runs on {workers} workers")
+    rows = _with_earlier(out, ("calibration", "e2e"), run_many(specs, workers, _progress))
+    result = {
+        "name": calibration,
+        "parameters": {
+            "default": load_calibration("default").model_dump(),
+            calibration: load_calibration(calibration).model_dump(),
+        },
+        "models": model_level,
+        "e2e": {"runs": rows, "summary": aggregate(rows), "tests": compare(rows)},
+    }
+    console.print(f"report: {_update_results('calibration', result, out)}")
 
 
 @eval_app.command("approvals")

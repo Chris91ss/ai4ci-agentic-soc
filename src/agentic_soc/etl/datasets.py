@@ -75,7 +75,9 @@ def load_plan(path: str | Path = "config/datasets.yaml") -> DatasetPlan:
     return plan
 
 
-def simulate_spec(spec: RunSpec, org_seed: int, raw_root: Path) -> Path:
+def simulate_spec(
+    spec: RunSpec, org_seed: int, raw_root: Path, calibration: str | None = None
+) -> Path:
     overrides: dict[str, Any] = {
         "seed": spec.seed,
         "org_seed": org_seed,
@@ -85,6 +87,8 @@ def simulate_spec(spec: RunSpec, org_seed: int, raw_root: Path) -> Path:
     }
     if not spec.campaign:
         overrides["campaign"] = {"enabled": False}
+    if calibration:
+        overrides["calibration"] = calibration
     cfg = load_config(None, *spec.scenarios, overrides=overrides)
     out = raw_root / spec.name
     simulate_to_dir(Simulator(cfg), out)
@@ -96,8 +100,10 @@ def build(
     data_root: Path = Path("data"),
     force: bool = False,
     keep_raw: bool = False,
+    calibration: str | None = None,
 ) -> dict[str, Any]:
-    """Simulate missing runs into the lake, build baselines and feature tables."""
+    """Simulate missing runs into the lake, build baselines and feature tables. ``calibration``
+    replaces the simulator's activity calibration in every run (use another ``data_root``)."""
     lake = Lake(data_root / "lake")
     raw_root = data_root / "raw"
     features_root = data_root / "features"
@@ -106,7 +112,7 @@ def build(
         if lake.has(spec.name) and not force:
             continue
         started = time.perf_counter()
-        raw = simulate_spec(spec, plan.org_seed, raw_root)
+        raw = simulate_spec(spec, plan.org_seed, raw_root, calibration)
         summary = lake.import_run(spec.name, raw)
         if not keep_raw:
             shutil.rmtree(raw)

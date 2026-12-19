@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from agentic_soc.evaluation.e2e import approval_key
-from agentic_soc.evaluation.metrics import stopped_by_approved_action
+from agentic_soc.evaluation.metrics import STAGES, stopped_by_approved_action
 
 CONFIG_NAMES = {
     "agent": "Agent (scripted analyst) + M1-M3",
@@ -285,6 +285,136 @@ def _review(review: dict[str, Any]) -> str:
     )
 
 
+def _stages(summary: dict[str, Any], order: list[str]) -> str:
+    """How far the attacker got in each configuration's runs."""
+    stages = [
+        st for st in STAGES if any(st in (summary[c].get("furthest_stage") or {}) for c in order)
+    ]
+    rows = [[_name(c)] + [str((summary[c].get("furthest_stage") or {}).get(st, 0)) for st in stages]
+            for c in order]  # fmt: skip
+    return _table(["Configuration", *[st.replace("_", " ") for st in stages]], rows)
+
+
+def _campaign_b(campaign: dict[str, Any]) -> str:
+    summary = campaign["summary"]
+    order = [c for c in ("agent", "detectors", "rules") if c in summary]
+    order += [c for c in summary if c not in order]
+    parts = [
+        "The second campaign (CAMP-2, `config/scenarios/campaign-b.yaml`): a spearphishing link to a ZIP "
+        "on Google Drive, a shortcut that starts an implant and a scheduled task, C2 through the Google "
+        "Sheets API, ProcDump of LSASS, WMI lateral movement, WinRAR and an rclone upload to Google Drive. "
+        "There is no password spray or VPN sign-in, and the policy gate never blocks Google addresses. "
+        "The detectors, the playbooks, the rules and the scripted analyst are the ones built for the first "
+        "campaign, unchanged. Same seeds and weeks as the end-to-end runs; the attack starts on Tuesday "
+        "morning instead of Monday evening.",
+        "",
+        AUTOMATIC,
+        "",
+        _e2e(summary, order),
+        "",
+        "Furthest attack stage reached (runs):",
+        "",
+        _stages(summary, order),
+        "",
+        "Approvals in these runs:",
+        "",
+        _approvals(campaign["runs"], order),
+        "",
+    ]
+    if campaign.get("tests"):
+        parts += ["Paired comparisons over the same seeds (Wilcoxon signed-rank):", "",
+                  _tests(campaign["tests"]), ""]  # fmt: skip
+    if any(summary[c].get("agent") for c in order):
+        parts += [_agent({c: summary[c] for c in order}), ""]
+    return "\n".join(parts).rstrip()
+
+
+def _profile(values: list[float]) -> str:
+    peak = max(range(len(values)), key=lambda i: values[i])
+    low = min(range(len(values)), key=lambda i: values[i])
+    return f"peak at {peak}, lowest at {low}, ratio {values[peak] / max(values[low], 1e-9):.0f}"
+
+
+def _parameters(params: dict[str, dict[str, Any]]) -> str:
+    names = list(params)
+    rows = [["Source", *[p["source"] for p in params.values()]]]
+    rows.append(
+        [
+            "Hourly user activity (hour of day)",
+            *[_profile(p["user_hourly"]) for p in params.values()],
+        ]
+    )
+    rows.append(
+        [
+            "Hourly server load (hour of day)",
+            *[_profile(p["server_hourly"]) for p in params.values()],
+        ]
+    )
+    rows.append(["Weekend share of the week's activity",
+                 *[_fmt(sum(sorted(p["weekly"])[:2]) / sum(p["weekly"]), pct=True) for p in params.values()]])  # fmt: skip
+    for key, label in (("flow_bytes", "Flow bytes"), ("flow_duration_ms", "Flow duration (ms)")):
+        rows.append([f"{label}: median, sigma, tail share, tail alpha",
+                     *[f"{p[key]['median']:.0f}, {p[key]['sigma']:.2f}, {p[key]['tail_prob']:.2f}, {p[key]['tail_alpha']:.2f}"
+                       for p in params.values()]])  # fmt: skip
+    for key, label in (
+        ("signin_failure_rate", "Sign-in failure rate"),
+        ("mobile_share", "Mobile share of sign-ins"),
+        ("new_country_rate", "New country per repeat sign-in (reported only)"),
+    ):
+        rows.append([label, *[f"{p[key] * 100:.2f}%" for p in params.values()]])
+    rows.append(
+        [
+            "Process starts per host and hour",
+            *[_fmt(p["processes_per_host_hour"]) for p in params.values()],
+        ]
+    )
+    return _table(["Parameter", *names], rows)
+
+
+def _calibration(cal: dict[str, Any], results: dict[str, Any]) -> str:
+    name = cal["name"]
+    parts = [
+        f"The simulator's benign activity comes from a calibration file. `default` holds hand-set values "
+        f"shaped like the LANL data; `{name}` was fitted on the public LANL and RBA datasets with "
+        f"`soc calibrate --sample`. The datasets were rebuilt with it (`soc etl build --calibration {name}`), "
+        "M1-M3 retrained on them, and the evaluation repeated with the same seeds. The attack is the same.",
+        "",
+        _parameters(cal["parameters"]),
+        "",
+    ]
+    if "models" in results:
+        rows = []
+        for kind, m in results["models"]["kinds"].items():
+            f = cal["models"]["kinds"].get(kind, {})
+            rows.append([kind, _fmt(m["pr_auc"], 3), _fmt(f.get("pr_auc"), 3),
+                         _fmt(m["recall_at_threshold"], 3), _fmt(f.get("recall_at_threshold"), 3),
+                         _fmt(m["false_positives_per_day"], 1), _fmt(f.get("false_positives_per_day"), 1)])  # fmt: skip
+        parts += [f"Detectors on their held-out test weeks, default and {name}:", "",
+                  _table(["Detector", "PR-AUC default", f"PR-AUC {name}", "Recall default",
+                          f"Recall {name}", "FP / day default", f"FP / day {name}"], rows), ""]  # fmt: skip
+    summary = cal["e2e"]["summary"]
+    order = [c for c in ("agent", "detectors", "rules") if c in summary]
+    parts += [f"End to end on the {name} calibration. {AUTOMATIC}", "", _e2e(summary, order), ""]
+    if "e2e" in results:
+        rows = []
+        for config in order:
+            for label, s in (
+                ("default", results["e2e"]["summary"].get(config)),
+                (name, summary[config]),
+            ):
+                if s:
+                    rows.append([_name(config), label, _fmt(s["stopped_before_exfiltration"], pct=True),
+                                 str(s["false_containments_total"]), _fmt(s["mttc_min_median"]),
+                                 _fmt(s["incidents_mean"], 0), _fmt(s["alerts_mean"], 0)])  # fmt: skip
+        parts += ["Both calibrations side by side:", "",
+                  _table(["Configuration", "Calibration", "Stopped before exfiltration", "False containments",
+                          "MTTC (min, median)", "Incidents (mean)", "Alerts (mean)"], rows), ""]  # fmt: skip
+    if cal["e2e"].get("tests"):
+        parts += [f"Paired comparisons on the {name} calibration (Wilcoxon signed-rank):", "",
+                  _tests(cal["e2e"]["tests"]), ""]  # fmt: skip
+    return "\n".join(parts).rstrip()
+
+
 def render(results: dict[str, Any]) -> str:
     parts = ["# Evaluation", "",
              f"Generated {results.get('generated', '')}. Raw numbers: [results.json](results.json).", ""]  # fmt: skip
@@ -318,7 +448,10 @@ def render(results: dict[str, Any]) -> str:
         if any(not r.get("approvals") for r in llm["runs"] if "error" not in r):
             note += (" These runs are from before the approvals were counted, so for them only what stopped "
                      "the attack is known, from the stall reason.")  # fmt: skip
-        parts += ["### Local LLM (gpt-oss:20b via Ollama)", "", note, "",
+        models = sorted(
+            {c.split("+")[0].split(":", 1)[1] for c in llm["summary"] if c.startswith("agent:")}
+        )
+        parts += [f"### Local LLMs via Ollama ({', '.join(models)})", "", note, "",
                   _e2e(llm["summary"], list(llm["summary"])), "", _agent(llm["summary"]), "",
                   _approvals(llm["runs"], list(dict.fromkeys(r["config"] for r in llm["runs"]))), ""]  # fmt: skip
         if llm.get("tests"):
@@ -364,6 +497,10 @@ def render(results: dict[str, Any]) -> str:
         parts += ["## S2: high load (10x event burst)", "",
                   "Approvals were automatic and at once, as in the end-to-end runs.", "",
                   _s2(results["s2"]), ""]  # fmt: skip
+    if "campaign_b" in results:
+        parts += ["## Second campaign (generalisation)", "", _campaign_b(results["campaign_b"]), ""]
+    if "calibration" in results:
+        parts += ["## Fitted calibration", "", _calibration(results["calibration"], results), ""]
     return "\n".join(parts).rstrip() + "\n"
 
 
