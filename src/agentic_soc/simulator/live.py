@@ -11,6 +11,7 @@ import logging
 import threading
 import time
 from collections.abc import Callable
+from typing import Any
 
 import orjson
 
@@ -31,6 +32,7 @@ class LiveSimulator:
         self.sim = sim
         self.broker = broker
         self.speed = speed
+        self.speed_changes: list[dict[str, Any]] = []  # when the console changed the speed
         self.producer = broker.producer()
         self.actions = broker.consumer(group, [topics.ACTIONS], from_beginning=False)
         self.published = 0
@@ -66,6 +68,14 @@ class LiveSimulator:
         self.publish(batch)
         return batch
 
+    def set_speed(self, speed: float) -> None:
+        """Change the pace of a running simulation; the clock carries on from where it is."""
+        if speed <= 0:
+            raise ValueError("the speed must be positive")
+        if speed != self.speed:
+            self.speed = speed
+            self.speed_changes.append({"time": iso(self.sim.clock), "speed": speed})
+
     def run(
         self,
         max_ticks: int | None = None,
@@ -75,6 +85,7 @@ class LiveSimulator:
         """Publish tick by tick at ``speed``. While ``hold()`` is true the simulation clock stands
         still (the demo pauses while the agent investigates)."""
         wall0, sim0, ticks = time.monotonic(), self.sim.clock, 0
+        pace = self.speed
         while not self.sim.finished and not (stop is not None and stop.is_set()):
             if hold is not None and hold():
                 paused = time.monotonic()
@@ -87,12 +98,14 @@ class LiveSimulator:
                     time.monotonic() - paused
                 )  # resume the pacing from here, without catching up
                 continue
+            if self.speed != pace:  # pace from here at the new speed, without catching up
+                wall0, sim0, pace = time.monotonic(), self.sim.clock, self.speed
             self.step()
             ticks += 1
             if max_ticks is not None and ticks >= max_ticks:
                 break
-            if self.speed > 0:
-                target = wall0 + (self.sim.clock - sim0).total_seconds() / self.speed
+            if pace > 0:
+                target = wall0 + (self.sim.clock - sim0).total_seconds() / pace
                 delay = target - time.monotonic()
                 if delay > 0:
                     if stop is not None:

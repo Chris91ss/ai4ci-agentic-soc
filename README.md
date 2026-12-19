@@ -52,7 +52,7 @@ uv run soc demo --speed 120            # simulator, pipeline, console API; attac
 cd web && npm install && npm run dev   # the console, on http://localhost:3000
 ```
 
-The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth. With `--hold-all` every action waits for you, not only the high-impact ones.
+The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth. With `--hold-all` every action waits for you, not only the high-impact ones. The speed buttons in the console's top bar run the demo up to five times faster, for the quiet hours; the clock still stops whenever the agent or you are needed.
 
 ## The console
 
@@ -425,7 +425,7 @@ cd web && npm run lint && npm run build   # the console
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| CI | Python | `uv sync --frozen`, ruff, and the 206 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
+| CI | Python | `uv sync --frozen`, ruff, and the 208 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
 | CI | Web | `npm ci`, ESLint and the production build of the console |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 

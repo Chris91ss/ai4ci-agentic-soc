@@ -27,6 +27,7 @@ from agentic_soc.storage import schema as s
 if TYPE_CHECKING:
     from agentic_soc.broker import Broker
     from agentic_soc.pipeline import SocPipeline
+    from agentic_soc.pipeline.demo import LiveDemo
 
 ACTIVE = ("open", "queued", "triaging", "awaiting_approval")
 
@@ -68,8 +69,10 @@ class ConsoleService:
         run: dict[str, Any] | None = None,
         log: list[dict[str, Any]] | None = None,
         evaluation_dir: Path | None = None,
+        demo: LiveDemo | None = None,
     ) -> None:
         self.store = store
+        self.demo = demo  # the live demo, whose speed the console can change
         self.pipeline = pipeline
         self.inventory = inventory or (pipeline.inv if pipeline else None)
         self.profiles = profiles or (pipeline.features.profiles if pipeline else None)
@@ -118,6 +121,8 @@ class ConsoleService:
                 "agent_busy": bool(self.pipeline.worker and self.pipeline.worker.busy),
                 "approvals_waiting": len(self.pipeline.waiting_approval),
             }
+        if self.demo is not None:
+            out["speed"] = self.demo.speed
         return jsonable(out)
 
     def stream_health(self, hours: float = 6.0, bucket_s: int = 300) -> dict[str, Any]:
@@ -273,6 +278,12 @@ class ConsoleService:
         if self.pipeline is None:
             raise ReadOnlyError("this console shows a recorded run; actions cannot change")
         return self.pipeline
+
+    def set_speed(self, speed: float) -> dict[str, Any]:
+        if self.demo is None:
+            raise ReadOnlyError("only the live demo's speed can change")
+        self.demo.set_speed(speed)
+        return {"speed": self.demo.speed}
 
     def approve(self, action_id: str, analyst: str) -> dict[str, Any]:
         pipeline = self._require_live()

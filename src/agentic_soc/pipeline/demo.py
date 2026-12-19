@@ -66,6 +66,15 @@ class LiveDemo:
             thread.start()
 
     @property
+    def speed(self) -> float:
+        return self.simulator.speed
+
+    def set_speed(self, speed: float) -> None:
+        """Change the simulation's speed from the console. The clock still stops for the agent
+        or an analyst as before."""
+        self.simulator.set_speed(speed)
+
+    @property
     def finished(self) -> bool:
         return self.sim.finished
 

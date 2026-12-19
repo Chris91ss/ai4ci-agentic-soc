@@ -200,3 +200,18 @@ def test_the_console_may_run_on_any_local_port() -> None:
     assert (
         allowed not in only.get("/api/health", headers={"Origin": "http://localhost:3001"}).headers
     )
+
+
+def test_the_live_demo_runs_faster_from_the_console() -> None:
+    class Demo:
+        speed = 120.0
+
+        def set_speed(self, speed: float) -> None:
+            self.speed = speed
+
+    client = TestClient(create_app(ConsoleService(Store.memory(), demo=Demo())))
+    assert client.post("/api/speed", json={"speed": 600}).json() == {"speed": 600.0}
+    assert client.get("/api/health").json()["speed"] == 600.0
+    assert client.post("/api/speed", json={"speed": 0}).status_code == 422
+    recorded = TestClient(create_app(ConsoleService(Store.memory())))
+    assert recorded.post("/api/speed", json={"speed": 600}).status_code == 409

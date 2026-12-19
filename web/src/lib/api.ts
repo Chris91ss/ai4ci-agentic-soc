@@ -211,6 +211,11 @@ export const api = {
   pipelineLog: () =>
     DATA_MODE === "static" ? staticJSON<PipelineEvent[]>("log.json") : request<PipelineEvent[]>("/log"),
 
+  setSpeed: (speed: number) => {
+    if (DATA_MODE === "static") return Promise.reject(new ReadOnlyError());
+    return request<{ speed: number }>("/speed", { method: "POST", body: JSON.stringify({ speed }) });
+  },
+
   approve: (actionId: string, analyst: string) => {
     if (DATA_MODE === "static") return Promise.reject(new ReadOnlyError());
     return request<Action>(`/actions/${encodeURIComponent(actionId)}/approve`, {

@@ -41,6 +41,8 @@ export interface Health {
   queue?: string[];
   agent_busy?: boolean;
   approvals_waiting?: number;
+  /** Simulated seconds per second; only the live demo reports it, and the console can change it. */
+  speed?: number;
 }
 
 export interface StreamCount {

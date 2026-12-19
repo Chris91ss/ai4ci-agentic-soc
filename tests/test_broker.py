@@ -134,6 +134,40 @@ def test_live_simulator_stands_still_while_held() -> None:
     assert not thread.is_alive() and sim.clock > start and live.published > 0
 
 
+def test_live_simulator_paces_a_new_speed_from_where_it_is(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from agentic_soc.simulator import live as live_module
+
+    cfg = load_config(
+        overrides={"org": {"users": 40}, "duration_h": 0.5, "campaign": {"enabled": False}}
+    )
+    live = LiveSimulator(Simulator(cfg), InMemoryBroker(), speed=60)
+    now, delays = [0.0], []
+
+    def sleep(seconds: float) -> None:
+        delays.append(round(seconds, 6))
+        now[0] += seconds
+
+    monkeypatch.setattr(live_module, "time", SimpleNamespace(monotonic=lambda: now[0], sleep=sleep))
+    step = live.step
+
+    def step_then_speed_up():
+        out = step()
+        if len(delays) == 2:  # during the third tick
+            live.set_speed(600)
+        return out
+
+    monkeypatch.setattr(live, "step", step_then_speed_up)
+    live.run(max_ticks=6)
+    # One-minute ticks: a second each at 60x, then a tenth at 600x, without racing ahead to
+    # catch up with the time already spent at the old speed.
+    assert delays == [1.0, 1.0, 1.0, 0.1, 0.1]
+    assert [c["speed"] for c in live.speed_changes] == [600]
+    with pytest.raises(ValueError):
+        live.set_speed(0)
+
+
 KAFKA_URL = os.environ.get("SOC_KAFKA_URL")
 
 

@@ -25,6 +25,10 @@ class AnalystAction(BaseModel):
     reason: str = Field(default="", max_length=500)
 
 
+class SpeedIn(BaseModel):
+    speed: float = Field(gt=0, le=3600, description="Simulated seconds per wall-clock second.")
+
+
 class FeedbackIn(BaseModel):
     analyst: str = Field(min_length=1, max_length=64)
     verdict: str = Field(description=f"One of {', '.join(VERDICTS)}.")
@@ -126,6 +130,13 @@ def create_app(service: ConsoleService, cors_origins: list[str] | None = None) -
     @app.get("/api/actions")
     def actions(status: list[str] | None = Query(None), limit: int = Query(500, ge=1, le=10_000)):
         return service.actions(status, limit)
+
+    @app.post("/api/speed")
+    def speed(body: SpeedIn) -> dict[str, Any]:
+        try:
+            return service.set_speed(body.speed)
+        except ReadOnlyError as exc:
+            raise HTTPException(409, str(exc)) from exc
 
     def _act(fn: Any, action_id: str, *args: Any) -> dict[str, Any]:
         try:

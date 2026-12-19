@@ -12,13 +12,39 @@ import {
   IconRobot,
   IconSearch,
 } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 
 import { Badge, Dot } from "@/components/ui/badge";
 import { Segmented, Tooltip } from "@/components/ui/tabs";
+import { api } from "@/lib/api";
 import { fmtTime } from "@/lib/format";
 import { useLive } from "@/lib/live";
-import { useHealth } from "@/lib/queries";
+import { keys, useHealth } from "@/lib/queries";
+
+const perSecond = (speed: number) => (speed >= 3600 ? `${speed / 3600} h/s` : `${speed / 60} min/s`);
+
+/** The live demo's speed: up to five times the speed it started at. The clock still stops for
+ * every action that waits for the analyst. */
+function LiveSpeed({ speed, base }: { speed: number; base: number }) {
+  const client = useQueryClient();
+  const change = useMutation({
+    mutationFn: (value: number) => api.setSpeed(value),
+    onSuccess: () => client.invalidateQueries({ queryKey: keys.health }),
+  });
+  const options = [base, base * 2.5, base * 5];
+  return (
+    <Segmented
+      id="live-speed"
+      value={String(speed)}
+      onChange={(v) => change.mutate(Number(v))}
+      options={options.map((s, i) => ({
+        value: String(s),
+        label: i === options.length - 1 ? <span className="inline-flex items-center gap-1"><IconPlayerSkipForward size={12} />{perSecond(s)}</span> : perSecond(s),
+      }))}
+    />
+  );
+}
 
 export function Topbar({ onSearch }: { onSearch: () => void }) {
   const live = useLive();
@@ -81,6 +107,10 @@ export function Topbar({ onSearch }: { onSearch: () => void }) {
               ]}
             />
           </div>
+        ) : null}
+
+        {live.mode === "live" && health?.speed !== undefined ? (
+          <LiveSpeed speed={health.speed} base={Number(health.run?.speed ?? health.speed)} />
         ) : null}
 
         <div className="flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-raised px-3 ring-1 ring-line">

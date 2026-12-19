@@ -708,7 +708,7 @@ def demo(
                "pause_for_approval": pause_for_approval, "hold_all": hold_all}  # fmt: skip
     service = ConsoleService(store, pipeline=runner.pipeline, broker=runner.broker,
                              run={"name": "live demo", "mode": mode} | session,
-                             evaluation_dir=Path("docs/evaluation"))  # fmt: skip
+                             evaluation_dir=Path("docs/evaluation"), demo=runner)  # fmt: skip
     runner.start()
     pausing = [p for p, on in (("the agent investigates", pause_for_agent),
                                ("an action waits for approval", pause_for_approval)) if on]  # fmt: skip
@@ -724,7 +724,8 @@ def demo(
         runner.close()
         # A run directory like `soc run` writes: `soc evaluate review` scores an analyst session
         # from it, and `soc api --run` replays it.
-        summary = runner.pipeline.summary() | session | {"org_seed": org_seed}
+        extra = {"org_seed": org_seed, "speed_changes": runner.simulator.speed_changes}
+        summary = runner.pipeline.summary() | session | extra
         _write_run(out, summary, sim.truth(), runner.pipeline)
 
 
@@ -1019,6 +1020,7 @@ def evaluate_review(
     session = {"name": name, "analyst": analyst, "seed": summary.get("seed"),
                "mode": summary.get("mode"), "llm": summary.get("llm"),
                "hold_all": bool(summary.get("hold_all")), "speed": summary.get("speed"),
+               "speed_changes": summary.get("speed_changes") or [],
                "paused_for_approval": summary.get("pause_for_approval")}  # fmt: skip
     session |= review_metrics(log, truth)
     console.print(f"{name}: {session['held']} held, {session['correct']}/{session['decided']} decided "
