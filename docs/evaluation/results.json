@@ -153,7 +153,7 @@
    }
   }
  },
- "generated": "2026-12-19 20:21 UTC",
+ "generated": "2026-12-19 21:57 UTC",
  "e2e": {
   "runs": [
    {
@@ -22840,6 +22840,7 @@
     "llm": "scripted",
     "hold_all": false,
     "speed": 120.0,
+    "speed_changes": [],
     "paused_for_approval": true,
     "held": 0,
     "should_approve": 0,
@@ -22873,6 +22874,7 @@
     "llm": null,
     "hold_all": false,
     "speed": 120.0,
+    "speed_changes": [],
     "paused_for_approval": true,
     "held": 0,
     "should_approve": 0,
@@ -22897,6 +22899,951 @@
      "exfil_gb": 0.0
     },
     "actions": []
+   },
+   {
+    "name": "chris-601",
+    "analyst": "chris",
+    "seed": 601,
+    "mode": "agent",
+    "llm": "scripted",
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [],
+    "paused_for_approval": true,
+    "held": 7,
+    "should_approve": 7,
+    "decided": 7,
+    "approved": 7,
+    "rejected": 0,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 7,
+    "wrong_approvals": 0,
+    "wrong_rejections": 0,
+    "response_s_median": 130.8,
+    "response_s_p95": 201.5,
+    "response_s_max": 201.5,
+    "campaign": {
+     "status": "stalled",
+     "stall_reason": "foothold WS-0145 isolated before collection",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "lateral_movement",
+     "exfil_gb": 0.0
+    },
+    "actions": [
+     {
+      "action_id": "ACT-117397586b",
+      "incident_id": "INC-00009",
+      "type": "revoke_sessions",
+      "target": "iulia.ciobanu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 195.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-fa6c659cb1",
+      "incident_id": "INC-00009",
+      "type": "block_ip",
+      "target": "45.32.67.145",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 200.3,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-1fe734fd2a",
+      "incident_id": "INC-00010",
+      "type": "block_ip",
+      "target": "193.106.191.172",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 201.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-f1542ac8d8",
+      "incident_id": "INC-00013",
+      "type": "block_ip",
+      "target": "51.75.147.156",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 31.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-82fdacf05e",
+      "incident_id": "INC-00009",
+      "type": "revoke_sessions",
+      "target": "elena.radu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 55.6,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-0d8242a807",
+      "incident_id": "INC-00006",
+      "type": "isolate_host",
+      "target": "WS-0145",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 130.2,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-8e4080ee66",
+      "incident_id": "INC-00006",
+      "type": "block_ip",
+      "target": "95.216.211.11",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 130.8,
+      "simulated_wait_min": 0.0
+     }
+    ]
+   },
+   {
+    "name": "chris-602",
+    "analyst": "chris",
+    "seed": 602,
+    "mode": "detectors",
+    "llm": null,
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [
+     {
+      "time": "2026-03-09T05:16:00.000Z",
+      "speed": 300.0
+     },
+     {
+      "time": "2026-03-09T05:17:00.000Z",
+      "speed": 600.0
+     },
+     {
+      "time": "2026-03-09T05:17:00.000Z",
+      "speed": 300.0
+     },
+     {
+      "time": "2026-03-09T05:17:00.000Z",
+      "speed": 600.0
+     },
+     {
+      "time": "2026-03-09T06:12:00.000Z",
+      "speed": 300.0
+     },
+     {
+      "time": "2026-03-09T06:15:00.000Z",
+      "speed": 600.0
+     },
+     {
+      "time": "2026-03-10T05:00:00.000Z",
+      "speed": 120.0
+     },
+     {
+      "time": "2026-03-10T05:00:00.000Z",
+      "speed": 600.0
+     }
+    ],
+    "paused_for_approval": true,
+    "held": 10,
+    "should_approve": 8,
+    "decided": 10,
+    "approved": 10,
+    "rejected": 0,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 8,
+    "wrong_approvals": 2,
+    "wrong_rejections": 0,
+    "response_s_median": 31.5,
+    "response_s_p95": 76.3,
+    "response_s_max": 76.3,
+    "campaign": {
+     "status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "exfil_gb": 0.0
+    },
+    "actions": [
+     {
+      "action_id": "ACT-6c86434db3",
+      "incident_id": "INC-00001",
+      "type": "block_ip",
+      "target": "79.112.53.49",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "approved",
+      "correct": false,
+      "response_s": 45.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-8361eaa008",
+      "incident_id": "INC-00001",
+      "type": "revoke_sessions",
+      "target": "lukas.oprea",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "approved",
+      "correct": false,
+      "response_s": 46.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-3d4e10bcb4",
+      "incident_id": "INC-00008",
+      "type": "block_ip",
+      "target": "193.106.191.147",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 30.6,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-f33f45581c",
+      "incident_id": "INC-00009",
+      "type": "block_ip",
+      "target": "45.32.113.41",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 31.2,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-463c033bde",
+      "incident_id": "INC-00009",
+      "type": "revoke_sessions",
+      "target": "ovidiu.trandafir",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 31.8,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-8ea6843b9e",
+      "incident_id": "INC-00009",
+      "type": "revoke_sessions",
+      "target": "larisa.popa",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 32.4,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-4493ffcb36",
+      "incident_id": "INC-00010",
+      "type": "block_ip",
+      "target": "185.220.103.157",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 17.2,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-e2beb5115f",
+      "incident_id": "INC-00011",
+      "type": "block_ip",
+      "target": "51.75.152.150",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 18.0,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-6e5b511be3",
+      "incident_id": "INC-00012",
+      "type": "block_ip",
+      "target": "193.106.191.235",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 76.3,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-e86399b4f2",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "alexandru.weber",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 29.2,
+      "simulated_wait_min": 1.0
+     }
+    ]
+   },
+   {
+    "name": "dragos-603",
+    "analyst": "dragos",
+    "seed": 603,
+    "mode": "agent",
+    "llm": "scripted",
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [
+     {
+      "time": "2026-03-09T05:10:00.000Z",
+      "speed": 600.0
+     }
+    ],
+    "paused_for_approval": true,
+    "held": 10,
+    "should_approve": 10,
+    "decided": 10,
+    "approved": 7,
+    "rejected": 3,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 7,
+    "wrong_approvals": 0,
+    "wrong_rejections": 3,
+    "response_s_median": 61.4,
+    "response_s_p95": 97.5,
+    "response_s_max": 97.5,
+    "campaign": {
+     "status": "completed",
+     "stall_reason": null,
+     "stopped_by": [],
+     "furthest_stage": "exfiltration",
+     "exfil_gb": 3.926
+    },
+    "actions": [
+     {
+      "action_id": "ACT-54735cc9ab",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "ana.enache",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 95.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-9c1906d33c",
+      "incident_id": "INC-00010",
+      "type": "block_ip",
+      "target": "193.106.191.59",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 95.8,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-117397586b",
+      "incident_id": "INC-00009",
+      "type": "revoke_sessions",
+      "target": "iulia.ciobanu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 97.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-b99201246c",
+      "incident_id": "INC-00009",
+      "type": "block_ip",
+      "target": "45.32.78.222",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 97.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-7bf0da6512",
+      "incident_id": "INC-00011",
+      "type": "block_ip",
+      "target": "51.75.172.190",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 6.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-9a01aefe26",
+      "incident_id": "INC-00009",
+      "type": "isolate_host",
+      "target": "SRV-FILE-01",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 53.3,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-5a3f5f1c4a",
+      "incident_id": "INC-00009",
+      "type": "isolate_host",
+      "target": "WS-0145",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 60.9,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-afca0a285d",
+      "incident_id": "INC-00009",
+      "type": "block_ip",
+      "target": "95.216.153.4",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 61.9,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-9a01aefe26",
+      "incident_id": "INC-00009",
+      "type": "isolate_host",
+      "target": "SRV-FILE-01",
+      "attempt": 2,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 19.0,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-014c6913f9",
+      "incident_id": "INC-00009",
+      "type": "disable_account",
+      "target": "adm-oana.nagy",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 24.7,
+      "simulated_wait_min": 0.0
+     }
+    ]
+   },
+   {
+    "name": "dragos-604",
+    "analyst": "dragos",
+    "seed": 604,
+    "mode": "detectors",
+    "llm": null,
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [
+     {
+      "time": "2026-03-09T05:51:00.000Z",
+      "speed": 600.0
+     }
+    ],
+    "paused_for_approval": true,
+    "held": 6,
+    "should_approve": 6,
+    "decided": 6,
+    "approved": 6,
+    "rejected": 0,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 6,
+    "wrong_approvals": 0,
+    "wrong_rejections": 0,
+    "response_s_median": 15.1,
+    "response_s_p95": 27.6,
+    "response_s_max": 27.6,
+    "campaign": {
+     "status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "exfil_gb": 0.0
+    },
+    "actions": [
+     {
+      "action_id": "ACT-b27a794fac",
+      "incident_id": "INC-00014",
+      "type": "block_ip",
+      "target": "45.32.41.251",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 26.6,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-e7ab734ece",
+      "incident_id": "INC-00015",
+      "type": "block_ip",
+      "target": "193.106.191.13",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 27.1,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-815f6521c1",
+      "incident_id": "INC-00015",
+      "type": "revoke_sessions",
+      "target": "larisa.popa",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 27.6,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-823e848ebd",
+      "incident_id": "INC-00016",
+      "type": "block_ip",
+      "target": "51.75.118.135",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 3.0,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-fb976b72c3",
+      "incident_id": "INC-00017",
+      "type": "block_ip",
+      "target": "185.220.103.23",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 3.5,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-5ba528db79",
+      "incident_id": "INC-00019",
+      "type": "block_ip",
+      "target": "193.106.191.242",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 3.6,
+      "simulated_wait_min": 1.0
+     }
+    ]
+   },
+   {
+    "name": "adrian-605",
+    "analyst": "adrian",
+    "seed": 605,
+    "mode": "agent",
+    "llm": "scripted",
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [
+     {
+      "time": "2026-03-09T05:16:00.000Z",
+      "speed": 300.0
+     },
+     {
+      "time": "2026-03-09T05:18:00.000Z",
+      "speed": 600.0
+     }
+    ],
+    "paused_for_approval": true,
+    "held": 12,
+    "should_approve": 11,
+    "decided": 12,
+    "approved": 6,
+    "rejected": 6,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 5,
+    "wrong_approvals": 1,
+    "wrong_rejections": 6,
+    "response_s_median": 50.0,
+    "response_s_p95": 68.2,
+    "response_s_max": 156.9,
+    "campaign": {
+     "status": "completed",
+     "stall_reason": null,
+     "stopped_by": [],
+     "furthest_stage": "exfiltration",
+     "exfil_gb": 3.297
+    },
+    "actions": [
+     {
+      "action_id": "ACT-7190ccb041",
+      "incident_id": "INC-00006",
+      "type": "revoke_sessions",
+      "target": "elena.radu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 67.2,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-6f5774a704",
+      "incident_id": "INC-00006",
+      "type": "block_ip",
+      "target": "45.32.40.126",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 67.7,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-627c728f64",
+      "incident_id": "INC-00007",
+      "type": "block_ip",
+      "target": "193.106.191.33",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 68.2,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-0297808b26",
+      "incident_id": "INC-00008",
+      "type": "block_ip",
+      "target": "51.75.237.68",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 156.9,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-3af7e93039",
+      "incident_id": "INC-00006",
+      "type": "revoke_sessions",
+      "target": "paul.weber",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "approved",
+      "correct": false,
+      "response_s": 4.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-bac9f94561",
+      "incident_id": "INC-00004",
+      "type": "isolate_host",
+      "target": "WS-0158",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 28.3,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-7f50c1deab",
+      "incident_id": "INC-00004",
+      "type": "isolate_host",
+      "target": "SRV-FILE-01",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 54.1,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-bac9f94561",
+      "incident_id": "INC-00004",
+      "type": "isolate_host",
+      "target": "WS-0158",
+      "attempt": 2,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 45.9,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-5495344aa9",
+      "incident_id": "INC-00004",
+      "type": "disable_account",
+      "target": "adm-tudor.bianchi",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 61.4,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-7f50c1deab",
+      "incident_id": "INC-00004",
+      "type": "isolate_host",
+      "target": "SRV-FILE-01",
+      "attempt": 2,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 35.3,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-bac9f94561",
+      "incident_id": "INC-00004",
+      "type": "isolate_host",
+      "target": "WS-0158",
+      "attempt": 3,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 28.6,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-5495344aa9",
+      "incident_id": "INC-00004",
+      "type": "disable_account",
+      "target": "adm-tudor.bianchi",
+      "attempt": 2,
+      "on_attack": true,
+      "decision": "rejected",
+      "correct": false,
+      "response_s": 41.7,
+      "simulated_wait_min": 0.0
+     }
+    ]
+   },
+   {
+    "name": "adrian-606",
+    "analyst": "adrian",
+    "seed": 606,
+    "mode": "detectors",
+    "llm": null,
+    "hold_all": true,
+    "speed": 120.0,
+    "speed_changes": [
+     {
+      "time": "2026-03-09T05:29:00.000Z",
+      "speed": 600.0
+     }
+    ],
+    "paused_for_approval": true,
+    "held": 12,
+    "should_approve": 9,
+    "decided": 12,
+    "approved": 10,
+    "rejected": 2,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 11,
+    "wrong_approvals": 1,
+    "wrong_rejections": 0,
+    "response_s_median": 69.3,
+    "response_s_p95": 174.8,
+    "response_s_max": 176.2,
+    "campaign": {
+     "status": "completed",
+     "stall_reason": null,
+     "stopped_by": [],
+     "furthest_stage": "exfiltration",
+     "exfil_gb": 3.356
+    },
+    "actions": [
+     {
+      "action_id": "ACT-696b47be13",
+      "incident_id": "INC-00001",
+      "type": "revoke_sessions",
+      "target": "adm-james.moldovan",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "approved",
+      "correct": false,
+      "response_s": 104.8,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-2c45696f1b",
+      "incident_id": "INC-00001",
+      "type": "disable_account",
+      "target": "adm-roxana.serban",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "rejected",
+      "correct": true,
+      "response_s": 76.1,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-c7288d87af",
+      "incident_id": "INC-00001",
+      "type": "disable_account",
+      "target": "adm-james.moldovan",
+      "attempt": 1,
+      "on_attack": false,
+      "decision": "rejected",
+      "correct": true,
+      "response_s": 83.8,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-3a9d258fd7",
+      "incident_id": "INC-00010",
+      "type": "block_ip",
+      "target": "45.32.40.173",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 176.2,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-4f66227ee7",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "larisa.popa",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 174.8,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-74d21fe2cf",
+      "incident_id": "INC-00011",
+      "type": "block_ip",
+      "target": "193.106.191.53",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 174.3,
+      "simulated_wait_min": 2.0
+     },
+     {
+      "action_id": "ACT-2e13fadb6d",
+      "incident_id": "INC-00014",
+      "type": "block_ip",
+      "target": "51.75.19.97",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 5.6,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-200509e1f1",
+      "incident_id": "INC-00018",
+      "type": "block_ip",
+      "target": "193.106.191.34",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 62.5,
+      "simulated_wait_min": 0.0
+     },
+     {
+      "action_id": "ACT-45830dad35",
+      "incident_id": "INC-00010",
+      "type": "block_ip",
+      "target": "185.220.103.89",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 29.8,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-5ff77746f0",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "elena.radu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 28.4,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-f6c89619d1",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "lukas.dumitru",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 29.0,
+      "simulated_wait_min": 1.0
+     },
+     {
+      "action_id": "ACT-493936e37a",
+      "incident_id": "INC-00010",
+      "type": "revoke_sessions",
+      "target": "iulia.ciobanu",
+      "attempt": 1,
+      "on_attack": true,
+      "decision": "approved",
+      "correct": true,
+      "response_s": 8.1,
+      "simulated_wait_min": 0.0
+     }
+    ]
    }
   ]
  }

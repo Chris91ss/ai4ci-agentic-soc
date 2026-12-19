@@ -294,10 +294,21 @@ All the results above come from runs without an analyst, where every action that
 
 Up to half an hour the delay changes little: every attack was still stopped before exfiltration. With the agent the attacker reached credential access in 3 more runs at 30 minutes, which is not a significant change (p = 0.25). Without an analyst it is different. The agent's isolations were never approved, and the attacker exfiltrated data in 7 of 10 runs, 2.0 GB a run on average (p = 0.016). The playbooks still stopped all ten with blocks and revokes, which do not wait, although the attacker got as far as collection in 4 of them. The agent is more careful about what it contains, so it needs the analyst more.
 
-**Analyst sessions.** The stand-in approves everything, so it measures the response time but not the decisions. For those, each of us plays the analyst in the live demo, approving or rejecting held actions without seeing the ground truth while the clock waits, and `soc evaluate review` scores the decisions and the response times. In two trial sessions under the normal rules, one with the agent and one with the playbooks, nothing waited for the analyst: in both, the spray addresses were blocked and the stolen accounts' sessions revoked before the attacker could use them, and those actions never wait. So in the sessions every action waits for the analyst (`soc demo --pause-for-approval --hold-all`), which also shows whether an analyst would catch the wrong blocks and revokes. The six sessions are planned for 21-27 December; they get their own table in the report and on the console's Human review tab, next to the two trial sessions.
+**Analyst sessions.** The stand-in approves everything, so it measures the response time but not the decisions. For those, each of us played the analyst in the live demo twice, once with the agent and once with the playbooks, on seeds he had not seen, approving or rejecting held actions without the ground truth while the clock waited; `soc evaluate review` scores the decisions and the response times. In two trial sessions under the normal rules nothing waited for the analyst: the spray addresses were blocked and the stolen accounts' sessions revoked before the attacker could use them, and those actions never wait. So in the six sessions every action waited for the analyst (`soc demo --pause-for-approval --hold-all`):
+
+| | Agent (scripted analyst) | Detectors + playbooks |
+| --- | --- | --- |
+| Decisions | 29 | 28 |
+| Correct | 19 (66%) | 25 (89%) |
+| Wrong approvals | 1 | 3 |
+| Wrong rejections | 9 | 0 |
+| Response time, median | 61 s | 30 s |
+| Attacks that exfiltrated data | 2 of 3 | 1 of 3 |
+
+We approved the blocks and revokes against the spray at once, including 3 of the 5 actions the playbooks took against innocent users and addresses, while the agent asked for only one wrong action. What went wrong was the other way round: all 9 wrong rejections were the agent's high-impact actions on what the attacker had taken, isolating the file server or the foothold and disabling the stolen admin account. The agent asked again when it saw more evidence, and each request counts as a decision, but in two of its three sessions we rejected the isolation of the file server every time, and the attacker exfiltrated 3.3 and 3.9 GB from it. With automatic approval no attack got that far. In one playbooks session the analyst decided correctly and data still left: the incident had used its 6 actions on the spray, so the gate refused the playbooks' C2 blocks and the isolation of the foothold. Six sessions played by the people who built the system are a first look, not a test, and the live demo does not repeat exactly; in five of them the clock ran at 10 simulated minutes a second during the attack. They show that the agent's isolations only help if the analyst trusts them, and that the action limit per incident can block the containment that matters most.
 
 <p align="center">
-  <img src="docs/assets/review.png" width="857" alt="The Human review tab of the evaluation page: how far the attacker got with the agent and with the detectors and playbooks when held actions are approved at once, after 5, 15 or 30 minutes, or never; the three steps of an analyst session; and the first rows of the approval delay runs">
+  <img src="docs/assets/review.png" width="857" alt="The Human review tab of the evaluation page: the eight analyst sessions with their configuration, whether every action waited, the decisions that were right and wrong, the response times and how far the attacker got; below them, how far the attacker got when held actions are approved at once, after 5, 15 or 30 minutes, or never">
 </p>
 
 ## Running it

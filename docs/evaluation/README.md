@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-19 20:21 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-19 21:57 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -274,12 +274,18 @@ Paired comparisons with the same configuration when held actions are approved at
 
 ### Analyst sessions (live demo)
 
-Live demo sessions in which one of us was the analyst. The simulation clock stops while an action waits for approval, so the attack does not advance during the decision; response times are wall-clock seconds. A decision is correct when the analyst approves an action on an entity the attacker used after the attack started and rejects any other. Under the normal rules only high-impact actions wait for the analyst; with `--hold-all` every action does.
+Live demo sessions in which one of us was the analyst. The simulation clock stops while an action waits for approval, so the attack does not advance during the decision; response times are wall-clock seconds. A decision is correct when the analyst approves an action on an entity the attacker used after the attack started and rejects any other; an action the agent asks for again after a rejection is a new decision. Under the normal rules only high-impact actions wait for the analyst; with `--hold-all` every action does.
 
 | Session | Analyst | Seed | Configuration | Actions that wait | Held actions | Approved | Rejected | Not decided | Correct decisions | Wrong approvals | Wrong rejections | Response time median (s) | Response time p95 (s) | Campaign |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | adrian-agent | adrian | 601 | Agent (scripted analyst) + M1-M3 | high impact | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 | – | – | stalled (no usable compromised account before discovery) |
 | adrian-playbooks | adrian | 602 | Detectors M1-M3 + playbooks | high impact | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 | – | – | stalled (no usable compromised account before discovery) |
+| chris-601 | chris | 601 | Agent (scripted analyst) + M1-M3 | all | 7 | 7 | 0 | 0 | 7/7 | 0 | 0 | 131 | 202 | stalled (foothold WS-0145 isolated before collection) |
+| chris-602 | chris | 602 | Detectors M1-M3 + playbooks | all | 10 | 10 | 0 | 0 | 8/10 | 2 | 0 | 32 | 76 | stalled (no usable compromised account before execution) |
+| dragos-603 | dragos | 603 | Agent (scripted analyst) + M1-M3 | all | 10 | 7 | 3 | 0 | 7/10 | 0 | 3 | 61 | 98 | completed (3.9 GB exfiltrated) |
+| dragos-604 | dragos | 604 | Detectors M1-M3 + playbooks | all | 6 | 6 | 0 | 0 | 6/6 | 0 | 0 | 15 | 28 | stalled (no usable compromised account before discovery) |
+| adrian-605 | adrian | 605 | Agent (scripted analyst) + M1-M3 | all | 12 | 6 | 6 | 0 | 5/12 | 1 | 6 | 50 | 68 | completed (3.3 GB exfiltrated) |
+| adrian-606 | adrian | 606 | Detectors M1-M3 + playbooks | all | 12 | 10 | 2 | 0 | 11/12 | 1 | 0 | 69 | 175 | completed (3.4 GB exfiltrated) |
 
 ## S1: drift (move to remote work over ZTNA)
 
