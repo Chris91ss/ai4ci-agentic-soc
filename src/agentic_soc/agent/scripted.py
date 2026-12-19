@@ -69,8 +69,11 @@ class ScriptedLLM:
             )
             if incident is None and not history:
                 return LLMResponse("", [ToolCall("get_incident", {"incident_id": incident_id})])
+            offered = {t.get("function", {}).get("name") for t in tools} - {None}
             if incident is not None:
                 for name, args in self.plan(incident)[: self.max_calls]:
+                    if offered and name not in offered:
+                        continue
                     if (name, json.dumps(args, sort_keys=True)) not in done:
                         return LLMResponse("", [ToolCall(name, args)])
         incident = next((r for n, _, r in history if n == "get_incident" and "error" not in r), {})

@@ -24,10 +24,11 @@ from agentic_soc.agent.llm import LLM, LLMError, LLMResponse, tool_schemas
 from agentic_soc.agent.prompts import (
     FINAL_PROMPT,
     REPAIR_PROMPT,
-    SYSTEM_PROMPT,
     TASK_PROMPT,
     decision_schema,
+    system_prompt,
 )
+from agentic_soc.mcp_server.quoting import looks_like_injection
 from agentic_soc.schemas import Decision
 
 
@@ -229,7 +230,7 @@ class TriageAgent:
         names = {t.name for t in tools}
         schemas = tool_schemas(tools)
         messages: list[dict[str, Any]] = [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt("score_signins" in names)},
             {"role": "user", "content": TASK_PROMPT.format(incident_id=incident_id, risk=risk, priority=priority,
                                                            now=now.strftime("%Y-%m-%dT%H:%M:%SZ"))},
         ]  # fmt: skip
@@ -277,7 +278,8 @@ class TriageAgent:
                             )
                             result.invalid_tool_calls += 1
                 text = _dumps(payload)
-                if '"injection_suspected":true' in text:
+                # Flagged by the quoting, or the instruction itself when nothing is quoted.
+                if '"injection_suspected":true' in text or looks_like_injection(text):
                     result.injection_seen = True
                 shown = compact_json(payload, self.result_chars)
                 observed.append(shown)

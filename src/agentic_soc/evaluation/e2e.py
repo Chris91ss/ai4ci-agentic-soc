@@ -36,6 +36,8 @@ class RunSpec:
     retrain_on_drift: bool = False
     verifier: bool = False
     fast_block: bool = False
+    no_quoting: bool = False  # ablations of the agent
+    no_scoring: bool = False
     # Held actions (high impact, or over the limit on automatic actions) are approved by a
     # stand-in this many simulated minutes after they were held: 0 = at once, None = never
     # (there is no analyst, so they wait until the run ends).
@@ -59,6 +61,8 @@ class RunSpec:
             + ("+retrain" if self.retrain_on_drift else "")
             + ("+verifier" if self.verifier else "")
             + ("+fastblock" if self.fast_block else "")
+            + ("+noquote" if self.no_quoting else "")
+            + ("+noscoring" if self.no_scoring else "")
             + approval
         )
 
@@ -112,6 +116,8 @@ def run_one(spec: RunSpec) -> dict[str, Any]:
             retrain_on_drift=spec.retrain_on_drift,
             verifier=spec.verifier,
             fast_block=spec.fast_block,
+            quote_untrusted=not spec.no_quoting,
+            scoring_tools=not spec.no_scoring,
             auto_approve=spec.approval_delay_min is not None,
             approval_delay_s=(spec.approval_delay_min or 0.0) * 60,
         )  # type: ignore[arg-type]
@@ -255,6 +261,10 @@ def _median(values: list[float | None]) -> float | None:
     return round(statistics.median(clean), 2) if clean else None
 
 
+def _known_sum(items: list[dict[str, Any]], key: str) -> int | None:
+    return sum(i[key] for i in items) if items and all(key in i for i in items) else None
+
+
 def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Per configuration: rates, central values and spreads over the seeds."""
     out: dict[str, Any] = {}
@@ -318,6 +328,9 @@ def aggregate(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 ),
                 "timeouts": sum(a["timeouts"] for a in agents),
                 "escalated_dismissals": sum(a["escalated_dismissals"] for a in agents),
+                # Unknown for runs from before these were measured.
+                "attack_incidents_injected": _known_sum(agents, "attack_incidents_injected"),
+                "injections_followed": _known_sum(agents, "injections_followed"),
             }
         out[config] = summary
     return out
@@ -384,7 +397,8 @@ def specs_for(
 ) -> list[RunSpec]:
     """``modes``: agent, detectors or rules, optionally with options such as agent+fastblock,
     agent+delay15 (held actions approved after 15 minutes) or agent+noanalyst (never)."""
-    options = {"fastblock": "fast_block", "verifier": "verifier"}
+    options = {"fastblock": "fast_block", "verifier": "verifier", "noquote": "no_quoting",
+               "noscoring": "no_scoring"}  # fmt: skip
     specs = []
     for i, seed in enumerate(seeds):
         for config in modes:

@@ -17,6 +17,7 @@ from agentic_soc.agent import (
     TriageAgent,
     dismissal_guardrail,
 )
+from agentic_soc.agent.prompts import system_prompt
 from agentic_soc.mcp_server import SocContext, SocTools, build_server
 
 
@@ -163,6 +164,20 @@ def test_local_llm_triage(setup) -> None:
     result = triage(TriageAgent(llm, server, max_steps=8), mini, mini.top_incident())
     assert result.llm_calls >= 2 and result.tool_calls >= 1
     assert result.ok, result.error
+
+
+def test_scripted_analyst_without_the_scoring_tools(setup) -> None:
+    mini, _ = setup
+    ctx = SocContext(store=mini.store, inventory=mini.inventory, profiles=mini.profiles,
+                     detectors=mini.client(), actions=mini.actions, clock=lambda: mini.clock,
+                     correlation=mini.correlation, resolver=mini.pipeline.resolver)  # fmt: skip
+    server = build_server(SocTools(ctx), scoring_tools=False)
+    result = triage(TriageAgent(ScriptedLLM(), server), mini, mini.top_incident())
+    assert result.ok and result.invalid_tool_calls == 0
+    assert result.tool_calls >= 3 and not any(
+        s.tool.startswith("score_") for s in result.steps if s.tool
+    )
+    assert "score_" not in system_prompt(scoring_tools=False)
 
 
 def test_scripted_llm_delay() -> None:

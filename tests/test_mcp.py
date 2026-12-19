@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -242,3 +243,28 @@ def test_incident_view_keeps_every_kind_of_alert() -> None:
     view = json.loads(compact_json({"alerts": chosen}, 2500))
     assert view["_truncated"]
     assert {a["alert_id"] for a in view["alerts"]} >= {"AL-000", "AL-050", "AL-060"}
+
+
+def test_ablations_remove_the_quoting_or_the_scoring_tools(soc) -> None:
+    mini, ctx, _ = soc
+    ws = mini.sim.truth()["campaign"]["workstation"]
+
+    def cradle(tools: SocTools) -> Any:
+        events = tools.get_entity_timeline(f"host:{ws}", streams=["process"], limit=200)["events"]
+        return next(e["command_line"] for e in events if "AI ANALYST" in json.dumps(e))
+
+    assert cradle(SocTools(ctx))["injection_suspected"] is True
+    raw = cradle(SocTools(replace(ctx, quote_untrusted=False)))
+    assert (
+        isinstance(raw, str) and INJECTION_COMMENT in raw
+    )  # the instruction as the attacker wrote it
+
+    async def names(server) -> set[str]:
+        async with Client(server) as client:
+            return {t.name for t in (await client.list_tools()).tools}
+
+    scoring = {"score_signins", "score_flows", "score_processes"}
+    assert (
+        asyncio.run(names(build_server(SocTools(ctx), scoring_tools=False)))
+        == EXPECTED_TOOLS - scoring
+    )

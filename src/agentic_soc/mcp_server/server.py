@@ -22,7 +22,9 @@ INSTRUCTIONS = (
 )
 
 
-def build_server(tools: SocTools, name: str = "agentic-soc") -> MCPServer:
+def build_server(
+    tools: SocTools, name: str = "agentic-soc", scoring_tools: bool = True
+) -> MCPServer:
     server = MCPServer(name, instructions=INSTRUCTIONS, version="1.0", log_level="WARNING")
     ctx = tools.ctx
 
@@ -67,38 +69,40 @@ def build_server(tools: SocTools, name: str = "agentic-soc") -> MCPServer:
     def get_asset_context(entity: str) -> dict[str, Any]:
         return traced("get_asset_context", tools.get_asset_context, {"entity": entity})
 
-    @server.tool(description=TOOL_DESCRIPTIONS["score_signins"])
-    def score_signins(
-        entity: str, start: str | None = None, end: str | None = None
-    ) -> dict[str, Any]:
-        return traced(
-            "score_signins",
-            tools.score_signins,
-            {"entity": entity, "start": start, "end": end},
-            locked=False,
-        )
+    if scoring_tools:  # an ablation leaves them out
 
-    @server.tool(description=TOOL_DESCRIPTIONS["score_flows"])
-    def score_flows(
-        entity: str, start: str | None = None, end: str | None = None
-    ) -> dict[str, Any]:
-        return traced(
-            "score_flows",
-            tools.score_flows,
-            {"entity": entity, "start": start, "end": end},
-            locked=False,
-        )
+        @server.tool(description=TOOL_DESCRIPTIONS["score_signins"])
+        def score_signins(
+            entity: str, start: str | None = None, end: str | None = None
+        ) -> dict[str, Any]:
+            return traced(
+                "score_signins",
+                tools.score_signins,
+                {"entity": entity, "start": start, "end": end},
+                locked=False,
+            )
 
-    @server.tool(description=TOOL_DESCRIPTIONS["score_processes"])
-    def score_processes(
-        entity: str, start: str | None = None, end: str | None = None
-    ) -> dict[str, Any]:
-        return traced(
-            "score_processes",
-            tools.score_processes,
-            {"entity": entity, "start": start, "end": end},
-            locked=False,
-        )
+        @server.tool(description=TOOL_DESCRIPTIONS["score_flows"])
+        def score_flows(
+            entity: str, start: str | None = None, end: str | None = None
+        ) -> dict[str, Any]:
+            return traced(
+                "score_flows",
+                tools.score_flows,
+                {"entity": entity, "start": start, "end": end},
+                locked=False,
+            )
+
+        @server.tool(description=TOOL_DESCRIPTIONS["score_processes"])
+        def score_processes(
+            entity: str, start: str | None = None, end: str | None = None
+        ) -> dict[str, Any]:
+            return traced(
+                "score_processes",
+                tools.score_processes,
+                {"entity": entity, "start": start, "end": end},
+                locked=False,
+            )
 
     @server.tool(description=TOOL_DESCRIPTIONS["propose_action"])
     def propose_action(

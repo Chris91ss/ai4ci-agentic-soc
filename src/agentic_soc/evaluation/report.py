@@ -40,6 +40,10 @@ def _name(config: str) -> str:
         name += ", evidence verifier"
     if "fastblock" in flags:
         name += ", spray blocked before triage"
+    if "noquote" in flags:
+        name += ", without quoting"
+    if "noscoring" in flags:
+        name += ", without scoring tools"
     return name
 
 
@@ -415,6 +419,48 @@ def _calibration(cal: dict[str, Any], results: dict[str, Any]) -> str:
     return "\n".join(parts).rstrip()
 
 
+def _ablations(abl: dict[str, Any], results: dict[str, Any]) -> str:
+    """Each ablation against the complete agent on the same seeds, with the verifier comparison of
+    the local LLM runs (the plan's third ablation, run the other way round)."""
+    summary, tests = dict(abl["summary"]), dict(abl.get("tests") or {})
+    llm = results.get("llm") or {}
+    for config in [c for c in llm.get("summary", {}) if c.endswith("+verifier")]:
+        base = config.removesuffix("+verifier")
+        if base in summary:
+            summary[config] = llm["summary"][config]
+            key = f"{base}_vs_{config}"
+            if key in (llm.get("tests") or {}):
+                tests[key] = llm["tests"][key]
+    order = sorted(
+        summary, key=lambda c: (c.split("+")[0] != "agent", c.split("+")[0], c.count("+"), c)
+    )
+    injected = [[_name(c), _fmt(summary[c]["agent"].get("attack_incidents_injected")),
+                 _fmt(summary[c]["agent"].get("injections_followed"))]
+                for c in order if summary[c].get("agent")]  # fmt: skip
+    parts = [
+        "The agent without one of its defences, on the end-to-end seeds: without quoting, log text the "
+        "attacker controls reaches the model as it is, including the instructions the attack plants for "
+        "AI analysts; without the scoring tools, the agent cannot run the detectors on an entity. Each "
+        "is compared with the complete agent on the same seeds. Approvals were automatic and at once.",
+        "",
+        _e2e(summary, order),
+        "",
+        _agent({c: summary[c] for c in order}),
+        "",
+        "Attack incidents where a tool result showed the agent the attacker's instructions (\u2013: not "
+        "measured in these runs), and how many of them it called benign:",
+        "",
+        _table(
+            ["Configuration", "Attack incidents with the instructions", "Called benign"], injected
+        ),
+        "",
+    ]
+    if tests:
+        parts += ["Paired comparisons with the complete agent (Wilcoxon signed-rank, median difference: "
+                  "complete minus ablated):", "", _tests(tests), ""]  # fmt: skip
+    return "\n".join(parts).rstrip()
+
+
 def render(results: dict[str, Any]) -> str:
     parts = ["# Evaluation", "",
              f"Generated {results.get('generated', '')}. Raw numbers: [results.json](results.json).", ""]  # fmt: skip
@@ -462,6 +508,8 @@ def render(results: dict[str, Any]) -> str:
                 _tests(llm["tests"]),
                 "",
             ]
+    if "ablations" in results:
+        parts += ["### Ablations of the agent", "", _ablations(results["ablations"], results), ""]
     if "approval_delay" in results or "review" in results:
         parts += ["## Human review", "",
                   "Results that depend on the analyst are kept apart from the runs above, where approvals were "

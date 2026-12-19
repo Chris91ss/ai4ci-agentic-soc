@@ -62,6 +62,19 @@ REPAIR_PROMPT = (
 
 FINAL_PROMPT = "You have used your investigation budget. Reply now with only the decision JSON."
 
+_WITH_SCORING = (
+    "get_asset_context, get_entity_timeline and the scoring tools score_signins, score_flows and\n"
+    "   score_processes (they run the detectors on the entity's events)."
+)
+assert _WITH_SCORING in SYSTEM_PROMPT
+
+
+def system_prompt(scoring_tools: bool = True) -> str:
+    """The system prompt; without the scoring tools (an ablation) it does not mention them."""
+    if scoring_tools:
+        return SYSTEM_PROMPT
+    return SYSTEM_PROMPT.replace(_WITH_SCORING, "get_asset_context and get_entity_timeline.")
+
 
 def decision_schema() -> dict:
     return Decision.model_json_schema()

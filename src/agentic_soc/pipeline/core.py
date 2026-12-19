@@ -58,6 +58,10 @@ class PipelineConfig:
     # Block a clear password spray (playbooks.spray_sources) as soon as it is seen, instead of
     # waiting for the agent's triage; the agent still decides everything else.
     fast_block: bool = False
+    # Ablations of the agent: attacker-controlled text reaches it unquoted, or it gets no
+    # scoring tools.
+    quote_untrusted: bool = True
+    scoring_tools: bool = True
     # Unattended runs approve high-impact actions automatically: at once through the policy gate
     # (approval_delay_s = 0), or after a simulated analyst's response time.
     auto_approve: bool = True
@@ -141,8 +145,9 @@ class SocPipeline:
             resolver=self.features.resolver,
             feature_config=cfg.windows,
             lock=self.lock if threaded else None,
+            quote_untrusted=cfg.quote_untrusted,
         )
-        self.mcp = build_server(SocTools(self.ctx))
+        self.mcp = build_server(SocTools(self.ctx), scoring_tools=cfg.scoring_tools)
         self.evidence = EvidenceBuilder(store, inventory, profiles, self.features.resolver)
         self.verifier = (
             EvidenceVerifier(inventory, self.features.resolver) if cfg.verifier else None

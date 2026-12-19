@@ -94,11 +94,18 @@ class SocContext:
     feature_config: Any = None
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     lock: Any = None  # live pipeline: tool calls wait while the pipeline updates its state
+    # Ablation: False passes attacker-controlled text to the agent as it is, without quoting.
+    quote_untrusted: bool = True
+
+
+def _as_is(value: Any) -> Any:
+    return value
 
 
 class SocTools:
     def __init__(self, ctx: SocContext) -> None:
         self.ctx = ctx
+        self._quote = quote if ctx.quote_untrusted else _as_is
 
     # ------------------------------------------------------------------ helpers
     def _entity(self, entity: str) -> tuple[str, str]:
@@ -158,7 +165,7 @@ class SocTools:
             "techniques": alert["techniques"],
             "entities": alert["entities"],
             "top_features": alert["top_features"][:4],
-            "summary": quote(alert.get("summary") or ""),
+            "summary": self._quote(alert.get("summary") or ""),
         }
 
     def _event_view(self, row: dict[str, Any]) -> dict[str, Any]:
@@ -171,7 +178,7 @@ class SocTools:
             value = row.get(name)
             if value is None or value == "":
                 continue
-            out[name] = quote(value) if name in UNTRUSTED_FIELDS else value
+            out[name] = self._quote(value) if name in UNTRUSTED_FIELDS else value
         return out
 
     def _incident_record(
@@ -395,7 +402,7 @@ class SocTools:
                     "severity": score.severity,
                     "techniques": score.techniques,
                     "top_features": score.top_features[:4],
-                    "summary": quote(score.summary),
+                    "summary": self._quote(score.summary),
                     "events": len(row.event_ids),
                 }
                 for row, score in ranked[:10]

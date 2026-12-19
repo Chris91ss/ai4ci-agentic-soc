@@ -258,6 +258,12 @@ def test_report_renders_every_section() -> None:
     assert "| Rules + playbooks | 3 |" in text  # all three runs reached collection
     assert "## Fitted calibration" in text and "| Mobile share of sign-ins |" in text
     assert "40.00%" in text and "| Agent (scripted analyst) + M1-M3 | fitted |" in text
+    ablated = [_row("agent+noscoring", s, false_containments=1) for s in range(6)]
+    results["ablations"] = {"runs": ablated, "summary": aggregate(ablated + scripted),
+                            "tests": compare_pairs(ablated + scripted, [("agent", "agent+noscoring")])}  # fmt: skip
+    text = render(results)
+    assert "### Ablations of the agent" in text
+    assert "| agent vs agent+noscoring | false_containments | 6 | -1.00 |" in text
 
 
 def test_approval_options_name_the_configuration() -> None:
@@ -295,3 +301,11 @@ def test_metric_helpers() -> None:
 def test_a_seed_runs_in_its_own_week() -> None:
     (alone,) = specs_for(["agent"], [403])
     assert alone.start == seed_start(2)  # as when all ten seeds run together
+
+
+def test_ablations_set_their_switches() -> None:
+    quoting, scoring = specs_for(
+        ["agent+noquote", "agent+noscoring"], [401], llm="ollama:gpt-oss:20b"
+    )
+    assert (quoting.label, quoting.no_quoting) == ("agent:gpt-oss:20b+noquote", True)
+    assert (scoring.label, scoring.no_scoring) == ("agent:gpt-oss:20b+noscoring", True)

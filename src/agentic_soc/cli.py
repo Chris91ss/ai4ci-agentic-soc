@@ -857,6 +857,44 @@ def evaluate_campaign_b(
     console.print(f"report: {_update_results('campaign_b', result, out)}")
 
 
+@eval_app.command("ablations")
+def evaluate_ablations(
+    seeds: str = typer.Option("401-410", help="Seeds (those of the end-to-end runs)."),
+    llm: str = typer.Option("ollama:gpt-oss:20b", help="The agent's LLM, or scripted."),
+    ablations: str = typer.Option(
+        "noquote,noscoring",
+        help="noquote: attacker-controlled text reaches the agent unquoted; "
+        "noscoring: the agent has no scoring tools.",
+    ),
+    hours: float = typer.Option(48.0),
+    workers: int = typer.Option(1, help="Parallel worker processes (1 with a local LLM)."),
+    models: Path = typer.Option(Path("models")),
+    out: Path = typer.Option(EVAL_DIR),
+) -> None:
+    """Ablations of the agent, each against the complete agent on the same seeds (its runs come
+    from `soc evaluate e2e` for the scripted analyst and `soc evaluate llm` for a local LLM)."""
+    from agentic_soc.evaluation import aggregate, run_many, specs_for
+    from agentic_soc.evaluation.e2e import compare_pairs
+
+    specs = specs_for([f"agent+{a}" for a in ablations.split(",")], _seeds(seeds), hours,
+                      str(models), llm=llm)  # fmt: skip
+    console.print(f"{len(specs)} runs on {workers} workers")
+    rows = _with_earlier(out, ("ablations",), run_many(specs, workers, _progress))
+    path = out / "results.json"
+    earlier = json.loads(path.read_text()) if path.exists() else {}
+    ablated = sorted({r["config"] for r in rows if "error" not in r})
+    full = {c.split("+")[0] for c in ablated}
+    seeds_run = {r["seed"] for r in rows}
+    complete = [r for section in ("e2e", "llm") for r in earlier.get(section, {}).get("runs", [])
+                if r.get("config") in full and r.get("seed") in seeds_run]  # fmt: skip
+    result = {
+        "runs": rows,
+        "summary": aggregate(rows + complete),
+        "tests": compare_pairs(rows + complete, [(c.split("+")[0], c) for c in ablated]),
+    }
+    console.print(f"report: {_update_results('ablations', result, out)}")
+
+
 @eval_app.command("calibration")
 def evaluate_calibration(
     calibration: str = typer.Option("fitted", help="Calibration to compare with the default."),
