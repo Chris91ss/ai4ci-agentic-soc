@@ -2,12 +2,13 @@
 #
 # These are hand-set priors shaped like typical enterprise telemetry (strong diurnal and
 # weekly cycles as in the LANL multi-source data, heavy-tailed flow sizes, a few percent of
-# failed logins). Refit them from local copies of the public datasets with
+# failed logins). `fitted.yaml` refits them from local copies of the public datasets:
 #
 #   uv run soc calibrate --lanl-auth auth.txt.gz --lanl-flows flows.txt.gz \
-#       --lanl-proc proc.txt.gz --rba rba-dataset.csv --out config/calibration/fitted.yaml
+#       --lanl-proc proc.txt.gz --rba rba-dataset.zip --sample --out config/calibration/fitted.yaml
 #
-# and select the result with `calibration: fitted` in config/simulator.yaml.
+# Select it with `calibration: fitted` in config/simulator.yaml, or build datasets with it
+# with `soc etl build --calibration fitted --data data/fitted`.
 source: default priors (hand-set, not fitted)
 # Relative activity of employees by local hour (00..23); normalised to mean 1 on load.
 user_hourly: [0.10, 0.06, 0.05, 0.05, 0.06, 0.12, 0.35, 0.90, 1.70, 2.05, 2.10, 1.95,

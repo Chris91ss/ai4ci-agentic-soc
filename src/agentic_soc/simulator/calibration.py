@@ -9,9 +9,10 @@ refits the parameters from local copies of
 * the "Login Data Set for Risk-Based Authentication" (``rba-dataset.csv``; Wiefling et al.
   2022),
 
-streaming at most ``max_rows`` records from each file. LANL uses relative timestamps with an
-unknown clock offset, so its diurnal and weekly profiles are phase-aligned (quietest hour at
-03:00, quietest two days on the weekend).
+streaming at most ``max_rows`` records from each file: the first ones, or with ``sample`` a sample
+spread over the whole file (one LANL record in N, or one RBA user in N with all their logins).
+LANL uses relative timestamps with an unknown clock offset, so its diurnal and weekly profiles
+are phase-aligned (quietest hour at 03:00, quietest two days on the weekend).
 """
 
 from __future__ import annotations
@@ -19,7 +20,11 @@ from __future__ import annotations
 import csv
 import gzip
 import io
+import itertools
 import math
+import re
+import zipfile
+import zlib
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from pathlib import Path
@@ -69,6 +74,21 @@ class Calibration(BaseModel):
         return ActivityProfile.from_lists(self.server_hourly, self.weekly)
 
 
+# Records in the published files (Kent 2015: 1,648,275,307 events over the five LANL files;
+# Wiefling et al. 2022: more than 33 million logins), to spread a sample over a whole file.
+PUBLISHED_RECORDS = {
+    "LANL auth": 1_051_430_459,
+    "LANL flows": 129_977_412,
+    "LANL proc": 426_045_096,
+    "RBA": 33_000_000,
+}
+# De-identified user accounts; computer accounts (C123$), SYSTEM and services log on all day.
+_USER_ACCOUNT = re.compile(r"U\d+@")
+# Logons of a person at a keyboard; network, batch and service logons of user accounts are
+# mostly automated and go on all night.
+_INTERACTIVE = {"Interactive", "RemoteInteractive", "Unlock", "CachedInteractive"}
+
+
 def calibration_dir() -> Path:
     from agentic_soc.simulator.config import repo_root
 
@@ -88,18 +108,24 @@ def load_calibration(name_or_path: str | Path = "default") -> Calibration:
 def _open_text(path: Path) -> io.TextIOBase:
     if path.suffix == ".gz":
         return io.TextIOWrapper(gzip.open(path, "rb"), encoding="utf-8", errors="replace")
+    if path.suffix == ".zip":  # the RBA download: the CSV next to a README and figures
+        archive = zipfile.ZipFile(path)
+        member = next(name for name in archive.namelist() if name.endswith(".csv"))
+        return io.TextIOWrapper(archive.open(member), encoding="utf-8", errors="replace")
     return open(path, encoding="utf-8", errors="replace")
 
 
-def _rows(path: Path, max_rows: int | None, skip_header: bool = False) -> Iterator[list[str]]:
+def _rows(
+    path: Path, max_rows: int | None, skip_header: bool = False, every: int = 1
+) -> Iterator[list[str]]:
+    """At most ``max_rows`` CSV records, keeping one line in ``every``."""
     with _open_text(path) as handle:
-        reader = csv.reader(handle)
         if skip_header:
-            next(reader, None)
-        for i, row in enumerate(reader):
-            if max_rows is not None and i >= max_rows:
-                break
-            yield row
+            next(handle, None)
+        lines: Iterator[str] = itertools.islice(handle, 0, None, every)
+        if max_rows is not None:
+            lines = itertools.islice(lines, max_rows)
+        yield from csv.reader(lines)
 
 
 def _profiles_from_times(times: np.ndarray) -> tuple[list[float], list[float] | None]:
@@ -129,11 +155,14 @@ def _size_distribution(values: np.ndarray, tail_prob: float = 0.05) -> dict[str,
     }
 
 
-def fit_lanl_auth(path: Path, max_rows: int | None = 5_000_000) -> dict[str, Any]:
-    """Diurnal/weekly user activity and failure rate from LANL ``auth.txt``."""
+def fit_lanl_auth(path: Path, max_rows: int | None = 5_000_000, every: int = 1) -> dict[str, Any]:
+    """Diurnal/weekly user activity and failure rate from the interactive logons of user accounts
+    in LANL ``auth.txt``."""
     times, failures, total = [], 0, 0
-    for row in _rows(path, max_rows):
-        if len(row) < 9:
+    for row in _rows(path, max_rows, every=every):
+        if len(row) < 9 or not _USER_ACCOUNT.match(row[1]):
+            continue
+        if row[6] not in _INTERACTIVE or row[7] != "LogOn":
             continue
         times.append(int(row[0]))
         total += 1
@@ -146,19 +175,21 @@ def fit_lanl_auth(path: Path, max_rows: int | None = 5_000_000) -> dict[str, Any
     return out
 
 
-def fit_lanl_flows(path: Path, max_rows: int | None = 5_000_000) -> dict[str, Any]:
+def fit_lanl_flows(path: Path, max_rows: int | None = 5_000_000, every: int = 1) -> dict[str, Any]:
     """Server-side load profile and heavy-tailed byte/duration distributions from ``flows.txt``."""
     times, durations, byte_counts = [], [], []
-    for row in _rows(path, max_rows):
+    for row in _rows(path, max_rows, every=every):
         if len(row) < 9:
             continue
         times.append(int(row[0]))
-        durations.append(int(row[1]) * 1000)
+        durations.append(int(row[1]))
         byte_counts.append(int(row[8]))
     times_arr = np.asarray(times, dtype=np.int64)
     hourly, weekly = _profiles_from_times(times_arr)
-    durations_arr = np.asarray(durations, dtype=float)
-    durations_arr = durations_arr[durations_arr > 0]
+    # Durations are whole seconds (0 for a sub-second flow): spread each over its second, or the
+    # ties make the tail estimate degenerate.
+    jitter = np.random.default_rng(0).random(len(durations))
+    durations_arr = (np.asarray(durations, dtype=float) + jitter) * 1000
     out: dict[str, Any] = {
         "server_hourly": hourly,
         "flow_bytes": _size_distribution(np.asarray(byte_counts)),
@@ -171,34 +202,47 @@ def fit_lanl_flows(path: Path, max_rows: int | None = 5_000_000) -> dict[str, An
     return out
 
 
-def fit_lanl_proc(path: Path, max_rows: int | None = 5_000_000) -> dict[str, Any]:
+def fit_lanl_proc(path: Path, max_rows: int | None = 5_000_000, every: int = 1) -> dict[str, Any]:
     """Average process starts per host and hour from ``proc.txt``."""
     starts: Counter[str] = Counter()
     first, last = math.inf, -math.inf
-    for row in _rows(path, max_rows):
+    for row in _rows(path, max_rows, every=every):
         if len(row) < 5 or row[4].strip().lower() != "start":
             continue
         t = int(row[0])
         first, last = min(first, t), max(last, t)
         starts[row[2]] += 1
     hours = max((last - first) / 3600.0, 1.0)
-    per_host = np.asarray(list(starts.values()), dtype=float) / hours
-    return {"processes_per_host_hour": float(np.median(per_host)) if len(per_host) else 30.0}
+    per_host = np.asarray(list(starts.values()), dtype=float) * every / hours
+    return {
+        "processes_per_host_hour": float(np.median(per_host)) if len(per_host) else 30.0,
+        "_proc_events": sum(starts.values()),
+    }
 
 
-def fit_rba(path: Path, max_rows: int | None = 5_000_000) -> dict[str, Any]:
-    """Login failure rate, mobile share and per-user new-country rate from the RBA dataset."""
+def _true(value: Any) -> bool:
+    return str(value).strip().lower() in {"true", "1"}
+
+
+def fit_rba(path: Path, max_rows: int | None = 5_000_000, every: int = 1) -> dict[str, Any]:
+    """Login failure rate, mobile share and per-user new-country rate from the RBA dataset,
+    keeping one user in ``every`` with all their logins (a user's first login from a country is
+    only new if all their earlier logins are there). Logins from known attack addresses and
+    account takeovers are left out: the calibration describes benign users."""
     seen: dict[str, set[str]] = defaultdict(set)
     total = failures = mobile = new_country = repeat_logins = 0
     with _open_text(path) as handle:
-        reader = csv.DictReader(handle)
-        for i, row in enumerate(reader):
-            if max_rows is not None and i >= max_rows:
+        for row in csv.DictReader(handle):
+            user, country = row.get("User ID", ""), row.get("Country", "")
+            if every > 1 and zlib.crc32(user.encode()) % every:
+                continue
+            if any(_true(row.get(k)) for k in ("Is Attack IP", "Is Account Takeover")):
+                continue
+            if max_rows is not None and total >= max_rows:
                 break
             total += 1
-            failures += str(row.get("Login Successful", "")).strip().lower() in {"false", "0"}
+            failures += not _true(row.get("Login Successful", "true"))
             mobile += str(row.get("Device Type", "")).strip().lower() == "mobile"
-            user, country = row.get("User ID", ""), row.get("Country", "")
             if seen[user]:
                 repeat_logins += 1
                 new_country += country not in seen[user]
@@ -218,22 +262,31 @@ def calibrate(
     lanl_proc: Path | None = None,
     rba: Path | None = None,
     max_rows: int | None = 5_000_000,
+    sample: bool = False,
 ) -> Calibration:
-    """Refit the parameters available from the given files on top of ``base``."""
+    """Refit the parameters available from the given files on top of ``base``. With ``sample``,
+    the ``max_rows`` records are spread over each whole published file."""
     data = base.model_dump()
     notes: list[str] = []
+    # LANL comes last so that, with both, the failure rate is the enterprise's: RBA's comes from a
+    # consumer service where half the logins fail in some months.
     for label, path, fit in [
+        ("RBA", rba, fit_rba),
         ("LANL auth", lanl_auth, fit_lanl_auth),
         ("LANL flows", lanl_flows, fit_lanl_flows),
         ("LANL proc", lanl_proc, fit_lanl_proc),
-        ("RBA", rba, fit_rba),
     ]:
         if path is None:
             continue
-        fitted = fit(Path(path), max_rows)
+        every = 1
+        if sample and max_rows is not None:
+            every = max(1, math.ceil(PUBLISHED_RECORDS[label] / max_rows))
+        fitted = fit(Path(path), max_rows, every)
         counts = {k: v for k, v in fitted.items() if k.startswith("_")}
         data.update({k: v for k, v in fitted.items() if not k.startswith("_")})
-        notes.append(f"{label} ({next(iter(counts.values()), 'n/a')} records)")
+        unit = "user" if label == "RBA" else "record"
+        sampled = f", one {unit} in {every}" if every > 1 else ""
+        notes.append(f"{label} ({next(iter(counts.values()), 'n/a')} records{sampled})")
     if notes:
         data["source"] = "fitted on " + ", ".join(notes) + f"; other values from {base.source}"
     return Calibration.model_validate(data)

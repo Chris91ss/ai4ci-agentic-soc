@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import gzip
+import zipfile
 from datetime import datetime
 
 import numpy as np
@@ -72,7 +73,7 @@ def _write_lanl_auth(path, rng) -> None:
             for _ in range(n):
                 t = day * 86400 + hour * 3600 + int(rng.integers(3600))
                 ok = "Success" if rng.random() > 0.03 else "Fail"
-                lines.append(f"{t},U1@DOM1,U1@DOM1,C1,C2,Kerberos,Network,LogOn,{ok}")
+                lines.append(f"{t},U1@DOM1,U1@DOM1,C1,C1,Kerberos,Interactive,LogOn,{ok}")
     lines.sort(key=lambda s: int(s.split(",")[0]))
     with gzip.open(path, "wt") as f:
         f.write("\n".join(lines) + "\n")
@@ -87,6 +88,51 @@ def test_fit_lanl_auth_recovers_seasonality(tmp_path) -> None:
     weekly = np.asarray(fitted["weekly"])
     assert set(np.argsort(weekly)[:2]) == {5, 6}
     assert 0.01 < fitted["signin_failure_rate"] < 0.06
+
+
+def test_user_profile_ignores_machine_accounts_and_samples_evenly(tmp_path) -> None:
+    path = tmp_path / "auth.txt.gz"
+    _write_lanl_auth(path, np.random.default_rng(1))
+    with gzip.open(path, "rt") as f:
+        lines = f.read().splitlines()
+    # Computer accounts and the users' automated network logons go on around the clock, five
+    # times as often as the people at their keyboards.
+    machines = [
+        f"{t},C9$@DOM1,C9$@DOM1,C9,C2,Kerberos,Network,LogOn,Success"
+        for t in range(0, 21 * 86400, 120)
+    ] + [
+        f"{t},U1@DOM1,U1@DOM1,C1,C2,Kerberos,Network,LogOn,Success"
+        for t in range(60, 21 * 86400, 120)
+    ]
+    with gzip.open(path, "wt") as f:
+        f.write("\n".join(sorted(lines + machines, key=lambda s: int(s.split(",")[0]))) + "\n")
+    for every in (1, 7):
+        hourly = np.asarray(fit_lanl_auth(path, max_rows=None, every=every)["user_hourly"])
+        assert hourly.max() / hourly.min() > 5  # flat if the machines counted
+
+
+def test_fit_rba_from_the_zip_keeps_whole_users(tmp_path) -> None:
+    rows = ["User ID,Country,Device Type,Login Successful,Is Attack IP,Is Account Takeover"]
+    rows += [
+        f"{u},{'NO' if i else 'SE'},desktop,True,False,False" for u in range(40) for i in range(5)
+    ]
+    rows += [f"{u},RU,desktop,False,True,False" for u in range(40)]  # credential stuffing
+    path = tmp_path / "rba-dataset.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("README.md", "not the data")
+        archive.writestr("rba-dataset.csv", "\n".join(rows))
+    full = fit_rba(path, max_rows=None)
+    sampled = fit_rba(path, max_rows=None, every=3)
+    assert full["_rba_logins"] == 200 and sampled["_rba_logins"] % 5 == 0
+    assert 0 < sampled["_rba_logins"] < 200
+    # Every user has one new country in four repeat logins, sampled or not.
+    assert full["new_country_rate"] == sampled["new_country_rate"] == pytest.approx(0.25)
+    assert full["signin_failure_rate"] == 0  # the attack address's failures are left out
+    # With LANL as well, the failure rate is the enterprise's.
+    auth = tmp_path / "auth.txt.gz"
+    _write_lanl_auth(auth, np.random.default_rng(1))
+    both = calibrate(load_calibration(), lanl_auth=auth, rba=path, max_rows=None)
+    assert 0.01 < both.signin_failure_rate < 0.06 and both.new_country_rate == pytest.approx(0.25)
 
 
 def test_fit_lanl_flows_recovers_tail(tmp_path) -> None:
