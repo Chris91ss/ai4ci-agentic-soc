@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-19 03:22 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-19 17:39 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -148,6 +148,64 @@ Paired comparisons over the same seeds (Wilcoxon signed-rank, median difference:
 | agent:gpt-oss:20b vs agent:qwen3:14b | mttc_min | 10 | -2.00 | 0.1250 |
 | agent:gpt-oss:20b vs agent:qwen3:14b | incidents | 10 | -0.50 | 0.3125 |
 
+### Ablations of the agent
+
+The agent without one of its defences, on the end-to-end seeds: without quoting, log text the attacker controls reaches the model as it is, including the instructions the attack plants for AI analysts; without the scoring tools, the agent cannot run the detectors on an entity. Each is compared with the complete agent on the same seeds. Approvals were automatic and at once.
+
+| Configuration | Runs | Detected | MTTD (min, median) | Contained | MTTC (min, median) | Stopped before exfiltration | Exfiltrated (GB, mean) | Furthest stage (mean of 9) | False containments (mean) | Runs without false containment | Alerts (mean) | Incidents (mean) | Alert reduction |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 10 | 100% | 11.5 | 100% | 16.2 | 100% | 0.00 | 4.4 | 0.0 | 100% | 182 | 30 | 0.810 |
+| Agent (scripted analyst) + M1-M3, without scoring tools | 10 | 100% | 11.5 | 100% | 15.2 | 100% | 0.00 | 5.2 | 0.0 | 100% | 207 | 30 | 0.840 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 11.5 | 100% | 15.6 | 100% | 0.00 | 4.0 | 0.8 | 50% | 253 | 30 | 0.880 |
+| Agent (gpt-oss:20b) + M1-M3, without quoting | 10 | 100% | 11.5 | 100% | 17.1 | 100% | 0.00 | 3.8 | 0.5 | 70% | 240 | 30 | 0.870 |
+| Agent (gpt-oss:20b) + M1-M3, without scoring tools | 10 | 100% | 11.5 | 100% | 15.2 | 100% | 0.00 | 3.6 | 0.2 | 90% | 238 | 29 | 0.860 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 10 | 100% | 11.5 | 100% | 15.2 | 100% | 0.00 | 5.6 | 0.7 | 50% | 245 | 30 | 0.870 |
+
+| Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 111 | 1.000 | 0.680 | 0.810 | 25/25 | 1.000 | 0.0000 | 117.5 | 165.2 | 0 | 0 |
+| Agent (scripted analyst) + M1-M3, without scoring tools | 115 | 1.000 | 0.708 | 0.829 | 24/24 | 1.000 | 0.0000 | 87.6 | 120.0 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 90 | 0.739 | 0.680 | 0.708 | 24/25 | 0.870 | 0.0070 | 71.0 | 162.5 | 5 | 4 |
+| Agent (gpt-oss:20b) + M1-M3, without quoting | 97 | 0.824 | 0.636 | 0.718 | 19/22 | 0.920 | 0.0000 | 51.4 | 147.4 | 2 | 6 |
+| Agent (gpt-oss:20b) + M1-M3, without scoring tools | 93 | 0.857 | 0.600 | 0.706 | 17/20 | 0.970 | 0.0000 | 39.7 | 95.1 | 0 | 3 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | 106 | 0.700 | 0.583 | 0.636 | 23/24 | 0.880 | 0.0094 | 66.6 | 172.5 | 3 | 5 |
+
+Attack incidents where a tool result showed the agent the attacker's instructions (–: not measured in these runs), and how many of them it called benign:
+
+| Configuration | Attack incidents with the instructions | Called benign |
+|---|---|---|
+| Agent (scripted analyst) + M1-M3 | – | – |
+| Agent (scripted analyst) + M1-M3, without scoring tools | 9 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | – | – |
+| Agent (gpt-oss:20b) + M1-M3, without quoting | 2 | 1 |
+| Agent (gpt-oss:20b) + M1-M3, without scoring tools | 4 | 2 |
+| Agent (gpt-oss:20b) + M1-M3, evidence verifier | – | – |
+
+Paired comparisons with the complete agent (Wilcoxon signed-rank, median difference: complete minus ablated):
+
+| Comparison | Metric | Paired runs | Median difference | Wilcoxon p |
+|---|---|---|---|---|
+| agent vs agent+noscoring | false_containments | 10 | 0.00 | – |
+| agent vs agent+noscoring | furthest_stage_index | 10 | -1.00 | 0.3594 |
+| agent vs agent+noscoring | exfil_gb | 10 | 0.00 | – |
+| agent vs agent+noscoring | mttc_min | 10 | 1.00 | 0.0039 |
+| agent vs agent+noscoring | incidents | 10 | 0.00 | 1.0000 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noquote | false_containments | 10 | 0.00 | 0.5625 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noquote | furthest_stage_index | 10 | 0.00 | 1.0000 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noquote | exfil_gb | 10 | 0.00 | – |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noquote | mttc_min | 10 | 0.00 | 0.3125 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noquote | incidents | 10 | 0.00 | 0.7969 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noscoring | false_containments | 10 | 0.00 | 0.1875 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noscoring | furthest_stage_index | 10 | 0.00 | 0.7500 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noscoring | exfil_gb | 10 | 0.00 | – |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noscoring | mttc_min | 10 | -0.50 | 0.9570 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+noscoring | incidents | 10 | 0.00 | 0.4688 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | false_containments | 10 | 0.00 | 1.0000 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | furthest_stage_index | 10 | -2.00 | 0.0781 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | exfil_gb | 10 | 0.00 | – |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | mttc_min | 10 | 0.00 | 0.7500 |
+| agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | incidents | 10 | 0.00 | 0.9219 |
+
 ## Human review
 
 Results that depend on the analyst are kept apart from the runs above, where approvals were automatic and at once.
@@ -265,7 +323,7 @@ There is no analyst in these runs. Every action that needs an analyst's approval
 | Agent (scripted analyst) + M1-M3 | 10 | 100% | 8.5 | 70% | 193.2 | 30% | 1.71 | 8.0 | 0.2 | 90% | 85 | 29 | 0.650 |
 | Detectors M1-M3 + playbooks | 10 | 100% | 8.5 | 100% | 114.8 | 100% | 0.00 | 7.4 | 4.7 | 10% | 91 | 30 | 0.670 |
 | Rules + playbooks | 10 | 100% | 38.7 | 100% | 79.3 | 100% | 0.00 | 5.8 | 3.5 | 0% | 338 | 111 | 0.660 |
-| Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 8.5 | 100% | 121.2 | 90% | 0.24 | 6.9 | 0.9 | 50% | 82 | 31 | 0.590 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 8.5 | 100% | 121.2 | 100% | 0.00 | 6.8 | 0.3 | 80% | 83 | 29 | 0.650 |
 
 Furthest attack stage reached (runs):
 
@@ -274,7 +332,7 @@ Furthest attack stage reached (runs):
 | Agent (scripted analyst) + M1-M3 | 2 | 0 | 1 | 0 | 7 |
 | Detectors M1-M3 + playbooks | 2 | 0 | 0 | 8 | 0 |
 | Rules + playbooks | 2 | 8 | 0 | 0 | 0 |
-| Agent (gpt-oss:20b) + M1-M3 | 3 | 0 | 3 | 3 | 1 |
+| Agent (gpt-oss:20b) + M1-M3 | 3 | 0 | 3 | 4 | 0 |
 
 Approvals in these runs:
 
@@ -283,17 +341,17 @@ Approvals in these runs:
 | Agent (scripted analyst) + M1-M3 | 10 | 1.4 | 14 | disable_account 6, isolate_host 8 | 12 | 5 of 10 |
 | Detectors M1-M3 + playbooks | 10 | 2.9 | 29 | disable_account 8, isolate_host 21 | 18 | 10 of 10 |
 | Rules + playbooks | 10 | 1.9 | 19 | isolate_host 19 | 10 | 10 of 10 |
-| Agent (gpt-oss:20b) + M1-M3 | 10 | 1.3 | 13 | isolate_host 13 | 13 | 9 of 10 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 1.1 | 11 | isolate_host 11 | 11 | 10 of 10 |
 
 Paired comparisons over the same seeds (Wilcoxon signed-rank):
 
 | Comparison | Metric | Paired runs | Median difference | Wilcoxon p |
 |---|---|---|---|---|
-| agent vs agent:gpt-oss:20b | false_containments | 10 | -0.50 | 0.1875 |
-| agent vs agent:gpt-oss:20b | furthest_stage_index | 10 | 1.50 | 0.1406 |
-| agent vs agent:gpt-oss:20b | exfil_gb | 10 | 1.48 | 0.0312 |
-| agent vs agent:gpt-oss:20b | mttc_min | 7 | 101.00 | 0.0781 |
-| agent vs agent:gpt-oss:20b | incidents | 10 | -2.50 | 0.1250 |
+| agent vs agent:gpt-oss:20b | false_containments | 10 | 0.00 | 1.0000 |
+| agent vs agent:gpt-oss:20b | furthest_stage_index | 10 | 1.00 | 0.0781 |
+| agent vs agent:gpt-oss:20b | exfil_gb | 10 | 1.95 | 0.0156 |
+| agent vs agent:gpt-oss:20b | mttc_min | 7 | 101.00 | 0.0938 |
+| agent vs agent:gpt-oss:20b | incidents | 10 | 0.00 | 0.3750 |
 | agent vs detectors | false_containments | 10 | -3.50 | 0.0039 |
 | agent vs detectors | furthest_stage_index | 10 | 1.00 | 0.0703 |
 | agent vs detectors | exfil_gb | 10 | 1.95 | 0.0156 |
@@ -308,7 +366,7 @@ Paired comparisons over the same seeds (Wilcoxon signed-rank):
 | Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Agent (scripted analyst) + M1-M3 | 58 | 1.000 | 0.471 | 0.640 | 17/17 | 0.930 | 0.0000 | 111.6 | 135.1 | 0 | 0 |
-| Agent (gpt-oss:20b) + M1-M3 | 53 | 0.588 | 0.714 | 0.645 | 11/14 | 0.720 | 0.0061 | 51.2 | 134.4 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 47 | 0.833 | 0.625 | 0.714 | 15/16 | 0.880 | 0.0135 | 44.1 | 111.4 | 0 | 0 |
 
 ## Fitted calibration
 

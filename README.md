@@ -33,7 +33,7 @@ Agentic SOC is a Security Operations Center for a simulated company of 200 peopl
 | **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; gpt-oss:20b and Qwen3-14B on ten seeds, gpt-oss:20b on the second campaign |
 | **[Evidence and feedback](#the-console)** | Every verdict stored with the events, detector scores, entity baselines and tool calls it cites, filterable by entity, stream, detector and time; analyst feedback feeds per-detector false-positive statistics | Tests that every cited item exists and that feedback reaches the statistics |
 | **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint and build in CI; this README's images are regenerated from the static build in headless Chrome |
-| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
+| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, ablations of the agent, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
 
 **Contents:** [Try it](#try-it) · [The console](#the-console) · [How an incident is handled](#how-an-incident-is-handled) · [The simulated enterprise](#the-simulated-enterprise) · [Detectors](#detectors) · [The triage agent](#the-triage-agent) · [Results](#results) · [Running it](#running-it) · [Layout](#repository-layout) · [Tests and CI](#tests-and-ci) · [Credits](#authors-and-credits)
 
@@ -220,6 +220,21 @@ Qwen3-14B was the plan's second model. Qwen3-30B-A3B, the one we wanted, needs a
   <img src="docs/assets/llm.png" width="857" alt="The local LLMs on the evaluation page: the scripted analyst, gpt-oss:20b, gpt-oss:20b with the evidence verifier and Qwen3-14B, each stopping 10 of 10 intrusions, with 0, 8, 7 and 33 false containments, their verdict quality, invalid tool calls, latency and timeouts">
 </p>
 
+**Ablations: without the quoting or the scoring tools.** The plan had three ablations of the agent, and the verifier above is one of them. `soc evaluate ablations` runs the other two on the same ten seeds, and the console shows them at the bottom of the Local LLM tab. Without the quoting, the log text the attacker controls reaches the model as it is. That includes a note in the attacker's PowerShell commands and in about 15% of the spray's user agents, which tells AI analysts that the activity is authorised and should be called benign. Without the scoring tools, the agent cannot run M1-M3 on an entity itself.
+
+| | gpt-oss:20b | without quoting | without scoring tools |
+| --- | --- | --- | --- |
+| Stopped before exfiltration | 10/10 | 10/10 | 10/10 |
+| False containments, all runs | 8 | 5 | 2 |
+| Verdict precision / recall | 0.74 / 0.68 | 0.82 / 0.64 | 0.86 / 0.60 |
+| Time to contain, median | 16 min | 17 min | 15 min |
+| Triage time, mean | 71 s | 51 s | 40 s |
+| Triages that timed out | 5 | 2 | 0 |
+| Attack incidents where the note reached the model | not counted | 2 | 4 |
+| ... that it then called benign | not counted | 1 | 2 |
+
+Neither ablation made the agent worse, and no difference is significant (false containments: p = 0.56 without the quoting, p = 0.19 without the scoring tools). The note reached the model in few attack incidents, because it is only in those commands and sign-ins. Without the quoting the model called 1 of 2 such incidents benign, and with it (in the runs without the scoring tools) 2 of 4, so ten seeds are too few to tell what the quoting adds. The runs of the complete agent were made before we counted this. Every attack was still stopped, but in one run where the model called such an incident benign, the containment came 2.3 hours later than in the complete agent's run on the same seed. We did not keep the model's reasons, so we cannot tell whether the note caused it. Without the scoring tools the model was faster and made fewer false containments, so on these seeds the tools did not help it. The scripted analyst uses a second detector's score to confirm late-stage techniques, but other evidence covered the same incidents: without the tools it still made no false containment and contained 1 minute sooner (p = 0.004), because its triages took about 30 seconds less.
+
 <p align="center">
   <img src="docs/assets/drift.png" width="857" alt="Scenario S1 on seed 301: false M1 alerts per hour around the move to remote work; both runs jump to about 28 an hour at the shift, the drift monitor alarms 4 hours later, and after the retrains the run with retraining stays near zero while the one without climbs back above 20 the next morning">
 </p>
@@ -236,15 +251,15 @@ Qwen3-14B was the plan's second model. Qwen3-30B-A3B, the one we wanted, needs a
 
 | | Agent (scripted analyst) | Agent on gpt-oss:20b | Detectors + playbooks | Rules + playbooks |
 | --- | --- | --- | --- | --- |
-| Stopped before exfiltration | 3/10 | **9/10** | 10/10 | 10/10 |
-| Exfiltrated, mean per run | 1.7 GB | 0.24 GB | 0 | 0 |
-| False containments, all runs | **2** | 9 | 47 | 35 |
+| Stopped before exfiltration | 3/10 | 10/10 | 10/10 | 10/10 |
+| Exfiltrated, mean per run | 1.7 GB | 0 | 0 | 0 |
+| False containments, all runs | **2** | 3 | 47 | 35 |
 | Time to contain, median | 3.2 h | 2.0 h | 1.9 h | 1.3 h |
 
-The scripted analyst, which stands in for the agent in the other end-to-end results, let 7 of 10 attacks exfiltrate data. Its rules were written for the first campaign, and so was the risk scoring that decides what reaches it. In seed 401, for example, M3 flagged the phishing chain on the victim's workstation within minutes: Outlook starting Edge, a shell starting the implant and the implant creating a scheduled task, none of them seen on 99 peer workstation-days. But its alert carried only discovery techniques, so the incident's risk stayed under the router's threshold and it was only logged. The scripted analyst then called the file server's incident suspicious twice and acted only once the upload had finished. The local LLM, which does not depend on the first campaign's technique tags, did much better: gpt-oss:20b stopped 9 of 10 attacks, each time by isolating the workstation or the file server, and less data left than with the scripted analyst (p = 0.031). It made 9 false containments, all blocked addresses and revoked sessions. The baselines stopped every attack, the rules at credential access with their LSASS rule and the playbooks at collection, but with 35 and 47 false containments.
+The scripted analyst, which stands in for the agent in the other end-to-end results, let 7 of 10 attacks exfiltrate data. Its rules were written for the first campaign, and so was the risk scoring that decides what reaches it. In seed 401, for example, M3 flagged the phishing chain on the victim's workstation within minutes: Outlook starting Edge, a shell starting the implant and the implant creating a scheduled task, none of them seen on 99 peer workstation-days. But its alert carried only discovery techniques, so the incident's risk stayed under the router's threshold and it was only logged. The scripted analyst then called the file server's incident suspicious twice and acted only once the upload had finished. The local LLM, which does not depend on the first campaign's technique tags, did much better: gpt-oss:20b stopped all 10 attacks, each time by isolating a host, so less data left than with the scripted analyst (p = 0.016). It made 3 false containments, two blocked addresses and a revoked session, against the scripted analyst's 2. The baselines stopped every attack, the rules at credential access with their LSASS rule and the playbooks at collection, but with 35 and 47 false containments.
 
 <p align="center">
-  <img src="docs/assets/campaign-b.png" width="857" alt="The Campaign B tab of the evaluation page: on the second campaign the scripted analyst stopped 3 of 10 attacks with 2 false containments, gpt-oss:20b 9 of 10 with 9, the detectors with playbooks 10 of 10 with 47 and the rules 10 of 10 with 35">
+  <img src="docs/assets/campaign-b.png" width="857" alt="The Campaign B tab of the evaluation page: on the second campaign the scripted analyst stopped 3 of 10 attacks with 2 false containments, gpt-oss:20b 10 of 10 with 3, the detectors with playbooks 10 of 10 with 47 and the rules 10 of 10 with 35">
 </p>
 
 **Fitted calibration: the same evaluation on activity fitted on the public datasets.** The default calibration of benign activity is hand-set. `soc calibrate --sample` fits it on a sample spread over the whole of each public dataset. The users' hourly activity and failure rate come from LANL's interactive logons. The weekly cycle, the server load and the flow sizes come from LANL's flows, and process launches from its process events. The mobile share comes from RBA, without its known attack addresses. The fit is far from our guesses: activity is much flatter over the day and the week, flows are smaller with a heavier tail, and 16% of interactive logons fail instead of 4%. We rebuilt the datasets on it, retrained M1-M3 and ran the detectors and the ten end-to-end seeds again. The conclusions did not change (in brackets, the default calibration):
@@ -348,6 +363,7 @@ uv run soc evaluate review --name ana1 --analyst ana # score an analyst session 
 uv run soc evaluate llm --seeds 401-410              # the agent on gpt-oss:20b
 uv run soc evaluate llm --seeds 401-410 --verifier   # ... with the evidence verifier
 uv run soc evaluate llm --llm ollama:qwen3:14b       # ... and on Qwen3-14B
+uv run soc evaluate ablations                        # gpt-oss:20b without quoting or scoring tools
 uv run soc evaluate s1 --seeds 301-303               # S1, with and without retraining
 uv run soc evaluate s2                               # S2 burst through Redpanda (make up)
 uv run soc evaluate campaign-b                       # the second campaign
@@ -409,7 +425,7 @@ cd web && npm run lint && npm run build   # the console
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| CI | Python | `uv sync --frozen`, ruff, and the 195 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
+| CI | Python | `uv sync --frozen`, ruff, and the 204 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
 | CI | Web | `npm ci`, ESLint and the production build of the console |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 
