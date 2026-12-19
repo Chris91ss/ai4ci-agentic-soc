@@ -88,15 +88,32 @@ function describe(event: PipelineEvent): ReactNode {
   }
 }
 
+/** A key per row. While the clock is paused the same entry can be logged twice at the same
+ * simulated time (an action held, then approved), so repeats are numbered from the oldest row,
+ * which keeps the rows already shown on their keys. */
+function feedKeys(events: PipelineEvent[]): string[] {
+  const seen = new Map<string, number>();
+  const keys = events.map((e) => `${e.time}-${e.kind}-${e.incident_id ?? ""}-${String(e.alert_id ?? e.action_id ?? e.merged ?? "")}-${String(e.status ?? "")}`);
+  return keys
+    .reverse()
+    .map((key) => {
+      const n = (seen.get(key) ?? 0) + 1;
+      seen.set(key, n);
+      return n > 1 ? `${key}#${n}` : key;
+    })
+    .reverse();
+}
+
 export function LiveFeed({ events, kinds, empty }: { events: PipelineEvent[]; kinds?: string[]; empty?: ReactNode }) {
   const shown = (kinds ? events.filter((e) => kinds.includes(e.kind)) : events).slice(0, 60);
+  const keys = feedKeys(shown);
   if (!shown.length) return <div className="px-5 py-10 text-center text-sm text-faint">{empty ?? "Waiting for events…"}</div>;
   return (
     <ul className="relative divide-y divide-line/60">
       <AnimatePresence initial={false}>
         {shown.map((event, i) => {
           const meta = KIND[event.kind] ?? { icon: <IconArrowsShuffle size={14} />, color: "text-dim bg-raised ring-line", label: event.kind };
-          const key = `${event.time}-${event.kind}-${event.incident_id ?? ""}-${String(event.alert_id ?? event.action_id ?? event.merged ?? i)}`;
+          const key = keys[i];
           return (
             <motion.li
               key={key}
