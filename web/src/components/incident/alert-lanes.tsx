@@ -2,11 +2,12 @@
 
 import { IconBolt, IconRobot, IconSitemap } from "@tabler/icons-react";
 import { motion } from "framer-motion";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { fmtTime } from "@/lib/format";
 import type { Action, Alert, DecisionRecord } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { actionHref, cn } from "@/lib/utils";
 
 import { DETECTOR_META, STREAM_META } from "../soc/badges";
 
@@ -127,16 +128,21 @@ export function AlertLanes({
             {actions
               .filter((a) => a.executed_at)
               .map((a) => (
-                <motion.span
+                <Link
                   key={a.action_id}
-                  initial={{ scaleY: 0 }}
-                  animate={{ scaleY: 1 }}
-                  title={`${a.type} ${a.target} (${fmtTime(a.executed_at, "HH:mm")})`}
-                  className="absolute inset-y-1 w-0.5 rounded-full bg-ok shadow-[0_0_8px_#10b981]"
+                  href={actionHref(a.action_id)}
+                  title={`${a.type} ${a.target} (${fmtTime(a.executed_at, "HH:mm")}): open the action`}
+                  aria-label={`${a.type} ${a.target}`}
+                  className="group absolute inset-y-1 w-4 -translate-x-1/2"
                   style={{ left: `${x(a.executed_at!)}%` }}
                 >
-                  <IconBolt size={11} className="absolute -top-1 left-1 text-ok" />
-                </motion.span>
+                  <motion.span
+                    initial={{ scaleY: 0 }}
+                    animate={{ scaleY: 1 }}
+                    className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-ok shadow-[0_0_8px_#10b981] transition-all group-hover:w-1"
+                  />
+                  <IconBolt size={11} className="absolute -top-1 left-[11px] text-ok" />
+                </Link>
               ))}
           </div>
         </div>

@@ -24,7 +24,7 @@ const KIND_META: Record<string, { label: string; icon: ReactNode }> = {
   tool_call: { label: "Tool call", icon: <IconTool size={14} /> },
 };
 
-function summary(item: EvidenceItem): string {
+export function evidenceSummary(item: EvidenceItem): string {
   const d = item.data as Record<string, unknown>;
   switch (item.kind) {
     case "alert":
@@ -135,7 +135,7 @@ function Row({ item }: { item: EvidenceItem }) {
             <StreamBadge stream={item.stream} />
             {item.detector ? <DetectorBadge detector={item.detector} /> : null}
           </div>
-          <p className="mt-0.5 truncate text-xs text-dim">{summary(item)}</p>
+          <p className="mt-0.5 truncate text-xs text-dim">{evidenceSummary(item)}</p>
         </div>
         <div className="flex items-center gap-2">
           {item.entity ? <EntityChip entity={item.entity} className="hidden md:inline-flex" /> : null}

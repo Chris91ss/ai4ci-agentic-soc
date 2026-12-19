@@ -1,8 +1,9 @@
 "use client";
 
-import { IconCheck, IconMessageReport, IconThumbDown, IconThumbUp, IconUserCircle, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronRight, IconMessageReport, IconThumbDown, IconThumbUp, IconUserCircle, IconX } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ import { EmptyState } from "@/components/ui/states";
 import { api, DATA_MODE } from "@/lib/api";
 import { fmtTime, titleCase } from "@/lib/format";
 import type { Action, Feedback } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { actionHref, cn } from "@/lib/utils";
 
 import { ACTION_META, ActionStatusBadge } from "../soc/badges";
 
@@ -24,7 +25,8 @@ function useRefresh() {
     ["incident", "incidents", "actions", "metrics", "trace", "audit"].forEach((key) => client.invalidateQueries({ queryKey: [key] }));
 }
 
-export function ActionRow({ action, compact = false }: { action: Action; compact?: boolean }) {
+/** Approve and reject for an action that waits for the analyst, with the reason for a rejection. */
+function useDecision(action: Action) {
   const refresh = useRefresh();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
@@ -45,57 +47,102 @@ export function ActionRow({ action, compact = false }: { action: Action; compact
     },
     onError: (e) => toast.error("Rejection failed", { description: e instanceof Error ? e.message : String(e) }),
   });
+  return { approve, reject, rejecting, setRejecting, reason, setReason };
+}
+
+type Decision = ReturnType<typeof useDecision>;
+
+function DecisionButtons({ decision, className }: { decision: Decision; className?: string }) {
+  return (
+    <div className={cn("flex gap-1.5", className)}>
+      <Button size="sm" variant="ok" icon={<IconCheck size={13} />} loading={decision.approve.isPending} onClick={() => decision.approve.mutate()}>
+        Approve
+      </Button>
+      <Button size="sm" variant="danger" icon={<IconX size={13} />} onClick={() => decision.setRejecting(!decision.rejecting)}>
+        Reject
+      </Button>
+    </div>
+  );
+}
+
+function RejectReason({ decision, className }: { decision: Decision; className?: string }) {
+  return (
+    <AnimatePresence>
+      {decision.rejecting ? (
+        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+          <div className={cn("mt-2 flex gap-2", className)}>
+            <input
+              autoFocus
+              value={decision.reason}
+              onChange={(e) => decision.setReason(e.target.value)}
+              placeholder="Why? (e.g. the host owner confirmed the activity)"
+              className="h-8 flex-1 rounded-lg bg-raised px-3 text-xs text-ink outline-none ring-1 ring-line focus:ring-danger/60"
+            />
+            <Button size="sm" variant="danger" loading={decision.reject.isPending} onClick={() => decision.reject.mutate()}>
+              Confirm
+            </Button>
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}
+
+/** Approve or reject on the action's own page; nothing once the action no longer waits. */
+export function ActionDecision({ action }: { action: Action }) {
+  const decision = useDecision(action);
+  if (action.status !== "pending_approval") return null;
+  return (
+    <div className="w-full max-w-sm">
+      <DecisionButtons decision={decision} className="justify-end" />
+      <RejectReason decision={decision} />
+    </div>
+  );
+}
+
+export function ActionRow({ action, compact = false }: { action: Action; compact?: boolean }) {
+  const decision = useDecision(action);
   const pending = action.status === "pending_approval";
   return (
-    <motion.li layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn("px-4 py-3", pending && "bg-warn/[0.05]")}>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={cn("grid size-8 place-items-center rounded-lg ring-1", action.impact === "high" ? "bg-danger/10 text-danger ring-danger/30" : "bg-ok/10 text-ok ring-ok/30")}>
-          {ACTION_META[action.type]?.icon}
-        </span>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-sm font-medium text-ink">{ACTION_META[action.type]?.label ?? action.type}</span>
-            <span className="font-mono text-sm text-brand">{action.target}</span>
-            <ActionStatusBadge status={action.status} />
-            <Badge tone={action.impact === "high" ? "danger" : "neutral"}>{action.impact} impact</Badge>
+    <motion.li
+      layout
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn("group px-4 py-3 transition-colors hover:bg-raised/40", pending && "bg-warn/[0.05]")}
+    >
+      <div className="flex items-center gap-2">
+        <Link href={actionHref(action.action_id)} className="flex min-w-0 flex-1 items-center gap-2">
+          <span
+            className={cn(
+              "grid size-8 shrink-0 place-items-center rounded-lg ring-1",
+              action.impact === "high" ? "bg-danger/10 text-danger ring-danger/30" : "bg-ok/10 text-ok ring-ok/30",
+            )}
+          >
+            {ACTION_META[action.type]?.icon}
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-sm font-medium text-ink transition-colors group-hover:text-brand">{ACTION_META[action.type]?.label ?? action.type}</span>
+              <span className="font-mono text-sm text-brand">{action.target}</span>
+              <ActionStatusBadge status={action.status} />
+              <Badge tone={action.impact === "high" ? "danger" : "neutral"}>{action.impact} impact</Badge>
+            </div>
+            <div className="mt-0.5 truncate font-mono text-[11px] text-faint">
+              {action.action_id} · requested by {action.requested_by} {fmtTime(action.created_at, "EEE HH:mm")}
+              {action.approved_by ? ` · approved by ${action.approved_by}` : ""}
+              {action.executed_at ? ` · executed ${fmtTime(action.executed_at, "HH:mm")}` : ""}
+              {!compact && action.incident_id ? ` · ${action.incident_id}` : ""}
+            </div>
           </div>
-          <div className="mt-0.5 font-mono text-[11px] text-faint">
-            {action.action_id} · requested by {action.requested_by} {fmtTime(action.created_at, "EEE HH:mm")}
-            {action.approved_by ? ` · approved by ${action.approved_by}` : ""}
-            {action.executed_at ? ` · executed ${fmtTime(action.executed_at, "HH:mm")}` : ""}
-            {!compact && action.incident_id ? ` · ${action.incident_id}` : ""}
-          </div>
-        </div>
+        </Link>
         {pending ? (
-          <div className="ml-auto flex gap-1.5">
-            <Button size="sm" variant="ok" icon={<IconCheck size={13} />} loading={approve.isPending} onClick={() => approve.mutate()}>
-              Approve
-            </Button>
-            <Button size="sm" variant="danger" icon={<IconX size={13} />} onClick={() => setRejecting(!rejecting)}>
-              Reject
-            </Button>
-          </div>
-        ) : null}
+          <DecisionButtons decision={decision} className="shrink-0" />
+        ) : (
+          <IconChevronRight size={16} className="shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
+        )}
       </div>
       {!compact && action.justification ? <p className="mt-2 line-clamp-2 pl-10 text-xs text-dim">{action.justification}</p> : null}
-      <AnimatePresence>
-        {rejecting ? (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="mt-2 flex gap-2 pl-10">
-              <input
-                autoFocus
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Why? (e.g. the host owner confirmed the activity)"
-                className="h-8 flex-1 rounded-lg bg-raised px-3 text-xs text-ink outline-none ring-1 ring-line focus:ring-danger/60"
-              />
-              <Button size="sm" variant="danger" loading={reject.isPending} onClick={() => reject.mutate()}>
-                Confirm
-              </Button>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+      <RejectReason decision={decision} className="pl-10" />
     </motion.li>
   );
 }

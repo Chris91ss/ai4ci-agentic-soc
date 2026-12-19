@@ -41,10 +41,11 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export function IncidentView() {
-  const id = useSearchParams().get("id");
+  const params = useSearchParams();
+  const id = params.get("id");
   const { data, error, isLoading } = useIncident(id);
   const { data: trace } = useTrace(id);
-  const [tab, setTab] = useState("timeline");
+  const [tab, setTab] = useState(params.get("tab") ?? "timeline");
   const [selected, setSelected] = useState<Alert | null>(null);
   const truthCited = useMemo(() => new Set(data?.cited ?? []), [data]);
 

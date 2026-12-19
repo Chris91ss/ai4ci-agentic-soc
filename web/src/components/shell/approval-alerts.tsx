@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { ACTION_META } from "@/components/soc/badges";
 import { useActions, useHealth } from "@/lib/queries";
-import { incidentHref } from "@/lib/utils";
+import { actionHref } from "@/lib/utils";
 
 // Live demo only: a held action does nothing until an analyst decides, so each one gets a toast
 // that stays until it is approved or rejected (or closed).
@@ -35,7 +35,7 @@ export function ApprovalAlerts() {
         icon: <IconHourglass size={16} className="text-warn" />,
         description: `${incident ?? action.action_id} · requested by ${action.requested_by}`,
         duration: Infinity,
-        action: incident ? { label: "Review", onClick: () => router.push(incidentHref(incident)) } : undefined,
+        action: { label: "Review", onClick: () => router.push(actionHref(action.action_id)) },
         actionButtonStyle: { background: "#22d3ee", color: "#090c12", fontWeight: 600 },
       });
     });

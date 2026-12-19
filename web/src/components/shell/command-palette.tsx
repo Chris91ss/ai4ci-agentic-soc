@@ -6,9 +6,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, type ReactNode } from "react";
 
-import { PriorityBadge, StatusBadge } from "@/components/soc/badges";
-import { useIncidents } from "@/lib/queries";
-import { entityHref, incidentHref } from "@/lib/utils";
+import { ACTION_META, ActionStatusBadge, PriorityBadge, StatusBadge } from "@/components/soc/badges";
+import { useActions, useIncidents } from "@/lib/queries";
+import { actionHref, entityHref, incidentHref } from "@/lib/utils";
 
 const PAGES: { label: string; href: string; icon: ReactNode }[] = [
   { label: "Overview", href: "/", icon: <IconLayoutDashboard size={16} /> },
@@ -23,6 +23,7 @@ const PAGES: { label: string; href: string; icon: ReactNode }[] = [
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const router = useRouter();
   const { data: incidents } = useIncidents({ limit: 500 });
+  const { data: actions } = useActions();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -102,6 +103,21 @@ export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenCh
                       <span className="font-mono text-xs text-ink">{incident.incident_id}</span>
                       <span className="flex-1 truncate text-xs">{incident.summary}</span>
                       <StatusBadge status={incident.status} />
+                    </Command.Item>
+                  ))}
+                </Command.Group>
+                <Command.Group heading="Actions">
+                  {(actions ?? []).slice(0, 80).map((action) => (
+                    <Command.Item
+                      key={action.action_id}
+                      value={`${action.action_id} ${ACTION_META[action.type]?.label ?? action.type} ${action.target} ${action.incident_id ?? ""}`}
+                      onSelect={() => go(actionHref(action.action_id))}
+                      className="flex h-10 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-sm text-dim data-[selected=true]:bg-raised data-[selected=true]:text-ink"
+                    >
+                      <span className="text-faint">{ACTION_META[action.type]?.icon}</span>
+                      <span className="text-xs text-ink">{ACTION_META[action.type]?.label ?? action.type}</span>
+                      <span className="flex-1 truncate font-mono text-xs">{action.target}</span>
+                      <ActionStatusBadge status={action.status} />
                     </Command.Item>
                   ))}
                 </Command.Group>

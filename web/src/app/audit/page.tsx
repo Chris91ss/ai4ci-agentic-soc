@@ -11,7 +11,7 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/tabs";
 import { fmtDateTime, titleCase } from "@/lib/format";
 import { useAudit, useAuditVerification } from "@/lib/queries";
-import { incidentHref } from "@/lib/utils";
+import { actionHref, incidentHref } from "@/lib/utils";
 
 function actorTone(actor: string) {
   if (actor.startsWith("agent")) return "brand" as const;
@@ -103,9 +103,15 @@ export default function AuditPage() {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Badge tone={actorTone(entry.actor)}>{entry.actor}</Badge>
                       <span className="text-sm text-ink">{titleCase(entry.action)}</span>
-                      <span className="font-mono text-xs text-faint">
-                        {entry.object_type} {entry.object_id}
-                      </span>
+                      {entry.object_type === "action" ? (
+                        <Link href={actionHref(entry.object_id)} className="font-mono text-xs text-dim hover:text-ink hover:underline">
+                          action {entry.object_id}
+                        </Link>
+                      ) : (
+                        <span className="font-mono text-xs text-faint">
+                          {entry.object_type} {entry.object_id}
+                        </span>
+                      )}
                       {incident ? (
                         <Link href={incidentHref(incident)} className="font-mono text-xs text-brand hover:underline">
                           {incident}

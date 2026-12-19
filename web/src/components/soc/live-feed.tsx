@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
 
 import { fmtTime, titleCase } from "@/lib/format";
 import type { PipelineEvent } from "@/lib/types";
-import { cn, incidentHref } from "@/lib/utils";
+import { actionHref, cn, incidentHref } from "@/lib/utils";
 
 const KIND: Record<string, { icon: ReactNode; color: string; label: string }> = {
   alert: { icon: <IconAlertTriangle size={14} />, color: "text-warn bg-warn/10 ring-warn/25", label: "Alert" },
@@ -71,7 +71,9 @@ function describe(event: PipelineEvent): ReactNode {
     case "action":
       return (
         <>
-          {titleCase(String(event.type))} <span className="font-mono text-ink">{String(event.target)}</span>{" "}
+          <Link href={actionHref(String(event.action_id))} className="hover:text-ink hover:underline">
+            {titleCase(String(event.type))} <span className="font-mono text-ink">{String(event.target)}</span>
+          </Link>{" "}
           <span className="text-faint">· {titleCase(String(event.status))}</span>
         </>
       );
