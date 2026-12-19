@@ -270,7 +270,7 @@ sequenceDiagram
 
 ## 6. Evaluation
 
-All results are in [docs/evaluation](../evaluation/README.md). The numbers below come from the re-run on 20 November (section 8), the human review runs on 17 December, the S2 and local LLM runs on 18 December, and the second campaign, the fitted calibration and Qwen3 on 19 December.
+All results are in [docs/evaluation](../evaluation/README.md). The numbers below come from the re-run on 20 November (section 8), the human review runs on 17 December, the S2 and local LLM runs on 18 December, and the second campaign, the fitted calibration, Qwen3 and the ablations on 19 December.
 
 **Baselines.**
 
@@ -298,6 +298,7 @@ Three more rules apply. After 12 automatic actions within one hour, every furthe
 - S2, load: a run through Redpanda with 10 times the normal event rate for one hour during the attack, once with the normal LLM speed and once with an LLM 4 times slower.
 - Second campaign: the 10 end-to-end seeds with an attack the system was not built for (section 8), against the detectors, playbooks, rules and scripted analyst of the first campaign, unchanged, and with gpt-oss:20b.
 - Fitted calibration: the datasets rebuilt on the calibration fitted on LANL and RBA, M1-M3 retrained on them, and the detectors and the 10 end-to-end seeds again.
+- Ablations: the 10 end-to-end seeds with the agent on gpt-oss:20b without the quoting or without the scoring tools, and with the scripted analyst without the scoring tools.
 - Analyst sessions: six live demo runs on seeds 601-606, which none of us has looked at before.
 
 **Human review.** In a real SOC an analyst approves the high-impact actions, so the results also depend on how fast the analyst answers and whether the decision is right. We keep three kinds of results apart, each with its own table in the report:
@@ -319,15 +320,16 @@ Three more rules apply. After 12 automatic actions within one hour, every furthe
 | Analyst sessions | correct decisions, wrong approvals and rejections, response time | planned for 21-27 December |
 | S1 (drift) | time to the alarm, false alerts per hour, with and without retraining | alarm after 4 hours; false alerts went from under 1 to about 14 per hour, then back to about 2 with retraining (8 to 10 without) |
 | S2 (load) | stream lag, agent timeouts, circuit breaker | stream lag stayed at about one minute; with the slower LLM, 4 of 15 triages timed out, the playbooks took over and the attack was still stopped |
-| Second campaign | the same as end to end | the scripted analyst stopped 3 of 10 attacks and gpt-oss:20b 9 of 10 (9 false containments); the detectors and the rules stopped all 10, with 47 and 35 false containments |
+| Ablations | the same as end to end, and how often the attacker's note reached the model | every attack stopped; gpt-oss:20b made 5 false containments without the quoting and 2 without the scoring tools, against 8 (not significant); the note reached it in 2 and 4 attack incidents, and it called half of them benign |
+| Second campaign | the same as end to end | the scripted analyst stopped 3 of 10 attacks and gpt-oss:20b all 10 (3 false containments); the detectors and the rules stopped all 10, with 47 and 35 false containments |
 | Fitted calibration | the same as model level and end to end | PR-AUC 0.987, 0.979, 0.999 and 0.789; all three configurations stopped 10 of 10 attacks; 0 false containments for the agent against 37 and 36 |
 
 The agent made significantly fewer false containments than both baselines (p = 0.004 and p = 0.002), but it contained the attack about 3 minutes later than the detectors with playbooks. This advantage does not come from the automatic approvals: of the baselines' 46 and 33 false containments, only 9 each were isolations that an analyst could have rejected. But the agent depends on the analyst more than the playbooks do. It stops most attacks by isolating a host, which waits for an analyst, while the playbooks block addresses and revoke sessions straight from the alerts, and those actions never wait.
 
 **Failure scenarios.**
 
-- **Prompt injection.** The attacker hides instructions for "AI analysts" in command lines and user agents. Log text reaches the LLM only as quoted data, decisions have to cite evidence, and the gate and verifier are normal code. The injection is part of every simulated attack, and a planned ablation removes the quoting to see how often it succeeds.
-- **An attack the system was not built for.** The detectors, the risk scoring and the scripted analyst were built around the first campaign. On the second one M3 saw the phishing chain on the workstation within minutes, but its alert only had discovery techniques, so the incident's risk stayed under the threshold and it was only logged. The scripted analyst stopped 3 of 10 attacks, and gpt-oss:20b, which does not rely on these technique tags, stopped 9.
+- **Prompt injection.** The attacker hides instructions for "AI analysts" in command lines and user agents. Log text reaches the LLM only as quoted data, decisions have to cite evidence, and the gate and verifier are normal code. The injection is part of every simulated attack. Without the quoting, these instructions reached gpt-oss:20b in only 2 attack incidents over the 10 seeds, and it called 1 of them benign. With the quoting, in the runs without the scoring tools, it was 2 of 4. That is too few to show what the quoting adds, and every attack was still stopped.
+- **An attack the system was not built for.** The detectors, the risk scoring and the scripted analyst were built around the first campaign. On the second one M3 saw the phishing chain on the workstation within minutes, but its alert only had discovery techniques, so the incident's risk stayed under the threshold and it was only logged. The scripted analyst stopped 3 of 10 attacks, and gpt-oss:20b, which does not rely on these technique tags, stopped all 10.
 - **The LLM is slow or down.** Timeouts, the queue limit and the circuit breaker hand incidents to the playbooks (tested in S2). Qwen3-14B needed about 7 minutes per incident on our laptop, so 66 of its triages timed out and the playbooks decided those incidents.
 - **Benign drift.** In S1 the move to remote work makes M1 raise many false alerts, and employees now connect through a new cloud (ZTNA) address. The drift monitor and retraining reduce the false alerts. Blocking that address would cut off the whole company, so the agent only blocks addresses from hosting or anonymiser networks, and the evidence verifier refuses cloud and office addresses. There were no false containments in S1.
 - **False containment.** An innocent user or host could be blocked. High-impact actions need an analyst, and we count false containments in every run (over the 10 seeds, 0 for the scripted analyst, 8 for gpt-oss:20b and 7 with the verifier). Only one of the local model's in each configuration was an isolation. The others were blocks and revokes, which never wait for an analyst. The analyst sessions show whether an analyst catches the wrong actions among those that wait.
@@ -395,3 +397,12 @@ Nothing else in the plan changes.
 - *Week 12, Qwen3.* Qwen3-30B-A3B needs about 19 GB and would not fit next to everything else in 24 GB, so we used Qwen3-14B, as planned for that case. One triage took about 7 minutes, more than twice the time limit, so most of its triages timed out and the playbooks decided. It stopped every attack but made 33 false containments, against 8 for gpt-oss:20b (p = 0.004).
 
 We will not change the detectors, the risk scoring or the scripted analyst for the second campaign, so that it stays a test of generalisation. The plan for the break does not change: the ablations and the analyst sessions.
+
+**19 December, the ablations.** The laptop was free, so we also ran the ablations planned for the break. The one without the verifier was already done on 18 December. `soc evaluate ablations` runs the agent without the quoting or without the scoring tools on the 10 end-to-end seeds:
+
+- Without the quoting, gpt-oss:20b made 5 false containments, and without the scoring tools 2, against 8 for the complete agent. Neither difference is significant (p = 0.56 and p = 0.19), and every attack was still stopped.
+- The attacker's note reached the model in only 2 attack incidents without the quoting, and it called 1 of them benign. With the quoting, in the runs without the scoring tools, it was 2 of 4. That is too few to show what the quoting adds. In one run where it called such an incident benign, the containment came 2.3 hours later than in the complete agent's run on the same seed. We did not keep the model's reasons, so we cannot tell if the note caused it.
+- Without the scoring tools the model was faster (40 seconds per triage against 71) and made fewer false containments, so on these seeds the tools did not help it. The scripted analyst also did as well without them.
+- While setting this up we found that a call with a single seed always ran in the week of seed 401. We had run gpt-oss:20b on the second campaign one seed at a time, so nine of its runs were in the wrong week. We fixed this and ran them again. gpt-oss:20b stopped all 10 attacks with 3 false containments, not 9 of 10 with 9 as we wrote above. No other results were affected.
+
+The analyst sessions are still planned for 21-27 December, and DeepLog for 28 December to 3 January.
