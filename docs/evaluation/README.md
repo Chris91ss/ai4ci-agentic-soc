@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-19 17:39 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-19 20:21 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -274,7 +274,12 @@ Paired comparisons with the same configuration when held actions are approved at
 
 ### Analyst sessions (live demo)
 
-No sessions recorded yet. A session is a live demo (`soc demo --pause-for-approval`) in which one of us is the analyst and decides every held action in the console without seeing the ground truth; `soc evaluate review` then scores the decisions against it.
+Live demo sessions in which one of us was the analyst. The simulation clock stops while an action waits for approval, so the attack does not advance during the decision; response times are wall-clock seconds. A decision is correct when the analyst approves an action on an entity the attacker used after the attack started and rejects any other. Under the normal rules only high-impact actions wait for the analyst; with `--hold-all` every action does.
+
+| Session | Analyst | Seed | Configuration | Actions that wait | Held actions | Approved | Rejected | Not decided | Correct decisions | Wrong approvals | Wrong rejections | Response time median (s) | Response time p95 (s) | Campaign |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| adrian-agent | adrian | 601 | Agent (scripted analyst) + M1-M3 | high impact | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 | – | – | stalled (no usable compromised account before discovery) |
+| adrian-playbooks | adrian | 602 | Detectors M1-M3 + playbooks | high impact | 0 | 0 | 0 | 0 | 0/0 | 0 | 0 | – | – | stalled (no usable compromised account before discovery) |
 
 ## S1: drift (move to remote work over ZTNA)
 

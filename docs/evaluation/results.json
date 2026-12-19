@@ -153,7 +153,7 @@
    }
   }
  },
- "generated": "2026-12-19 17:39 UTC",
+ "generated": "2026-12-19 20:21 UTC",
  "e2e": {
   "runs": [
    {
@@ -22829,5 +22829,75 @@
     }
    }
   }
+ },
+ "review": {
+  "sessions": [
+   {
+    "name": "adrian-agent",
+    "analyst": "adrian",
+    "seed": 601,
+    "mode": "agent",
+    "llm": "scripted",
+    "hold_all": false,
+    "speed": 120.0,
+    "paused_for_approval": true,
+    "held": 0,
+    "should_approve": 0,
+    "decided": 0,
+    "approved": 0,
+    "rejected": 0,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "wrong_rejections": 0,
+    "response_s_median": null,
+    "response_s_p95": null,
+    "response_s_max": null,
+    "campaign": {
+     "status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "exfil_gb": 0.0
+    },
+    "actions": []
+   },
+   {
+    "name": "adrian-playbooks",
+    "analyst": "adrian",
+    "seed": 602,
+    "mode": "detectors",
+    "llm": null,
+    "hold_all": false,
+    "speed": 120.0,
+    "paused_for_approval": true,
+    "held": 0,
+    "should_approve": 0,
+    "decided": 0,
+    "approved": 0,
+    "rejected": 0,
+    "automatic": 0,
+    "waiting": 0,
+    "correct": 0,
+    "wrong_approvals": 0,
+    "wrong_rejections": 0,
+    "response_s_median": null,
+    "response_s_p95": null,
+    "response_s_max": null,
+    "campaign": {
+     "status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "initial_access",
+     "exfil_gb": 0.0
+    },
+    "actions": []
+   }
+  ]
  }
 }

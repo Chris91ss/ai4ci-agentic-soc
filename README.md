@@ -52,7 +52,7 @@ uv run soc demo --speed 120            # simulator, pipeline, console API; attac
 cd web && npm install && npm run dev   # the console, on http://localhost:3000
 ```
 
-The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth.
+The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth. With `--hold-all` every action waits for you, not only the high-impact ones.
 
 ## The console
 
@@ -294,7 +294,7 @@ All the results above come from runs without an analyst, where every action that
 
 Up to half an hour the delay changes little: every attack was still stopped before exfiltration. With the agent the attacker reached credential access in 3 more runs at 30 minutes, which is not a significant change (p = 0.25). Without an analyst it is different. The agent's isolations were never approved, and the attacker exfiltrated data in 7 of 10 runs, 2.0 GB a run on average (p = 0.016). The playbooks still stopped all ten with blocks and revokes, which do not wait, although the attacker got as far as collection in 4 of them. The agent is more careful about what it contains, so it needs the analyst more.
 
-**Analyst sessions.** The stand-in approves everything, so it measures the response time but not the decisions. For those, each of us will play the analyst in the live demo (`soc demo --pause-for-approval`), approving or rejecting every held action without seeing the ground truth while the clock waits, and `soc evaluate review` scores the decisions and the response times. The sessions are planned for 21-27 December; they get their own table in the report and on the console's Human review tab.
+**Analyst sessions.** The stand-in approves everything, so it measures the response time but not the decisions. For those, each of us plays the analyst in the live demo, approving or rejecting held actions without seeing the ground truth while the clock waits, and `soc evaluate review` scores the decisions and the response times. In two trial sessions under the normal rules, one with the agent and one with the playbooks, nothing waited for the analyst: in both, the spray addresses were blocked and the stolen accounts' sessions revoked before the attacker could use them, and those actions never wait. So in the sessions every action waits for the analyst (`soc demo --pause-for-approval --hold-all`), which also shows whether an analyst would catch the wrong blocks and revokes. The six sessions are planned for 21-27 December; they get their own table in the report and on the console's Human review tab, next to the two trial sessions.
 
 <p align="center">
   <img src="docs/assets/review.png" width="857" alt="The Human review tab of the evaluation page: how far the attacker got with the agent and with the detectors and playbooks when held actions are approved at once, after 5, 15 or 30 minutes, or never; the three steps of an analyst session; and the first rows of the approval delay runs">
@@ -337,7 +337,7 @@ The console API (FastAPI) serves a recorded run read-only, or a live demo in whi
 ```bash
 uv run soc api --run data/soc-runs/agent-seed201           # a recorded run, read-only
 uv run soc demo --speed 120                                # live, with approvals
-uv run soc demo --seed 601 --pause-for-approval            # an analyst session: the clock waits for you
+uv run soc demo --seed 601 --pause-for-approval --hold-all # an analyst session: every action waits for you
 uv run soc export --run data/soc-runs/s1-retrain-seed301   # into web/public/data
 ```
 
@@ -425,7 +425,7 @@ cd web && npm run lint && npm run build   # the console
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| CI | Python | `uv sync --frozen`, ruff, and the 204 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
+| CI | Python | `uv sync --frozen`, ruff, and the 206 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
 | CI | Web | `npm ci`, ESLint and the production build of the console |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 
