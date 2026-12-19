@@ -52,6 +52,14 @@ body {
   background: rgb(34 211 238 / 0.3);
 }
 
+/* Keyboard focus is visible by default; a component can style its own focus instead. */
+@layer base {
+  :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+    outline: 2px solid rgb(34 211 238 / 0.8);
+    outline-offset: 2px;
+  }
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: #2e394c transparent;

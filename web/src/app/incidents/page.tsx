@@ -3,7 +3,7 @@
 import { IconBolt, IconSearch, IconStack2 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
 import { DecidedBy, DetectorBadge, PriorityBadge, StatusBadge, VerdictBadge } from "@/components/soc/badges";
 import { EntityList, KillChain, TechniqueChip } from "@/components/soc/entities";
@@ -14,6 +14,7 @@ import { Segmented } from "@/components/ui/tabs";
 import { fmtSince, fmtTime } from "@/lib/format";
 import { useIncidents } from "@/lib/queries";
 import type { IncidentSummary } from "@/lib/types";
+import { useQueryParam } from "@/lib/url";
 import { incidentHref } from "@/lib/utils";
 
 const VIEWS = {
@@ -99,7 +100,15 @@ function Row({ incident, index }: { incident: IncidentSummary; index: number }) 
 }
 
 export default function IncidentsPage() {
-  const [view, setView] = useState<keyof typeof VIEWS>("all");
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <Queue />
+    </Suspense>
+  );
+}
+
+function Queue() {
+  const [view, setView] = useQueryParam("view", "all", Object.keys(VIEWS) as (keyof typeof VIEWS)[]);
   const [risk, setRisk] = useState<keyof typeof RISK>("medium");
   const [text, setText] = useState("");
   const status = VIEWS[view];

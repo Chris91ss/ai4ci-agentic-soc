@@ -54,7 +54,7 @@ export function Tabs({
             key={item.value}
             value={item.value}
             className={cn(
-              "relative flex h-10 items-center gap-1.5 whitespace-nowrap px-2.5 text-sm text-dim outline-none transition-colors hover:text-ink",
+              "relative flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 text-sm text-dim outline-none transition-colors hover:text-ink focus-visible:bg-raised focus-visible:text-ink",
               value === item.value && "text-ink",
             )}
           >

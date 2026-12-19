@@ -1,7 +1,7 @@
 "use client";
 
-import { IconBolt, IconHourglass } from "@tabler/icons-react";
-import { useMemo, useState } from "react";
+import { IconBolt, IconHourglass, IconSearch } from "@tabler/icons-react";
+import { Suspense, useMemo, useState } from "react";
 
 import { ActionRow } from "@/components/incident/response";
 import { ACTION_META } from "@/components/soc/badges";
@@ -11,6 +11,8 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/tabs";
 import { DATA_MODE } from "@/lib/api";
 import { useActions } from "@/lib/queries";
+import type { Action } from "@/lib/types";
+import { useQueryParam } from "@/lib/url";
 
 const VIEWS = {
   pending: ["pending_approval"],
@@ -18,9 +20,30 @@ const VIEWS = {
   refused: ["denied", "rejected", "failed"],
   all: undefined,
 } as const;
+const VIEW_KEYS = Object.keys(VIEWS) as (keyof typeof VIEWS)[];
+const REQUESTERS = ["all", "agent", "playbook", "analyst"] as const;
+
+function matches(action: Action, text: string) {
+  if (!text) return true;
+  const haystack = `${action.action_id} ${action.type} ${action.target} ${action.incident_id ?? ""} ${action.justification}`.toLowerCase();
+  return text
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => haystack.includes(word));
+}
 
 export default function ActionsPage() {
-  const [view, setView] = useState<keyof typeof VIEWS>("all");
+  return (
+    <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <Actions />
+    </Suspense>
+  );
+}
+
+function Actions() {
+  const [view, setView] = useQueryParam("view", "all", VIEW_KEYS);
+  const [by, setBy] = useQueryParam("by", "all", REQUESTERS);
+  const [text, setText] = useState("");
   const { data, error, isLoading } = useActions();
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -28,7 +51,9 @@ export default function ActionsPage() {
     return out;
   }, [data]);
   const statuses = VIEWS[view] as readonly string[] | undefined;
-  const shown = (data ?? []).filter((a) => !statuses || statuses.includes(a.status));
+  const shown = (data ?? []).filter(
+    (a) => (!statuses || statuses.includes(a.status)) && (by === "all" || a.requested_by === by) && matches(a, text),
+  );
   const byType = useMemo(() => {
     const out: Record<string, number> = {};
     for (const a of data ?? []) if (a.status === "executed") out[a.type] = (out[a.type] ?? 0) + 1;
@@ -74,6 +99,28 @@ export default function ActionsPage() {
               { value: "refused", label: `Denied / rejected ${(counts.denied ?? 0) + (counts.rejected ?? 0) + (counts.failed ?? 0)}` },
             ]}
           />
+          <Segmented
+            id="action-by"
+            value={by}
+            onChange={setBy}
+            options={[
+              { value: "all", label: "Anyone" },
+              { value: "agent", label: "Agent" },
+              { value: "playbook", label: "Playbooks" },
+              { value: "analyst", label: "Analyst" },
+            ]}
+          />
+          <label className="relative ml-auto flex min-w-56 flex-1 items-center sm:max-w-xs">
+            <IconSearch size={14} className="pointer-events-none absolute left-2.5 text-faint" />
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="Target, action, incident…"
+              aria-label="Filter the actions"
+              className="h-8 w-full rounded-lg bg-raised pl-8 pr-3 text-xs text-ink outline-none ring-1 ring-line placeholder:text-faint focus:ring-brand/60"
+            />
+          </label>
+          <span className="text-xs tabular-nums text-faint">{shown.length} shown</span>
         </div>
         {error ? (
           <ErrorState error={error} />

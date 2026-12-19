@@ -41,6 +41,18 @@ const FEED_FILTERS = {
   alerts: ["alert"],
 } as const;
 
+/** Which incident queue view each status belongs to. */
+const STATUS_VIEW: Record<string, string> = {
+  open: "active",
+  queued: "active",
+  triaging: "active",
+  awaiting_approval: "active",
+  contained: "contained",
+  dismissed: "dismissed",
+  closed: "dismissed",
+  logged: "logged",
+};
+
 const STATUS_COLORS: Record<string, string> = {
   open: "#f59e0b",
   queued: "#818cf8",
@@ -88,10 +100,10 @@ function Kpis() {
   const events = m ? m.events.signin + m.events.flow + m.events.process : undefined;
   const executed = m?.actions_by_status.executed ?? 0;
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 2xl:grid-cols-8">
       <Stat label="Events" value={events} icon={<IconActivity size={15} />} tone="flow" format={(n) => fmtNumber(n, { compact: true })} hint="sign-ins · flows · processes" />
-      <Stat label="Alerts" value={m?.alerts} icon={<IconAlertTriangle size={15} />} tone="warn" hint="M1 · M2 · M3" />
-      <Stat label="Incidents" value={m?.incidents} icon={<IconStack2 size={15} />} tone="info" hint={`${m?.active_incidents ?? 0} active`} />
+      <Stat label="Alerts" value={m?.alerts} icon={<IconAlertTriangle size={15} />} tone="warn" hint="M1 · M2 · M3" href="/metrics" />
+      <Stat label="Incidents" value={m?.incidents} icon={<IconStack2 size={15} />} tone="info" hint={`${m?.active_incidents ?? 0} active`} href="/incidents" />
       <Stat
         label="Alerts per incident"
         value={m?.alert_to_incident_ratio ?? null}
@@ -101,8 +113,8 @@ function Kpis() {
         decimals={1}
         hint="correlation reduction"
       />
-      <Stat label="Containments" value={executed} icon={<IconShieldCheck size={15} />} tone="ok" hint="executed actions" />
-      <Stat label="Awaiting approval" value={m?.pending_approvals} icon={<IconHourglass size={15} />} tone="danger" hint="high-impact actions" />
+      <Stat label="Containments" value={executed} icon={<IconShieldCheck size={15} />} tone="ok" hint="executed actions" href="/actions?view=executed" />
+      <Stat label="Awaiting approval" value={m?.pending_approvals} icon={<IconHourglass size={15} />} tone="danger" hint="actions held for an analyst" href="/actions?view=pending" />
       <Stat
         label="Agent p95 latency"
         value={m?.agent.latency_p95_s ?? null}
@@ -188,10 +200,12 @@ function StatusDonut() {
           {rows
             .sort((a, b) => b.value - a.value)
             .map((r) => (
-              <li key={r.status} className="flex items-center gap-2">
-                <span className="size-2 rounded-full" style={{ background: STATUS_COLORS[r.status] ?? "#64708a" }} />
-                <span className="flex-1 text-dim">{titleCase(r.status)}</span>
-                <span className="font-mono text-ink">{r.value}</span>
+              <li key={r.status}>
+                <Link href={`/incidents?view=${STATUS_VIEW[r.status] ?? "all"}`} className="flex items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-raised">
+                  <span className="size-2 rounded-full" style={{ background: STATUS_COLORS[r.status] ?? "#64708a" }} />
+                  <span className="flex-1 text-dim">{titleCase(r.status)}</span>
+                  <span className="font-mono tabular-nums text-ink">{r.value}</span>
+                </Link>
               </li>
             ))}
         </ul>
@@ -235,11 +249,13 @@ function TopIncidents() {
                 <PriorityBadge priority={incident.priority} />
                 <div className="min-w-0 space-y-1.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-brand">{incident.incident_id}</span>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-brand">{incident.incident_id}</span>
                     <StatusBadge status={incident.status} />
                     <VerdictBadge verdict={incident.verdict} />
                   </div>
-                  <p className="truncate text-xs text-dim">{incident.summary}</p>
+                  <p className="truncate text-xs text-dim" title={incident.summary}>
+                    {incident.summary}
+                  </p>
                   <div className="max-w-md">
                     <KillChain techniques={incident.techniques} />
                   </div>

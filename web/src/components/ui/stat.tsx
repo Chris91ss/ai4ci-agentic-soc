@@ -1,6 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ export function Stat({
   hint,
   tone = "brand",
   className,
+  href,
 }: {
   label: string;
   value: number | null | undefined;
@@ -45,6 +47,8 @@ export function Stat({
   hint?: ReactNode;
   tone?: "brand" | "danger" | "warn" | "ok" | "info" | "signin" | "flow" | "process";
   className?: string;
+  /** The page behind the number; the whole card becomes a link to it. */
+  href?: string;
 }) {
   const color = {
     brand: "text-brand bg-brand/10 ring-brand/25",
@@ -56,7 +60,7 @@ export function Stat({
     flow: "text-flow bg-flow/10 ring-flow/25",
     process: "text-process bg-process/10 ring-process/25",
   }[tone];
-  return (
+  const card = (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -72,7 +76,18 @@ export function Stat({
       <div className="mt-3 font-mono text-2xl font-semibold tracking-tight text-ink">
         {value === null || value === undefined ? "—" : <AnimatedNumber value={value} format={format} decimals={decimals} />}
       </div>
-      {hint ? <div className="mt-1 truncate text-xs text-faint">{hint}</div> : null}
+      {hint ? (
+        <div className="mt-1 truncate text-xs text-faint" title={typeof hint === "string" ? hint : undefined}>
+          {hint}
+        </div>
+      ) : null}
     </motion.div>
+  );
+  return href ? (
+    <Link href={href} className="block rounded-[var(--radius-card)] transition-colors [&>div]:hover:border-line-strong">
+      {card}
+    </Link>
+  ) : (
+    card
   );
 }
