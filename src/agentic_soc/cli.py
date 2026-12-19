@@ -997,13 +997,10 @@ def evaluate_llm(
     import itertools
 
     from agentic_soc.evaluation import aggregate, run_many
-    from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_start
+    from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_week
 
-    seed_list = _seeds(seeds)
-    all_seeds = _seeds("401-410")
     specs = [RunSpec(mode="agent", seed=s, hours=hours, llm=llm, models=str(models), verifier=verifier,
-                     start=seed_start(all_seeds.index(s) if s in all_seeds else i))
-             for i, s in enumerate(seed_list)]  # fmt: skip
+                     start=seed_week(s, i)) for i, s in enumerate(_seeds(seeds))]  # fmt: skip
     rows = run_many(specs, workers, _progress)
     path = out / "results.json"
     earlier = json.loads(path.read_text()) if path.exists() else {}

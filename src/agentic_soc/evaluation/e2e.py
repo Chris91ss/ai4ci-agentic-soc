@@ -22,6 +22,7 @@ from typing import Any
 from agentic_soc.evaluation.metrics import percentile, prf, stopped_by_approved_action
 
 EVAL_START = datetime(2026, 3, 16, tzinfo=UTC)  # a Monday after the dataset's test weeks
+EVAL_SEEDS = list(range(401, 411))  # the end-to-end seeds, one week each from EVAL_START
 
 
 @dataclass(frozen=True)
@@ -372,6 +373,12 @@ def compare_pairs(rows: list[dict[str, Any]], pairs: list[tuple[str, str]]) -> d
     return {f"{a}_vs_{b}": _paired(by, a, b) for a, b in pairs}
 
 
+def seed_week(seed: int, position: int) -> str:
+    """An end-to-end seed runs in its own week whatever other seeds a call runs with, so that
+    runs made one seed at a time pair with those made all at once."""
+    return seed_start(EVAL_SEEDS.index(seed) if seed in EVAL_SEEDS else position)
+
+
 def specs_for(
     modes: list[str], seeds: list[int], hours: float = 48.0, models: str = "models", **kwargs: Any
 ) -> list[RunSpec]:
@@ -393,7 +400,7 @@ def specs_for(
                     flags["approval_delay_min"] = None
                 else:
                     raise ValueError(f"unknown option {option!r} in {config!r}")
-            specs.append(RunSpec(mode=mode, seed=seed, hours=hours, start=seed_start(i),
+            specs.append(RunSpec(mode=mode, seed=seed, hours=hours, start=seed_week(seed, i),
                                  models=models, **(kwargs | flags)))  # fmt: skip
     return specs
 

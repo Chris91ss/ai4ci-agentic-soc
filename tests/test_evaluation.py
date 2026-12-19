@@ -290,3 +290,8 @@ def test_metric_helpers() -> None:
     assert percentile([1, 2, 3, 4, 5], 0.95) == 5
     assert prf(0, 0, 0)["f1"] is None
     assert prf(3, 1, 1)["f1"] == pytest.approx(0.75)
+
+
+def test_a_seed_runs_in_its_own_week() -> None:
+    (alone,) = specs_for(["agent"], [403])
+    assert alone.start == seed_start(2)  # as when all ten seeds run together
