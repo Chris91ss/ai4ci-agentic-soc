@@ -49,6 +49,17 @@ class LLMError(RuntimeError):
     pass
 
 
+def default_think(model: str) -> str | bool | None:
+    """Reasoning setting per model family. gpt-oss takes a reasoning effort, and "low" is enough
+    for triage. Qwen3 only thinks or does not: on our laptop one thinking call took minutes, so it
+    runs without thinking. Other models keep Ollama's default."""
+    if model.startswith("gpt-oss"):
+        return "low"
+    if model.startswith("qwen3"):
+        return False
+    return None
+
+
 class OllamaLLM:
     """Chat with a local model through Ollama's /api/chat (tool calling, JSON-schema output)."""
 
@@ -58,7 +69,7 @@ class OllamaLLM:
         host: str = DEFAULT_HOST,
         temperature: float = 0.1,
         num_ctx: int = 16384,
-        think: str | bool | None = "low",
+        think: str | bool | None = "default",  # "default": the setting for the model family
         timeout_s: float = 300.0,
         seed: int | None = 7,
     ) -> None:
@@ -68,7 +79,7 @@ class OllamaLLM:
         self.options: dict[str, Any] = {"temperature": temperature, "num_ctx": num_ctx}
         if seed is not None:
             self.options["seed"] = seed
-        self.think = think
+        self.think = default_think(model) if think == "default" else think
         self.http = httpx.Client(timeout=timeout_s)
 
     def available(self) -> bool:

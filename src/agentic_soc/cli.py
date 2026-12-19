@@ -994,6 +994,8 @@ def evaluate_llm(
     out: Path = typer.Option(EVAL_DIR),
 ) -> None:
     """The agent on a local LLM through Ollama (latency charged in simulated time)."""
+    import itertools
+
     from agentic_soc.evaluation import aggregate, run_many
     from agentic_soc.evaluation.e2e import RunSpec, compare_pairs, seed_start
 
@@ -1019,10 +1021,12 @@ def evaluate_llm(
         for r in earlier.get("e2e", {}).get("runs", [])
         if r.get("config") == "agent" and r["seed"] in seeds_run
     ]
-    # Paired tests: each model against the scripted analyst, and with the verifier against without.
+    # Paired tests: each model against the scripted analyst, with the verifier against without,
+    # and the models against each other.
     configs = sorted({r["config"] for r in rows if "error" not in r})
     pairs = [("agent", c) for c in configs]
     pairs += [(c, f"{c}+verifier") for c in configs if f"{c}+verifier" in configs]
+    pairs += list(itertools.combinations([c for c in configs if "+" not in c], 2))
     result = {
         "runs": rows,
         "summary": aggregate(rows + scripted),
