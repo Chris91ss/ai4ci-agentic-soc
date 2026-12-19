@@ -31,6 +31,19 @@ _CATALOG = [
     Technique("T1560.001", "Archive Collected Data: Archive via Utility", "collection"),
     Technique("T1218.011", "System Binary Proxy Execution: Rundll32", "defense-evasion"),
     Technique("T1041", "Exfiltration Over C2 Channel", "exfiltration"),
+    # The second campaign (simulator/phishing.py).
+    Technique("T1566.002", "Phishing: Spearphishing Link", "initial-access"),
+    Technique("T1204.002", "User Execution: Malicious File", "execution"),
+    Technique("T1053.005", "Scheduled Task/Job: Scheduled Task", "execution"),
+    Technique("T1102.002", "Web Service: Bidirectional Communication", "command-and-control"),
+    Technique("T1482", "Domain Trust Discovery", "discovery"),
+    Technique("T1047", "Windows Management Instrumentation", "execution"),
+    Technique("T1570", "Lateral Tool Transfer", "lateral-movement"),
+    Technique("T1039", "Data from Network Shared Drive", "collection"),
+    Technique("T1213", "Data from Information Repositories", "collection"),
+    Technique(
+        "T1567.002", "Exfiltration Over Web Service: Exfiltration to Cloud Storage", "exfiltration"
+    ),
 ]
 
 TECHNIQUES: dict[str, Technique] = {t.id: t for t in _CATALOG}

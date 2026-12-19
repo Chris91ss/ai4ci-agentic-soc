@@ -290,9 +290,15 @@ class BurstConfig(_Cfg):
 
 
 class CampaignConfig(_Cfg):
-    """The injected intrusion (see :mod:`agentic_soc.simulator.campaign`)."""
+    """The injected intrusion (see :mod:`agentic_soc.simulator.campaign` and, for the second
+    campaign, :mod:`agentic_soc.simulator.phishing`)."""
 
     enabled: bool = True
+    kind: Literal["spray", "phishing"] = Field(
+        "spray",
+        description="spray: password spray and VPN access (CAMP-1); phishing: spearphishing, "
+        "C2 over a web service and upload to cloud storage (CAMP-2).",
+    )
     campaign_id: str = "CAMP-1"
     start_offset_h: float = Field(19.0, ge=0, description="Hours after the simulation start.")
     start_jitter_h: float = Field(3.0, ge=0, description="Seeded +/- shift of the start.")
@@ -314,6 +320,11 @@ class CampaignConfig(_Cfg):
         description="Netblocks of the primary and fallback C2 servers.",
     )
     c2_ports: list[int] = Field(default_factory=lambda: [443])
+    exfil_blocks: list[str] = Field(
+        default_factory=list,
+        description="Netblocks of the cloud storage the phishing campaign uploads to "
+        "(default: its C2 netblocks).",
+    )
     beacon_period_s: tuple[float, float] = (45.0, 180.0)
     beacon_jitter: tuple[float, float] = (0.1, 0.35)
     scan_targets: tuple[int, int] = (25, 60)

@@ -21,6 +21,7 @@ from agentic_soc.simulator.delivery import Delivery, DeliveryModel
 from agentic_soc.simulator.generators import BenignActivity, build_context
 from agentic_soc.simulator.labels import LabelStore
 from agentic_soc.simulator.model import iso
+from agentic_soc.simulator.phishing import PhishingCampaign
 
 Hook = Callable[["Simulator", datetime], None]
 _FAR_FUTURE = datetime(9999, 1, 1, tzinfo=UTC)
@@ -37,7 +38,8 @@ class Simulator:
         self.ctx = build_context(config, calibration)
         self.ent = self.ctx.ent
         self.activity = BenignActivity(self.ctx)
-        self.campaign = Campaign(self.activity)
+        kind = PhishingCampaign if config.campaign.kind == "phishing" else Campaign
+        self.campaign = kind(self.activity)
         self.delivery = DeliveryModel(config)
         self.labels = LabelStore()
         self.clock = config.start

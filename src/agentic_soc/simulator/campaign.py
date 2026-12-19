@@ -91,6 +91,8 @@ class _Task:
 class Campaign:
     """Stateful attacker; :meth:`step` returns the malicious events of one simulation tick."""
 
+    C2_TECHNIQUE = "T1071.001"  # how the implants talk to C2 (the ground-truth label)
+
     def __init__(self, activity: BenignActivity, cfg: CampaignConfig | None = None) -> None:
         ctx = activity.ctx
         self.ctx = ctx
@@ -541,7 +543,7 @@ class Campaign:
         out_bytes = self._u(2e3, 2e4) if tasking else self._u(250, 900)
         in_bytes = self._u(5e3, 6e4) if tasking else self._u(120, 1500)
         event = self.fl.make(t, self._host_ip(host, t), c2, self.c2_port, out_bytes, in_bytes,
-                             self._u(80, 400), self.rng, label=self._label("command_and_control", "T1071.001"))  # fmt: skip
+                             self._u(80, 400), self.rng, label=self._label("command_and_control", self.C2_TECHNIQUE))  # fmt: skip
         if self.control.is_blocked(c2, t):
             self._note_block(c2, t)
         else:

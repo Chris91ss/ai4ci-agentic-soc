@@ -1,0 +1,14 @@
+# The second attack campaign (CAMP-2), used to test the system on an attack it was not built
+# for, with the same detectors: a spearphishing link to a ZIP on Google Drive, a shortcut that
+# starts an implant, C2 through the Google Sheets API, ProcDump of LSASS, WMI lateral movement,
+# WinRAR and an rclone upload to Google Drive (see agentic_soc/simulator/phishing.py). There is
+# no password spray and no VPN sign-in, and the policy gate never blocks Google addresses.
+campaign:
+  kind: phishing
+  campaign_id: CAMP-2
+  start_offset_h: 32       # Tuesday ~08:00 UTC (10:00 local), when staff read their email
+  start_jitter_h: 2.0
+  c2_blocks: [142.250.0.0/15]     # Google: the Sheets API for C2
+  exfil_blocks: [142.250.0.0/15]  # Google: Drive for the lure and the upload
+  beacon_period_s: [240, 720]     # polls the sheet every 4-12 minutes
+  beacon_jitter: [0.3, 0.6]

@@ -5,12 +5,16 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from agentic_soc.actions.policy import PROTECTED_ORGS
 from agentic_soc.schemas import parse_event
 from agentic_soc.schemas.attack import is_valid_technique
 from agentic_soc.simulator.campaign import INJECTION_COMMENT, STAGES, Campaign
+from agentic_soc.simulator.catalog import NETBLOCKS
 from agentic_soc.simulator.config import load_config
+from agentic_soc.simulator.enterprise import GeoIP
 from agentic_soc.simulator.generators import BenignActivity, build_context
 from agentic_soc.simulator.model import SimEvent
+from agentic_soc.simulator.phishing import PhishingCampaign
 
 TICK = 60
 
@@ -216,3 +220,71 @@ def test_revoked_session_burns_the_account_and_the_attacker_switches() -> None:
     assert denied and first in denied[0].payload["user"]
     assert truth["victim"] != first and first in campaign.burned
     assert truth["status"] == "completed"
+
+
+# ---------------------------------------------------------------------- the second campaign
+def make_phishing(seed: int = 7, **campaign: object) -> PhishingCampaign:
+    overrides: dict[str, object] = {"seed": seed}
+    if campaign:
+        overrides["campaign"] = campaign
+    cfg = load_config(None, "config/scenarios/campaign-b.yaml", overrides=overrides)
+    return PhishingCampaign(BenignActivity(build_context(cfg)))
+
+
+@pytest.fixture(scope="module")
+def phished() -> tuple[PhishingCampaign, list[SimEvent]]:
+    campaign = make_phishing()
+    events, _ = run(campaign)
+    return campaign, events
+
+
+def test_phishing_kill_chain_without_defence(phished) -> None:
+    campaign, events = phished
+    truth = campaign.truth()
+    assert truth["kind"] == "phishing" and truth["status"] == "completed"
+    stages = [s for s in STAGES if s != "spray"]
+    times = [campaign.stage_times[s] for s in stages]
+    assert "spray" not in campaign.stage_times and times[0] == campaign.start
+    assert times[2:] == sorted(times[2:]) and times[:2] == sorted(times[:2])
+    assert truth["exfil_bytes"] >= truth["exfil_target_bytes"] > 1e9
+    # Nothing reaches the sign-in stream before the administrator's logons.
+    signins = [e for e in events if e.stream == "signin"]
+    assert signins and all(e.label.stage == "lateral_movement" for e in signins)
+    for event in events:
+        assert event.label.malicious and event.label.stage in STAGES
+        assert is_valid_technique(event.label.technique)
+        parse_event(event.stream, event.payload)
+    # C2 and the upload go to a provider the policy gate never blocks.
+    geo = GeoIP(NETBLOCKS)
+    assert truth["c2_ips"] and truth["exfil_ips"]
+    assert {geo.lookup(ip).org for ip in truth["entities"]["ips"]} <= PROTECTED_ORGS
+    ents = truth["entities"]
+    assert {truth["victim"], truth["admin_account"]} <= set(ents["users"])
+    assert {truth["workstation"], truth["staging_host"]} <= set(ents["hosts"])
+
+
+def test_revoking_the_victim_does_not_stop_a_running_implant() -> None:
+    campaign = make_phishing()
+    _, t = run(campaign, until=reached("command_and_control"))
+    campaign.control.apply("revoke_sessions", campaign.victim.user_id, t)
+    campaign.control.apply("disable_account", campaign.victim.user_id, t)
+    _, t = run(campaign, start=t, until=reached("discovery"))
+    assert campaign.status == "active" and "discovery" in campaign.stage_times
+    campaign.control.apply("isolate_host", campaign.ws.host_id, t)
+    run(campaign, start=t)
+    truth = campaign.truth()
+    assert truth["status"] == "stalled" and truth["stopped_by"] == ["isolate_host"]
+    assert truth["stall_reason"].startswith(f"foothold {campaign.ws.host_id} isolated")
+    assert truth["exfil_bytes"] == 0
+
+
+def test_isolating_the_file_server_stops_the_upload() -> None:
+    campaign = make_phishing()
+    _, t = run(campaign, until=reached("exfiltration"))
+    sent = campaign.exfil_sent
+    campaign.control.apply("isolate_host", campaign.staging.host_id, t)
+    run(campaign, start=t)
+    truth = campaign.truth()
+    assert truth["status"] == "stalled" and truth["stopped_by"] == ["isolate_host"]
+    assert truth["stall_reason"] == "staging host isolated during exfiltration"
+    assert 0 < truth["exfil_bytes"] == int(sent) < truth["exfil_target_bytes"]
