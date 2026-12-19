@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agentic_soc.api import ConsoleService, create_app
+from agentic_soc.storage import Store
 
 
 @pytest.fixture(scope="module")
@@ -186,3 +187,16 @@ def test_static_export_matches_the_console_files(agent_run, tmp_path) -> None:
         assert len(entity["timeline"]["events"]) <= 20 and len(entity["timeline"]["alerts"]) <= 5
         assert all(v is not None for e in entity["timeline"]["events"] for v in e.values())
     assert entity_file("ip:10.0.0.1") == "ip_10.0.0.1" and entity_file("user:a b") == "user_a_b"
+
+
+def test_the_console_may_run_on_any_local_port() -> None:
+    allowed = "access-control-allow-origin"
+    client = TestClient(create_app(ConsoleService(Store.memory())))
+    for origin in ("http://localhost:3001", "http://127.0.0.1:3000"):
+        assert client.get("/api/health", headers={"Origin": origin}).headers.get(allowed) == origin
+    for origin in ("http://example.com", "http://localhost.evil.example"):
+        assert allowed not in client.get("/api/health", headers={"Origin": origin}).headers
+    only = TestClient(create_app(ConsoleService(Store.memory()), ["http://soc.example"]))
+    assert (
+        allowed not in only.get("/api/health", headers={"Origin": "http://localhost:3001"}).headers
+    )

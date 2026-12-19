@@ -40,7 +40,10 @@ def create_app(service: ConsoleService, cors_origins: list[str] | None = None) -
     app = FastAPI(title="Agentic SOC console API", version=__version__)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=cors_origins or ["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_origins=cors_origins or [],
+        # By default the console may run on any local port: `npm run dev` moves to the next free
+        # port when 3000 is taken.
+        allow_origin_regex=None if cors_origins else r"http://(localhost|127\.0\.0\.1)(:\d+)?",
         allow_methods=["*"],
         allow_headers=["*"],
     )
