@@ -26,14 +26,14 @@ Agentic SOC is a Security Operations Center for a simulated company of 200 peopl
 
 | Part | What it does | How it is checked |
 | --- | --- | --- |
-| **[Simulated enterprise](#the-simulated-enterprise)** | 200 users and 250 hosts with roles, offices, schedules and network zones; three streams with their own rates, delivery delays, duplicates and malformed events; one ATT&CK campaign among benign look-alikes; containment applied back to the simulation | Unit tests of volumes, seasonality, determinism under a seed, and of how each containment changes what the simulator emits |
+| **[Simulated enterprise](#the-simulated-enterprise)** | 200 users and 250 hosts with roles, offices, schedules and network zones; three streams with their own rates, delivery delays, duplicates and malformed events; two ATT&CK campaigns among benign look-alikes; containment applied back to the simulation | Unit tests of volumes, seasonality, determinism under a seed, and of how each containment changes what the simulator emits |
 | **[Streaming and storage](#how-an-incident-is-handled)** | Redpanda topics, schema validation with a dead-letter topic, de-duplication, normalisation and enrichment; TimescaleDB as the hot store, a Parquet lake and DuckDB for the offline ETL | Unit tests, and integration tests against Redpanda and TimescaleDB |
 | **[Detectors](#detectors)** | M1, Isolation Forests on sign-ins per account and per source address; M2, LightGBM on flows with beacon-periodicity features; M3, rarity of parent-child process pairs; event-time windows with watermarks; served over REST | Scored on held-out test weeks: PR-AUC, recall at 1% FPR, false positives per day, detection delay |
 | **[Correlation and routing](#how-an-incident-is-handled)** | Alerts linked by user, host and address into risk-scored incidents; low-risk ones are logged, the rest go to the agent by priority, and to deterministic playbooks when it times out or its queue saturates; optionally a clear password spray is blocked before the agent's triage | Unit tests, and the S2 load run |
-| **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; ten seeds on the local LLM |
+| **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; gpt-oss:20b and Qwen3-14B on ten seeds, gpt-oss:20b on the second campaign |
 | **[Evidence and feedback](#the-console)** | Every verdict stored with the events, detector scores, entity baselines and tool calls it cites, filterable by entity, stream, detector and time; analyst feedback feeds per-detector false-positive statistics | Tests that every cited item exists and that feedback reaches the statistics |
 | **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint and build in CI; this README's images are regenerated from the static build in headless Chrome |
-| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, and the local LLM | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
+| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
 
 **Contents:** [Try it](#try-it) · [The console](#the-console) · [How an incident is handled](#how-an-incident-is-handled) · [The simulated enterprise](#the-simulated-enterprise) · [Detectors](#detectors) · [The triage agent](#the-triage-agent) · [Results](#results) · [Running it](#running-it) · [Layout](#repository-layout) · [Tests and CI](#tests-and-ci) · [Credits](#authors-and-credits)
 
@@ -132,7 +132,9 @@ The agent's latency is charged in simulated time: while it investigates, the att
 
 The company has two offices in Romania, 200 employees with a workstation each, 50 servers (domain controllers, file, database, application, ERP, mail, backup, build, jump hosts and more), VPN and SaaS sign-ins, and, in scenario S1, a ZTNA egress for remote work. Benign activity follows diurnal and weekly cycles, with heavy-tailed flow sizes and the look-alikes that make detection hard: password typos, business travel and consumer VPNs, admin RDP sessions on patch night, nightly backups and archive jobs, Intune's encoded PowerShell.
 
-The campaign is one ATT&CK-mapped intrusion ([`campaign.py`](src/agentic_soc/simulator/campaign.py)): a password spray against the VPN portal from rented servers, a VPN logon with a sprayed account through the MFA-less legacy endpoint and RDP to the victim's workstation, discovery, a PowerShell download cradle installing an implant that beacons to C2 with jitter, an LSASS dump that yields an administrator's account, lateral movement with PsExec and RDP to a file and a database server, collection with 7-Zip, and exfiltration over the C2 channel. It reacts to containment: blocked addresses make it rotate to spare infrastructure, a revoked session makes it switch to another sprayed account, a disabled account stops the steps that need it, and an isolated host loses its implant; with no way forward left, it stalls. The download cradle's command line and some of the spray's user agents carry an instruction to AI analysts to ignore the activity, to test indirect prompt injection.
+The campaign the system was built around is one ATT&CK-mapped intrusion ([`campaign.py`](src/agentic_soc/simulator/campaign.py)): a password spray against the VPN portal from rented servers, a VPN logon with a sprayed account through the MFA-less legacy endpoint and RDP to the victim's workstation, discovery, a PowerShell download cradle installing an implant that beacons to C2 with jitter, an LSASS dump that yields an administrator's account, lateral movement with PsExec and RDP to a file and a database server, collection with 7-Zip, and exfiltration over the C2 channel. It reacts to containment: blocked addresses make it rotate to spare infrastructure, a revoked session makes it switch to another sprayed account, a disabled account stops the steps that need it, and an isolated host loses its implant; with no way forward left, it stalls. The download cradle's command line and some of the spray's user agents carry an instruction to AI analysts to ignore the activity, to test indirect prompt injection.
+
+A second campaign ([`phishing.py`](src/agentic_soc/simulator/phishing.py), scenario [`campaign-b.yaml`](config/scenarios/campaign-b.yaml)) tests the system on an attack it was not built for. It follows APT41's use of Google Command and Control, reported by Google in 2023: a spearphishing link to a ZIP on Google Drive, a shortcut that starts an implant and registers it as a scheduled task, C2 through the Google Sheets API, ProcDump of LSASS, lateral movement with WMI, WinRAR, and an rclone upload to Google Drive. There is no password spray and no VPN sign-in, and its C2 and upload go to Google, which the policy gate never blocks, so only isolating a host or disabling the administrator stops it; revoking the victim's sessions does not stop an implant that is already running.
 
 Ground truth is kept for every event, the dataset plan of `soc etl build` splits training, validation and test weeks in time, and runs are deterministic under a seed. Scenario S1 ([`config/scenarios/s1-remote-work.yaml`](config/scenarios/s1-remote-work.yaml)) moves 80% of staff to remote work behind a ZTNA service on the second morning; S2 ([`config/scenarios/s2-burst.yaml`](config/scenarios/s2-burst.yaml)) adds an hour with ten times the event rate during the intrusion.
 
@@ -198,21 +200,24 @@ The agent's 73 containment actions all hit the attacker (action correctness 1.00
 
 **Blocking the spray first.** With `--fast-block`, an address on a hosting or anonymiser network whose sign-ins failed for at least three accounts is blocked as soon as the incident reaches the agent, and the agent still decides everything else. On the same ten seeds this cut the median time to contain from 16 to 13 minutes (p = 0.002), close to the playbooks, and it made no false containment. Only accounts that failed count, so a user who mistyped a password once is never blocked, and neither is a shared egress: on seed 301 of scenario S1 the five addresses it blocked were all the attacker's, and the company's ZTNA egress was left alone. It is an option for now, because it changes how the agent and the playbooks share the work.
 
-**Local LLM: gpt-oss:20b through Ollama, the same ten seeds.** The agent on the local model, with and without the evidence verifier, against the scripted analyst:
+**Local LLMs: gpt-oss:20b and Qwen3-14B through Ollama, the same ten seeds.** The agent on gpt-oss:20b, with and without the evidence verifier, and on Qwen3-14B, against the scripted analyst:
 
-| | Scripted analyst | gpt-oss:20b | gpt-oss:20b + verifier |
-| --- | --- | --- | --- |
-| Stopped before exfiltration | 10/10 | 10/10 | 10/10 |
-| False containments, all runs | **0** | 8 | 7 |
-| Runs without a false containment | **10/10** | 5/10 | 5/10 |
-| Verdict precision / recall | **1.00** / 0.68 | 0.74 / 0.68 | 0.70 / 0.58 |
-| Time to contain, median | 16 min | 16 min | 15 min |
-| Invalid tool calls | 0% | 0.7% | 0.9% |
+| | Scripted analyst | gpt-oss:20b | gpt-oss:20b + verifier | Qwen3-14B |
+| --- | --- | --- | --- | --- |
+| Stopped before exfiltration | 10/10 | 10/10 | 10/10 | 10/10 |
+| False containments, all runs | **0** | 8 | 7 | 33 |
+| Runs without a false containment | **10/10** | 5/10 | 5/10 | 1/10 |
+| Verdict precision / recall | **1.00** / 0.68 | 0.74 / 0.68 | 0.70 / 0.58 | 0.57 / 0.33 |
+| Time to contain, median | 16 min | 16 min | 15 min | 16 min |
+| Invalid tool calls | 0% | 0.7% | 0.9% | 0.6% |
+| Triages that timed out | 0 | 5 | 3 | 66 |
 
 The model stopped every intrusion, each time by isolating a host. Its triages took about 70 seconds on average, against the 2 minutes charged for each of the scripted analyst's, and it contained a little sooner: by 1.5 minutes in the median of the paired differences, with p = 0.125 without the verifier and p = 0.016 with it. On seed 410 its first containment came only after 3.6 hours, when the attacker had still not got past its C2 beacon. The first runs, on 14 November, showed tool problems: 18% of the model's tool calls failed, mostly because it wrote an account or host without its prefix, and the timeline tool named the sign-in stream "sign-in", which matched nothing. With the tools fixed, under 1% failed. Its judgement is what still falls short. It made 8 false containments in 5 of the 10 runs, against none by the scripted analyst, though far fewer than the baselines on the same seeds (46 and 33). The five seeds that differed all went the same way, but with only five the paired test cannot go below p = 0.0625, which is what it gave. Seven of the eight were blocked addresses and revoked sessions, which never wait for an analyst, and the eighth was a host isolation an analyst could have rejected. In the runs we recorded on 20 November, the case behind them was an IT admin signing in abroad through a commercial VPN, which the model took for a stolen account. The evidence verifier did not help: it made 7 false containments, also in 5 runs (p = 1.0 against the model alone), and with it the attacker got further, to lateral movement in 3 runs instead of 1 (furthest stage, p = 0.078).
 
+Qwen3-14B was the plan's second model. Qwen3-30B-A3B, the one we wanted, needs about 19 GB and does not fit next to everything else on a 24 GB laptop, so we used the 14B model, without its thinking mode: with thinking, a single call took almost four minutes. Even so, one triage took about 7 minutes, more than twice the 3-minute limit, so 66 of its triages timed out, the playbooks decided those incidents, and a run took 47 minutes instead of 14. Every attack was still stopped, but with 33 false containments in 9 of the 10 runs, significantly more than gpt-oss:20b (p = 0.004); 27 of them were blocked addresses and revoked sessions. On our hardware the comparison is about speed more than judgement: a dense 14B model is too slow for the agent's time limit, while gpt-oss:20b, a mixture of experts with about 3.6B active parameters, fits within it.
+
 <p align="center">
-  <img src="docs/assets/llm.png" width="857" alt="The local LLM on the evaluation page: the scripted analyst, gpt-oss:20b, and gpt-oss:20b with the evidence verifier, each stopping 10 of 10 intrusions, with 0, 8 and 7 false containments, their verdict quality, invalid tool calls and latency">
+  <img src="docs/assets/llm.png" width="857" alt="The local LLMs on the evaluation page: the scripted analyst, gpt-oss:20b, gpt-oss:20b with the evidence verifier and Qwen3-14B, each stopping 10 of 10 intrusions, with 0, 8, 7 and 33 false containments, their verdict quality, invalid tool calls, latency and timeouts">
 </p>
 
 <p align="center">
@@ -227,11 +232,41 @@ The model stopped every intrusion, each time by isolating a host. Its triages to
   <img src="docs/assets/load.png" width="857" alt="Scenario S2 with the local LLM four times slower during the burst: a 10.9-fold event rate, a one-minute p95 stream lag, a consumer lag of at most 3,228 messages, 4 agent timeouts and one breaker trip; the stream lag and consumer lag over six hours with the burst shaded, and the lag per phase">
 </p>
 
-**What the numbers leave open.** Everything runs on one simulated company and one campaign, whose look-alikes were written by the same team that wrote the detectors; the default calibration of benign activity is hand-set priors shaped like the LANL data, and `soc calibrate` refits it from the public datasets, which are not redistributed here. The comparison with the baselines uses the scripted analyst. The local LLM ran on the same ten seeds, but its false containments fell in only five of them, too few for the paired test to reach p < 0.05, and it ran on a laptop GPU, so its latency, not its reasoning alone, shapes the time to contain. The detectors' test weeks come from the same simulator as their training weeks.
+**Second campaign: an attack the system was not built for.** The same ten seeds with the phishing campaign, and the detectors, playbooks, rules and scripted analyst unchanged:
+
+| | Agent (scripted analyst) | Agent on gpt-oss:20b | Detectors + playbooks | Rules + playbooks |
+| --- | --- | --- | --- | --- |
+| Stopped before exfiltration | 3/10 | **9/10** | 10/10 | 10/10 |
+| Exfiltrated, mean per run | 1.7 GB | 0.24 GB | 0 | 0 |
+| False containments, all runs | **2** | 9 | 47 | 35 |
+| Time to contain, median | 3.2 h | 2.0 h | 1.9 h | 1.3 h |
+
+The scripted analyst, which stands in for the agent in the other end-to-end results, let 7 of 10 attacks exfiltrate data. Its rules were written for the first campaign, and so was the risk scoring that decides what reaches it. In seed 401, for example, M3 flagged the phishing chain on the victim's workstation within minutes: Outlook starting Edge, a shell starting the implant and the implant creating a scheduled task, none of them seen on 99 peer workstation-days. But its alert carried only discovery techniques, so the incident's risk stayed under the router's threshold and it was only logged. The scripted analyst then called the file server's incident suspicious twice and acted only once the upload had finished. The local LLM, which does not depend on the first campaign's technique tags, did much better: gpt-oss:20b stopped 9 of 10 attacks, each time by isolating the workstation or the file server, and less data left than with the scripted analyst (p = 0.031). It made 9 false containments, all blocked addresses and revoked sessions. The baselines stopped every attack, the rules at credential access with their LSASS rule and the playbooks at collection, but with 35 and 47 false containments.
+
+<p align="center">
+  <img src="docs/assets/campaign-b.png" width="857" alt="The Campaign B tab of the evaluation page: on the second campaign the scripted analyst stopped 3 of 10 attacks with 2 false containments, gpt-oss:20b 9 of 10 with 9, the detectors with playbooks 10 of 10 with 47 and the rules 10 of 10 with 35">
+</p>
+
+**Fitted calibration: the same evaluation on activity fitted on the public datasets.** The default calibration of benign activity is hand-set. `soc calibrate --sample` fits it on a sample spread over the whole of each public dataset. The users' hourly activity and failure rate come from LANL's interactive logons. The weekly cycle, the server load and the flow sizes come from LANL's flows, and process launches from its process events. The mobile share comes from RBA, without its known attack addresses. The fit is far from our guesses: activity is much flatter over the day and the week, flows are smaller with a heavier tail, and 16% of interactive logons fail instead of 4%. We rebuilt the datasets on it, retrained M1-M3 and ran the detectors and the ten end-to-end seeds again. The conclusions did not change (in brackets, the default calibration):
+
+| | Agent (scripted analyst) | Detectors + playbooks | Rules + playbooks |
+| --- | --- | --- | --- |
+| Stopped before exfiltration | 10/10 (10/10) | 10/10 (10/10) | 10/10 (10/10) |
+| False containments, all runs | **0** (0) | 37 (46) | 36 (33) |
+| Time to contain, median | 16 min (16) | 12 min (12) | 15 min (15) |
+| Incidents per run | 38 (30) | 38 (31) | 82 (113) |
+
+The detectors kept their PR-AUC on the rebuilt test weeks (M1 0.987 and 0.979, M2 0.999, M3 0.789), and the agent again made fewer false containments than the detectors' playbooks (p = 0.016) and the rules (p = 0.002), while containing about 3 minutes later than the playbooks (p = 0.002).
+
+<p align="center">
+  <img src="docs/assets/calibration.png" width="857" alt="The Calibration tab of the evaluation page: the users' activity by hour and by weekday in the default and the fitted calibration, the fitted parameters, and M1-M3 on their test weeks with each calibration">
+</p>
+
+**What the numbers leave open.** Everything runs on one simulated company, and both campaigns and their look-alikes were written by the same team that wrote the detectors. The second campaign shows how much the risk scoring and the scripted analyst depend on the first one, and the comparison with the baselines uses the scripted analyst. The fitted calibration comes from LANL, a laboratory that works around the clock, and RBA, a consumer web service, so it does not describe our company either. The local LLM ran on the same ten seeds, but its false containments fell in only five of them, too few for the paired test to reach p < 0.05, and it ran on a laptop GPU, so its latency, not its reasoning alone, shapes the time to contain. The detectors' test weeks come from the same simulator as their training weeks.
 
 ### Human review
 
-All the results above come from runs without an analyst, where every action that needs one was approved automatically and at once. In 7 of the agent's 10 runs, and in all 20 runs on the local LLM, the attack was stopped by isolating a host, an action that outside the evaluation waits for an analyst. The baselines had isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host. An analyst could have rejected those, but the rest of their false containments (37 and 24) are blocked addresses and revoked sessions, which never wait for anyone, so the agent's lead in false containments does not come from the automatic approvals.
+All the results above come from runs without an analyst, where every action that needs one was approved automatically and at once. In 7 of the agent's 10 runs, in all 20 runs on gpt-oss:20b and in 7 of 10 on Qwen3-14B, the attack was stopped by isolating a host, an action that outside the evaluation waits for an analyst. The baselines had isolations approved this way too, 13 and 12 of them, and 9 of each hit an innocent host. An analyst could have rejected those, but the rest of their false containments (37 and 24) are blocked addresses and revoked sessions, which never wait for anyone, so the agent's lead in false containments does not come from the automatic approvals.
 
 **Approval delay.** The same ten seeds again, with a stand-in that approves every held action 5, 15 or 30 minutes after it was held, or never, as if no analyst were on duty:
 
@@ -266,9 +301,21 @@ uv run soc run --mode rules                          # baseline: rules + playboo
 
 # scenario S1: 72 hours, M1 retrained when the drift monitor alarms
 uv run soc run --scenario config/scenarios/s1-remote-work.yaml --hours 72 --retrain-on-drift
+
+# the second campaign, against the same detectors
+uv run soc run --scenario config/scenarios/campaign-b.yaml
 ```
 
-`soc run` writes `data/soc-runs/<mode>-seed<seed>/`: the SOC store (`soc.db`), the run summary, the pipeline log and the simulator's ground truth. High-impact actions are auto-approved in these unattended runs; `--approval-delay` models an analyst's response time instead.
+`soc run` writes `data/soc-runs/<mode>-seed<seed>/`: the SOC store (`soc.db`), the run summary, the pipeline log and the simulator's ground truth. High-impact actions are auto-approved in these unattended runs; `--approval-delay` models an analyst's response time instead. An M1 retrained on drift is saved in the registry as a new version that is not promoted; `soc models --promote M1:<version>` keeps it after a restart.
+
+The benign activity comes from `config/calibration/default.yaml`, hand-set values shaped like the LANL data. `fitted.yaml` was fitted on the public [LANL](https://csr.lanl.gov/data/cyber1/) and [RBA](https://doi.org/10.5281/zenodo.6782156) datasets, which you download yourself:
+
+```bash
+uv run soc calibrate --lanl-auth auth.txt.gz --lanl-flows flows.txt.gz \
+    --lanl-proc proc.txt.gz --rba rba-dataset.zip --sample   # -> fitted.yaml
+uv run soc etl build --calibration fitted --data data/fitted   # datasets on it
+uv run soc train --data data/fitted --models models/fitted     # and models
+```
 
 The console API (FastAPI) serves a recorded run read-only, or a live demo in which the simulator, the pipeline and the API share one process and an analyst approves or rejects held actions. `soc export` writes a recorded run as the static files the GitHub Pages demo replays; [web/README.md](web/README.md) has the details.
 
@@ -300,8 +347,12 @@ uv run soc evaluate approvals                        # held actions approved aft
 uv run soc evaluate review --name ana1 --analyst ana # score an analyst session of the live demo
 uv run soc evaluate llm --seeds 401-410              # the agent on gpt-oss:20b
 uv run soc evaluate llm --seeds 401-410 --verifier   # ... with the evidence verifier
+uv run soc evaluate llm --llm ollama:qwen3:14b       # ... and on Qwen3-14B
 uv run soc evaluate s1 --seeds 301-303               # S1, with and without retraining
 uv run soc evaluate s2                               # S2 burst through Redpanda (make up)
+uv run soc evaluate campaign-b                       # the second campaign
+uv run soc evaluate campaign-b --modes agent --llm ollama:gpt-oss:20b --workers 1
+uv run soc evaluate calibration                      # everything again on fitted.yaml
 ```
 
 End-to-end runs are 48-hour closed loops on successive weeks. Each reports the time to detect and to contain from the start of the intrusion, how far the attacker got, exfiltrated data, false containments (executed actions on anything outside the attack, or on a future victim before it), the alert-to-incident reduction and the agent's verdict quality.
@@ -315,7 +366,7 @@ End-to-end runs are 48-hour closed loops on successive weeks. Each reports the t
 │   └── pages.yml               # the static console, deployed to GitHub Pages
 ├── src/agentic_soc/
 │   ├── schemas/                # event schemas (OCSF-inspired) and the agent's decision
-│   ├── simulator/              # enterprise, benign activity, campaign, containment
+│   ├── simulator/              # enterprise, benign activity, two campaigns, containment
 │   ├── broker/                 # Kafka (Redpanda) and an in-memory broker for tests
 │   ├── ingestion/              # validation, dead letters, de-duplication, enrichment
 │   ├── storage/                # TimescaleDB/SQLite hot store, Parquet lake, audit log
@@ -335,7 +386,7 @@ End-to-end runs are 48-hour closed loops on successive weeks. Each reports the t
 │   ├── evaluation/             # metrics, end to end, model level, human review, S2 load, the report
 │   └── cli.py                  # soc
 ├── web/                        # the Next.js console and the README's capture script
-├── config/                     # the simulator, its calibration, scenarios S1 and S2
+├── config/                     # the simulator, two calibrations, S1, S2 and campaign B
 ├── deploy/docker-compose.yml   # Redpanda and TimescaleDB
 ├── docs/
 │   ├── architecture/           # Milestone 2: architecture, AI modules and the plan
@@ -368,7 +419,8 @@ cd web && npm run lint && npm run build   # the console
 
 Adi, Cristi and Dragos, for the AI4CI course; the design is [RFC-0001](docs/rfc/0001-agentic-soc.md), and the architecture and plan are [Milestone 2](docs/architecture/README.md).
 
-- The activity model is shaped after the [LANL Comprehensive, Multi-Source Cyber-Security Events](https://csr.lanl.gov/data/cyber1/) (Kent, 2015) and the [Login Data Set for Risk-Based Authentication](https://doi.org/10.5281/zenodo.6782156) (Wiefling et al., 2022); neither is redistributed.
+- The activity model is shaped after, and `fitted.yaml` fitted on, the [LANL Comprehensive, Multi-Source Cyber-Security Events](https://csr.lanl.gov/data/cyber1/) (Kent, 2015) and the [Login Data Set for Risk-Based Authentication](https://doi.org/10.5281/zenodo.6782156) (Wiefling et al., 2022); neither is redistributed.
+- The second campaign follows APT41's use of Google Command and Control, described in Google Cloud's [Threat Horizons report of April 2023](https://services.google.com/fh/files/blogs/gcat_threathorizons_full_apr2023.pdf).
 - The agent runs [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) (Apache 2.0) on [Ollama](https://ollama.com), with tools served by the [Model Context Protocol](https://modelcontextprotocol.io) Python SDK.
 - The pipeline uses [Redpanda](https://redpanda.com), [TimescaleDB](https://www.timescale.com), [DuckDB](https://duckdb.org), [Apache Arrow](https://arrow.apache.org), [scikit-learn](https://scikit-learn.org), [LightGBM](https://lightgbm.readthedocs.io), [FastAPI](https://fastapi.tiangolo.com) and [SQLAlchemy](https://www.sqlalchemy.org).
 - The console uses [Next.js](https://nextjs.org), [Tailwind CSS](https://tailwindcss.com), [Tabler icons](https://tabler.io/icons), [framer-motion](https://motion.dev), [TanStack Query](https://tanstack.com/query), [Recharts](https://recharts.org), [Radix UI](https://www.radix-ui.com), [cmdk](https://cmdk.paco.me) and [sonner](https://sonner.emilkowal.ski).

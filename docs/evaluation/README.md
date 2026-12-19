@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-18 19:06 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-19 03:22 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -94,7 +94,7 @@ Paired comparisons over the same seeds (Wilcoxon signed-rank):
 | Agent (scripted analyst) + M1-M3 | 111 | 1.000 | 0.680 | 0.810 | 25/25 | 1.000 | 0.0000 | 117.5 | 165.2 | 0 | 0 |
 | Agent (scripted analyst) + M1-M3, spray blocked before triage | 102 | 1.000 | 0.679 | 0.809 | 28/28 | 1.000 | 0.0000 | 116.8 | 165.2 | 0 | 0 |
 
-### Local LLM (gpt-oss:20b via Ollama)
+### Local LLMs via Ollama (gpt-oss:20b, qwen3:14b)
 
 Approvals as in the end-to-end runs: automatic and at once.
 
@@ -103,17 +103,20 @@ Approvals as in the end-to-end runs: automatic and at once.
 | Agent (scripted analyst) + M1-M3 | 10 | 100% | 11.5 | 100% | 16.2 | 100% | 0.00 | 4.4 | 0.0 | 100% | 182 | 30 | 0.810 |
 | Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 11.5 | 100% | 15.6 | 100% | 0.00 | 4.0 | 0.8 | 50% | 253 | 30 | 0.880 |
 | Agent (gpt-oss:20b) + M1-M3, evidence verifier | 10 | 100% | 11.5 | 100% | 15.2 | 100% | 0.00 | 5.6 | 0.7 | 50% | 245 | 30 | 0.870 |
+| Agent (qwen3:14b) + M1-M3 | 10 | 100% | 11.5 | 100% | 16.2 | 100% | 0.00 | 4.2 | 3.3 | 10% | 235 | 31 | 0.860 |
 
 | Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Agent (scripted analyst) + M1-M3 | 111 | 1.000 | 0.680 | 0.810 | 25/25 | 1.000 | 0.0000 | 117.5 | 165.2 | 0 | 0 |
 | Agent (gpt-oss:20b) + M1-M3 | 90 | 0.739 | 0.680 | 0.708 | 24/25 | 0.870 | 0.0070 | 71.0 | 162.5 | 5 | 4 |
 | Agent (gpt-oss:20b) + M1-M3, evidence verifier | 106 | 0.700 | 0.583 | 0.636 | 23/24 | 0.880 | 0.0094 | 66.6 | 172.5 | 3 | 5 |
+| Agent (qwen3:14b) + M1-M3 | 47 | 0.571 | 0.333 | 0.421 | 6/12 | 0.700 | 0.0055 | 140.9 | 179.6 | 66 | 4 |
 
 | Configuration | Runs | Actions needing approval (mean per run) | Approved automatically | By type | …on the attacker | Attacks stopped by an action that needs approval |
 |---|---|---|---|---|---|---|
 | Agent (gpt-oss:20b) + M1-M3 | 10 | 1.4 | 14 | isolate_host 14 | 13 | 10 of 10 |
 | Agent (gpt-oss:20b) + M1-M3, evidence verifier | 10 | 1.2 | 12 | isolate_host 12 | 11 | 10 of 10 |
+| Agent (qwen3:14b) + M1-M3 | 10 | 1.3 | 13 | isolate_host 13 | 7 | 7 of 10 |
 
 Paired comparisons over the same seeds (Wilcoxon signed-rank, median difference: the first configuration minus the second):
 
@@ -129,11 +132,21 @@ Paired comparisons over the same seeds (Wilcoxon signed-rank, median difference:
 | agent vs agent:gpt-oss:20b+verifier | exfil_gb | 10 | 0.00 | – |
 | agent vs agent:gpt-oss:20b+verifier | mttc_min | 10 | 1.50 | 0.0156 |
 | agent vs agent:gpt-oss:20b+verifier | incidents | 10 | 0.50 | 0.4375 |
+| agent vs agent:qwen3:14b | false_containments | 10 | -3.00 | 0.0039 |
+| agent vs agent:qwen3:14b | furthest_stage_index | 10 | 0.00 | 1.0000 |
+| agent vs agent:qwen3:14b | exfil_gb | 10 | 0.00 | – |
+| agent vs agent:qwen3:14b | mttc_min | 10 | 0.00 | 1.0000 |
+| agent vs agent:qwen3:14b | incidents | 10 | -1.00 | 0.4727 |
 | agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | false_containments | 10 | 0.00 | 1.0000 |
 | agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | furthest_stage_index | 10 | -2.00 | 0.0781 |
 | agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | exfil_gb | 10 | 0.00 | – |
 | agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | mttc_min | 10 | 0.00 | 0.7500 |
 | agent:gpt-oss:20b vs agent:gpt-oss:20b+verifier | incidents | 10 | 0.00 | 0.9219 |
+| agent:gpt-oss:20b vs agent:qwen3:14b | false_containments | 10 | -2.50 | 0.0039 |
+| agent:gpt-oss:20b vs agent:qwen3:14b | furthest_stage_index | 10 | 0.00 | 0.6875 |
+| agent:gpt-oss:20b vs agent:qwen3:14b | exfil_gb | 10 | 0.00 | – |
+| agent:gpt-oss:20b vs agent:qwen3:14b | mttc_min | 10 | -2.00 | 0.1250 |
+| agent:gpt-oss:20b vs agent:qwen3:14b | incidents | 10 | -0.50 | 0.3125 |
 
 ## Human review
 
@@ -240,3 +253,119 @@ Approvals were automatic and at once, as in the end-to-end runs.
 |---|---|---|---|---|---|---|---|---|
 | LLM ×1 in burst | ×10.9 | 15 / 0 | 0 | 0 | 0 | 15 / 0 | 0 | stalled (no usable compromised account before execution) |
 | LLM ×4 in burst | ×10.9 | 15 / 0 | 0 | 4 | 1 | 11 / 4 | 1 | stalled (foothold WS-0158 isolated before credential_access) |
+
+## Second campaign (generalisation)
+
+The second campaign (CAMP-2, `config/scenarios/campaign-b.yaml`): a spearphishing link to a ZIP on Google Drive, a shortcut that starts an implant and a scheduled task, C2 through the Google Sheets API, ProcDump of LSASS, WMI lateral movement, WinRAR and an rclone upload to Google Drive. There is no password spray or VPN sign-in, and the policy gate never blocks Google addresses. The detectors, the playbooks, the rules and the scripted analyst are the ones built for the first campaign, unchanged. Same seeds and weeks as the end-to-end runs; the attack starts on Tuesday morning instead of Monday evening.
+
+There is no analyst in these runs. Every action that needs an analyst's approval (disabling an account, isolating a host, and any action over the limit of 12 automatic actions an hour) was approved automatically and at once, so these results do not measure analyst decisions or response time. Those are under [Human review](#human-review).
+
+| Configuration | Runs | Detected | MTTD (min, median) | Contained | MTTC (min, median) | Stopped before exfiltration | Exfiltrated (GB, mean) | Furthest stage (mean of 9) | False containments (mean) | Runs without false containment | Alerts (mean) | Incidents (mean) | Alert reduction |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 10 | 100% | 8.5 | 70% | 193.2 | 30% | 1.71 | 8.0 | 0.2 | 90% | 85 | 29 | 0.650 |
+| Detectors M1-M3 + playbooks | 10 | 100% | 8.5 | 100% | 114.8 | 100% | 0.00 | 7.4 | 4.7 | 10% | 91 | 30 | 0.670 |
+| Rules + playbooks | 10 | 100% | 38.7 | 100% | 79.3 | 100% | 0.00 | 5.8 | 3.5 | 0% | 338 | 111 | 0.660 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 100% | 8.5 | 100% | 121.2 | 90% | 0.24 | 6.9 | 0.9 | 50% | 82 | 31 | 0.590 |
+
+Furthest attack stage reached (runs):
+
+| Configuration | command and control | credential access | lateral movement | collection | exfiltration |
+|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 2 | 0 | 1 | 0 | 7 |
+| Detectors M1-M3 + playbooks | 2 | 0 | 0 | 8 | 0 |
+| Rules + playbooks | 2 | 8 | 0 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 3 | 0 | 3 | 3 | 1 |
+
+Approvals in these runs:
+
+| Configuration | Runs | Actions needing approval (mean per run) | Approved automatically | By type | …on the attacker | Attacks stopped by an action that needs approval |
+|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 10 | 1.4 | 14 | disable_account 6, isolate_host 8 | 12 | 5 of 10 |
+| Detectors M1-M3 + playbooks | 10 | 2.9 | 29 | disable_account 8, isolate_host 21 | 18 | 10 of 10 |
+| Rules + playbooks | 10 | 1.9 | 19 | isolate_host 19 | 10 | 10 of 10 |
+| Agent (gpt-oss:20b) + M1-M3 | 10 | 1.3 | 13 | isolate_host 13 | 13 | 9 of 10 |
+
+Paired comparisons over the same seeds (Wilcoxon signed-rank):
+
+| Comparison | Metric | Paired runs | Median difference | Wilcoxon p |
+|---|---|---|---|---|
+| agent vs agent:gpt-oss:20b | false_containments | 10 | -0.50 | 0.1875 |
+| agent vs agent:gpt-oss:20b | furthest_stage_index | 10 | 1.50 | 0.1406 |
+| agent vs agent:gpt-oss:20b | exfil_gb | 10 | 1.48 | 0.0312 |
+| agent vs agent:gpt-oss:20b | mttc_min | 7 | 101.00 | 0.0781 |
+| agent vs agent:gpt-oss:20b | incidents | 10 | -2.50 | 0.1250 |
+| agent vs detectors | false_containments | 10 | -3.50 | 0.0039 |
+| agent vs detectors | furthest_stage_index | 10 | 1.00 | 0.0703 |
+| agent vs detectors | exfil_gb | 10 | 1.95 | 0.0156 |
+| agent vs detectors | mttc_min | 7 | 78.00 | 0.0156 |
+| agent vs detectors | incidents | 10 | 0.00 | 0.6875 |
+| agent vs rules | false_containments | 10 | -3.50 | 0.0039 |
+| agent vs rules | furthest_stage_index | 10 | 3.00 | 0.0117 |
+| agent vs rules | exfil_gb | 10 | 1.95 | 0.0156 |
+| agent vs rules | mttc_min | 7 | 132.00 | 0.0469 |
+| agent vs rules | incidents | 10 | -81.50 | 0.0020 |
+
+| Configuration | Decisions | Verdict precision | Verdict recall | Verdict F1 | Attack incidents flagged | Action correctness | Invalid tool calls | Latency mean (s) | Latency p95 (s) | Timeouts | Escalated dismissals |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 58 | 1.000 | 0.471 | 0.640 | 17/17 | 0.930 | 0.0000 | 111.6 | 135.1 | 0 | 0 |
+| Agent (gpt-oss:20b) + M1-M3 | 53 | 0.588 | 0.714 | 0.645 | 11/14 | 0.720 | 0.0061 | 51.2 | 134.4 | 0 | 0 |
+
+## Fitted calibration
+
+The simulator's benign activity comes from a calibration file. `default` holds hand-set values shaped like the LANL data; `fitted` was fitted on the public LANL and RBA datasets with `soc calibrate --sample`. The datasets were rebuilt with it (`soc etl build --calibration fitted`), M1-M3 retrained on them, and the evaluation repeated with the same seeds. The attack is the same.
+
+| Parameter | default | fitted |
+|---|---|---|
+| Source | default priors (hand-set, not fitted) | fitted on RBA (2252048 records, one user in 7), LANL auth (7203 records, one record in 211), LANL flows (4999132 records, one record in 26), LANL proc (3906329 records, one record in 86); other values from default priors (hand-set, not fitted) |
+| Hourly user activity (hour of day) | peak at 10, lowest at 2, ratio 42 | peak at 10, lowest at 7, ratio 3 |
+| Hourly server load (hour of day) | peak at 10, lowest at 2, ratio 3 | peak at 18, lowest at 11, ratio 2 |
+| Weekend share of the week's activity | 7% | 21% |
+| Flow bytes: median, sigma, tail share, tail alpha | 4500, 1.60, 0.04, 1.30 | 300, 1.75, 0.05, 0.71 |
+| Flow duration (ms): median, sigma, tail share, tail alpha | 900, 1.40, 0.04, 1.40 | 733, 1.99, 0.05, 146.58 |
+| Sign-in failure rate | 4.00% | 15.59% |
+| Mobile share of sign-ins | 25.00% | 65.07% |
+| New country per repeat sign-in (reported only) | 1.00% | 0.64% |
+| Process starts per host and hour | 28.0 | 14.8 |
+
+Detectors on their held-out test weeks, default and fitted:
+
+| Detector | PR-AUC default | PR-AUC fitted | Recall default | Recall fitted | FP / day default | FP / day fitted |
+|---|---|---|---|---|---|---|
+| M1-user | 0.996 | 0.987 | 0.991 | 0.991 | 16.0 | 9.5 |
+| M1-ip | 0.979 | 0.979 | 1.000 | 1.000 | 4.2 | 6.0 |
+| M2 | 0.999 | 0.999 | 0.969 | 0.969 | 0.8 | 0.5 |
+| M3 | 0.749 | 0.789 | 0.889 | 0.889 | 4.5 | 6.2 |
+
+End to end on the fitted calibration. There is no analyst in these runs. Every action that needs an analyst's approval (disabling an account, isolating a host, and any action over the limit of 12 automatic actions an hour) was approved automatically and at once, so these results do not measure analyst decisions or response time. Those are under [Human review](#human-review).
+
+| Configuration | Runs | Detected | MTTD (min, median) | Contained | MTTC (min, median) | Stopped before exfiltration | Exfiltrated (GB, mean) | Furthest stage (mean of 9) | False containments (mean) | Runs without false containment | Alerts (mean) | Incidents (mean) | Alert reduction |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | 10 | 100% | 11.5 | 100% | 16.2 | 100% | 0.00 | 4.4 | 0.0 | 100% | 187 | 38 | 0.780 |
+| Detectors M1-M3 + playbooks | 10 | 100% | 11.5 | 100% | 11.5 | 100% | 0.00 | 3.0 | 3.7 | 30% | 216 | 38 | 0.810 |
+| Rules + playbooks | 10 | 100% | 13.2 | 100% | 15.2 | 100% | 0.00 | 2.8 | 3.6 | 0% | 332 | 82 | 0.740 |
+
+Both calibrations side by side:
+
+| Configuration | Calibration | Stopped before exfiltration | False containments | MTTC (min, median) | Incidents (mean) | Alerts (mean) |
+|---|---|---|---|---|---|---|
+| Agent (scripted analyst) + M1-M3 | default | 100% | 0 | 16.2 | 30 | 182 |
+| Agent (scripted analyst) + M1-M3 | fitted | 100% | 0 | 16.2 | 38 | 187 |
+| Detectors M1-M3 + playbooks | default | 100% | 46 | 11.5 | 31 | 211 |
+| Detectors M1-M3 + playbooks | fitted | 100% | 37 | 11.5 | 38 | 216 |
+| Rules + playbooks | default | 100% | 33 | 15.2 | 113 | 358 |
+| Rules + playbooks | fitted | 100% | 36 | 15.2 | 82 | 332 |
+
+Paired comparisons on the fitted calibration (Wilcoxon signed-rank):
+
+| Comparison | Metric | Paired runs | Median difference | Wilcoxon p |
+|---|---|---|---|---|
+| agent vs detectors | false_containments | 10 | -4.00 | 0.0156 |
+| agent vs detectors | furthest_stage_index | 10 | 2.00 | 0.1953 |
+| agent vs detectors | exfil_gb | 10 | 0.00 | – |
+| agent vs detectors | mttc_min | 10 | 3.00 | 0.0020 |
+| agent vs detectors | incidents | 10 | -1.00 | 0.4141 |
+| agent vs rules | false_containments | 10 | -3.50 | 0.0020 |
+| agent vs rules | furthest_stage_index | 10 | 2.00 | 0.1172 |
+| agent vs rules | exfil_gb | 10 | 0.00 | – |
+| agent vs rules | mttc_min | 10 | 3.00 | 0.8047 |
+| agent vs rules | incidents | 10 | -44.50 | 0.0020 |

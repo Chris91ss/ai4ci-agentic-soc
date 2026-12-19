@@ -153,7 +153,7 @@
    }
   }
  },
- "generated": "2026-12-18 19:06 UTC",
+ "generated": "2026-12-19 03:22 UTC",
  "e2e": {
   "runs": [
    {
@@ -7313,6 +7313,823 @@
     "config": "agent:gpt-oss:20b+verifier",
     "start": "2026-05-18T00:00:00+00:00",
     "wall_s": 472.2
+   },
+   {
+    "mode": "agent",
+    "seed": 401,
+    "campaign_start": "2026-03-16T17:00:22.885Z",
+    "campaign_status": "stalled",
+    "stall_reason": "no usable compromised account before execution",
+    "stopped_by": [
+     "revoke_sessions"
+    ],
+    "furthest_stage": "discovery",
+    "furthest_stage_index": 3,
+    "detected": true,
+    "mttd_min": 15.6,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 18.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 18,
+    "actions_on_attack": 11,
+    "false_containments": 7,
+    "false_containments_by_type": {
+     "block_ip": 3,
+     "revoke_sessions": 3,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 177,
+    "incidents": 28,
+    "attack_incidents": 5,
+    "alert_to_incident_ratio": 6.32,
+    "alert_reduction": 0.8418,
+    "events": 416505,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 7,
+     "incidents_decided": 6,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.25,
+     "invalid_tool_call_rate": 0.0102,
+     "llm_calls": 73,
+     "tool_calls": 97,
+     "invalid_tool_calls": 1,
+     "latency_mean_s": 141.2,
+     "latency_p95_s": 170.04,
+     "timeouts": 7,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed401",
+    "config": "agent:qwen3:14b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 2850.6
+   },
+   {
+    "mode": "agent",
+    "seed": 402,
+    "campaign_start": "2026-03-23T21:33:37.167Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0064 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 12.4,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 15.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 12,
+    "actions_on_attack": 9,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 282,
+    "incidents": 33,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 8.55,
+    "alert_reduction": 0.883,
+    "events": 413504,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 5,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.6667,
+     "invalid_tool_call_rate": 0.0135,
+     "llm_calls": 48,
+     "tool_calls": 73,
+     "invalid_tool_calls": 1,
+     "latency_mean_s": 143.7,
+     "latency_p95_s": 160.37,
+     "timeouts": 5,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed402",
+    "config": "agent:qwen3:14b",
+    "start": "2026-03-23T00:00:00+00:00",
+    "wall_s": 2496.6
+   },
+   {
+    "mode": "agent",
+    "seed": 403,
+    "campaign_start": "2026-03-30T20:35:26.134Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0085 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 10.6,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 13.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 14,
+    "actions_on_attack": 11,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 274,
+    "incidents": 33,
+    "attack_incidents": 4,
+    "alert_to_incident_ratio": 8.3,
+    "alert_reduction": 0.8796,
+    "events": 425856,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 0.5,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 54,
+     "tool_calls": 68,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 119.3,
+     "latency_p95_s": 139.75,
+     "timeouts": 6,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed403",
+    "config": "agent:qwen3:14b",
+    "start": "2026-03-30T00:00:00+00:00",
+    "wall_s": 2309.2
+   },
+   {
+    "mode": "agent",
+    "seed": 404,
+    "campaign_start": "2026-04-06T20:31:55.022Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0145 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 14.1,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 17.1,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 13,
+    "actions_on_attack": 10,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "revoke_sessions": 2,
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 238,
+    "incidents": 28,
+    "attack_incidents": 4,
+    "alert_to_incident_ratio": 8.5,
+    "alert_reduction": 0.8824,
+    "events": 416903,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 1,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 0.5,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 45,
+     "tool_calls": 55,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 142.4,
+     "latency_p95_s": 175.56,
+     "timeouts": 6,
+     "failures": 0,
+     "escalated_dismissals": 1
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed404",
+    "config": "agent:qwen3:14b",
+    "start": "2026-04-06T00:00:00+00:00",
+    "wall_s": 2410.7
+   },
+   {
+    "mode": "agent",
+    "seed": 405,
+    "campaign_start": "2026-04-13T18:27:00.907Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0085 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 4.0,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 9.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 13,
+    "actions_on_attack": 7,
+    "false_containments": 6,
+    "false_containments_by_type": {
+     "block_ip": 3,
+     "revoke_sessions": 3
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 292,
+    "incidents": 29,
+    "attack_incidents": 4,
+    "alert_to_incident_ratio": 10.07,
+    "alert_reduction": 0.9007,
+    "events": 415998,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 4,
+     "incidents_decided": 2,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 44,
+     "tool_calls": 65,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 133.2,
+     "latency_p95_s": 172.23,
+     "timeouts": 7,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed405",
+    "config": "agent:qwen3:14b",
+    "start": "2026-04-13T00:00:00+00:00",
+    "wall_s": 2420.7
+   },
+   {
+    "mode": "agent",
+    "seed": 406,
+    "campaign_start": "2026-04-20T21:35:42.184Z",
+    "campaign_status": "stalled",
+    "stall_reason": "no usable compromised account before discovery",
+    "stopped_by": [
+     "revoke_sessions"
+    ],
+    "furthest_stage": "spray",
+    "furthest_stage_index": 1,
+    "detected": true,
+    "mttd_min": 10.3,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2"
+    ],
+    "contained": true,
+    "mttc_min": 13.3,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 12,
+    "actions_on_attack": 7,
+    "false_containments": 5,
+    "false_containments_by_type": {
+     "isolate_host": 1,
+     "block_ip": 3,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 117,
+    "incidents": 28,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 4.18,
+    "alert_reduction": 0.7607,
+    "events": 425079,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 4,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 63,
+     "tool_calls": 86,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 138.9,
+     "latency_p95_s": 172.27,
+     "timeouts": 8,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed406",
+    "config": "agent:qwen3:14b",
+    "start": "2026-04-20T00:00:00+00:00",
+    "wall_s": 2878.9
+   },
+   {
+    "mode": "agent",
+    "seed": 407,
+    "campaign_start": "2026-04-27T20:45:57.654Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0187 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 15.0,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 18.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 9,
+    "actions_on_attack": 9,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 244,
+    "incidents": 23,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 10.61,
+    "alert_reduction": 0.9057,
+    "events": 425202,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 0,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0286,
+     "llm_calls": 56,
+     "tool_calls": 68,
+     "invalid_tool_calls": 2,
+     "latency_mean_s": 137.6,
+     "latency_p95_s": 171.36,
+     "timeouts": 6,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed407",
+    "config": "agent:qwen3:14b",
+    "start": "2026-04-27T00:00:00+00:00",
+    "wall_s": 3478.5
+   },
+   {
+    "mode": "agent",
+    "seed": 408,
+    "campaign_start": "2026-05-04T17:29:54.276Z",
+    "campaign_status": "stalled",
+    "stall_reason": "access infrastructure blocked before execution",
+    "stopped_by": [
+     "block_ip"
+    ],
+    "furthest_stage": "discovery",
+    "furthest_stage_index": 3,
+    "detected": true,
+    "mttd_min": 1.1,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 19.1,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 13,
+    "actions_on_attack": 10,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "isolate_host": 3
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 3,
+     "approved": 3,
+     "approved_automatically": 3,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 3
+     }
+    },
+    "alerts": 237,
+    "incidents": 38,
+    "attack_incidents": 7,
+    "alert_to_incident_ratio": 6.24,
+    "alert_reduction": 0.8397,
+    "events": 418762,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 9,
+     "incidents_decided": 6,
+     "verdict": {
+      "precision": 0.6666666666666666,
+      "recall": 0.5,
+      "f1": 0.5714285714285715,
+      "tp": 2,
+      "fp": 1,
+      "fn": 2
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 4,
+     "attack_dismissals_escalated": 2,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 96,
+     "tool_calls": 87,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 143.9,
+     "latency_p95_s": 179.57,
+     "timeouts": 7,
+     "failures": 0,
+     "escalated_dismissals": 1
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed408",
+    "config": "agent:qwen3:14b",
+    "start": "2026-05-04T00:00:00+00:00",
+    "wall_s": 3515.7
+   },
+   {
+    "mode": "agent",
+    "seed": 409,
+    "campaign_start": "2026-05-11T21:31:12.840Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0187 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 14.8,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 17.8,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 12,
+    "actions_on_attack": 10,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 296,
+    "incidents": 39,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 7.59,
+    "alert_reduction": 0.8682,
+    "events": 416261,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 1,
+     "verdict": {
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 0,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 45,
+     "tool_calls": 58,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 156.4,
+     "latency_p95_s": 168.62,
+     "timeouts": 6,
+     "failures": 0,
+     "escalated_dismissals": 1
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed409",
+    "config": "agent:qwen3:14b",
+    "start": "2026-05-11T00:00:00+00:00",
+    "wall_s": 2796.1
+   },
+   {
+    "mode": "agent",
+    "seed": 410,
+    "campaign_start": "2026-05-18T18:06:32.325Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0187 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 9.5,
+    "detectors_on_attack": [
+     "M1-ip",
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 12.5,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 11,
+    "actions_on_attack": 10,
+    "false_containments": 1,
+    "false_containments_by_type": {
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 190,
+    "incidents": 31,
+    "attack_incidents": 5,
+    "alert_to_incident_ratio": 6.13,
+    "alert_reduction": 0.8368,
+    "events": 422225,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 1,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 0,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 62,
+     "tool_calls": 64,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 152.9,
+     "latency_p95_s": 162.7,
+     "timeouts": 8,
+     "failures": 0,
+     "escalated_dismissals": 1
+    },
+    "drift": null,
+    "name": "agent:qwen3:14b-seed410",
+    "config": "agent:qwen3:14b",
+    "start": "2026-05-18T00:00:00+00:00",
+    "wall_s": 3226.5
    }
   ],
   "summary": {
@@ -7486,6 +8303,63 @@
      "timeouts": 3,
      "escalated_dismissals": 5
     }
+   },
+   "agent:qwen3:14b": {
+    "runs": 10,
+    "detected": 1.0,
+    "mttd_min_median": 11.5,
+    "mttd_min_mean": 10.74,
+    "contained": 1.0,
+    "mttc_min_median": 16.25,
+    "mttc_min_mean": 15.44,
+    "stopped_before_exfiltration": 1.0,
+    "exfil_gb_mean": 0.0,
+    "furthest_stage_mean": 4.2,
+    "furthest_stage": {
+     "discovery": 2,
+     "command_and_control": 7,
+     "spray": 1
+    },
+    "false_containments_mean": 3.3,
+    "false_containments_total": 33,
+    "runs_without_false_containment": 0.1,
+    "actions_executed_mean": 12.7,
+    "alerts_mean": 234.7,
+    "incidents_mean": 31.0,
+    "alert_reduction_mean": 0.86,
+    "wall_s_mean": 2838.35,
+    "stopped_by_approved_action": 7,
+    "approvals": {
+     "runs": 10,
+     "needed_mean": 1.3,
+     "approved": 13,
+     "approved_on_attack": 7,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 13
+     }
+    },
+    "agent": {
+     "decisions": 47,
+     "verdict": {
+      "precision": 0.5714285714285714,
+      "recall": 0.3333333333333333,
+      "f1": 0.4210526315789474,
+      "tp": 4,
+      "fp": 3,
+      "fn": 8
+     },
+     "attack_incidents_flagged": 6,
+     "attack_incidents_decided": 12,
+     "action_correctness_mean": 0.7,
+     "invalid_tool_call_rate": 0.0055,
+     "latency_mean_s": 140.95,
+     "latency_p95_s": 179.57,
+     "timeouts": 66,
+     "escalated_dismissals": 4
+    }
    }
   },
   "tests": {
@@ -7543,6 +8417,33 @@
      "p_value": 0.4375
     }
    },
+   "agent_vs_agent:qwen3:14b": {
+    "false_containments": {
+     "n": 10,
+     "median_difference": -3.0,
+     "p_value": 0.0039
+    },
+    "furthest_stage_index": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": 1.0
+    },
+    "exfil_gb": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": null
+    },
+    "mttc_min": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": 1.0
+    },
+    "incidents": {
+     "n": 10,
+     "median_difference": -1.0,
+     "p_value": 0.4727
+    }
+   },
    "agent:gpt-oss:20b_vs_agent:gpt-oss:20b+verifier": {
     "false_containments": {
      "n": 10,
@@ -7568,6 +8469,33 @@
      "n": 10,
      "median_difference": 0.0,
      "p_value": 0.9219
+    }
+   },
+   "agent:gpt-oss:20b_vs_agent:qwen3:14b": {
+    "false_containments": {
+     "n": 10,
+     "median_difference": -2.5,
+     "p_value": 0.0039
+    },
+    "furthest_stage_index": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": 0.6875
+    },
+    "exfil_gb": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": null
+    },
+    "mttc_min": {
+     "n": 10,
+     "median_difference": -2.0,
+     "p_value": 0.125
+    },
+    "incidents": {
+     "n": 10,
+     "median_difference": -0.5,
+     "p_value": 0.3125
     }
    }
   }
@@ -13667,6 +14595,5394 @@
      "n": 10,
      "median_difference": -0.5,
      "p_value": 0.4375
+    }
+   }
+  }
+ },
+ "campaign_b": {
+  "runs": [
+   {
+    "mode": "agent",
+    "seed": 401,
+    "campaign_start": "2026-03-17T09:42:19.723Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 9.7,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 231.7,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 3.521,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 91,
+    "incidents": 26,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 3.5,
+    "alert_reduction": 0.7143,
+    "events": 416776,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 10,
+     "incidents_decided": 8,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 73,
+     "tool_calls": 63,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 109.5,
+     "latency_p95_s": 135.04,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed401",
+    "config": "agent",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 144.1
+   },
+   {
+    "mode": "agent",
+    "seed": 402,
+    "campaign_start": "2026-03-24T07:13:26.424Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 8.6,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 290.6,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 3.346,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 102,
+    "incidents": 32,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.19,
+    "alert_reduction": 0.6863,
+    "events": 413520,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 46,
+     "tool_calls": 40,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 115.1,
+     "latency_p95_s": 135.05,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed402",
+    "config": "agent",
+    "start": "2026-03-23T00:00:00+00:00",
+    "wall_s": 142.9
+   },
+   {
+    "mode": "agent",
+    "seed": 403,
+    "campaign_start": "2026-03-31T07:21:39.329Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 10.3,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": false,
+    "mttc_min": null,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 2.189,
+    "actions_executed": 0,
+    "actions_on_attack": 0,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 0,
+     "approved": 0,
+     "approved_automatically": 0,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {}
+    },
+    "alerts": 92,
+    "incidents": 31,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.97,
+    "alert_reduction": 0.663,
+    "events": 426567,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 45,
+     "tool_calls": 39,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 112.5,
+     "latency_p95_s": 120.04,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed403",
+    "config": "agent",
+    "start": "2026-03-30T00:00:00+00:00",
+    "wall_s": 149.5
+   },
+   {
+    "mode": "agent",
+    "seed": 404,
+    "campaign_start": "2026-04-07T09:13:34.782Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated during exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 230.4,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 1.709,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 86,
+    "incidents": 27,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 3.19,
+    "alert_reduction": 0.686,
+    "events": 416945,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 47,
+     "tool_calls": 41,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 117.5,
+     "latency_p95_s": 135.04,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed404",
+    "config": "agent",
+    "start": "2026-04-06T00:00:00+00:00",
+    "wall_s": 146.2
+   },
+   {
+    "mode": "agent",
+    "seed": 405,
+    "campaign_start": "2026-04-14T07:32:37.522Z",
+    "campaign_status": "stalled",
+    "stall_reason": "privileged account disabled before collection",
+    "stopped_by": [
+     "disable_account"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 9.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 152.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 4,
+    "actions_on_attack": 2,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "isolate_host": 1,
+     "disable_account": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 4,
+     "approved": 4,
+     "approved_automatically": 4,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2,
+      "disable_account": 2
+     }
+    },
+    "alerts": 57,
+    "incidents": 29,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 1.97,
+    "alert_reduction": 0.4912,
+    "events": 415753,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.5,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 44,
+     "tool_calls": 38,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 110.0,
+     "latency_p95_s": 120.05,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed405",
+    "config": "agent",
+    "start": "2026-04-13T00:00:00+00:00",
+    "wall_s": 153.3
+   },
+   {
+    "mode": "agent",
+    "seed": 406,
+    "campaign_start": "2026-04-21T07:56:26.415Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 5.6,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": false,
+    "mttc_min": null,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 2.676,
+    "actions_executed": 0,
+    "actions_on_attack": 0,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 0,
+     "approved": 0,
+     "approved_automatically": 0,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {}
+    },
+    "alerts": 80,
+    "incidents": 27,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.96,
+    "alert_reduction": 0.6625,
+    "events": 425894,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 8,
+     "incidents_decided": 8,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 53,
+     "tool_calls": 45,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 99.4,
+     "latency_p95_s": 105.04,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed406",
+    "config": "agent",
+    "start": "2026-04-20T00:00:00+00:00",
+    "wall_s": 148.6
+   },
+   {
+    "mode": "agent",
+    "seed": 407,
+    "campaign_start": "2026-04-28T09:50:50.873Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated during exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 11.2,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 193.2,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 1.242,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 77,
+    "incidents": 25,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.08,
+    "alert_reduction": 0.6753,
+    "events": 425545,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 7,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 2,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 53,
+     "tool_calls": 46,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 113.6,
+     "latency_p95_s": 135.05,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed407",
+    "config": "agent",
+    "start": "2026-04-27T00:00:00+00:00",
+    "wall_s": 149.7
+   },
+   {
+    "mode": "agent",
+    "seed": 408,
+    "campaign_start": "2026-05-05T09:36:01.133Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0019 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 6.0,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 58.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 1,
+    "actions_on_attack": 1,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 72,
+    "incidents": 28,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.57,
+    "alert_reduction": 0.6111,
+    "events": 419759,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 22,
+     "tool_calls": 19,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 110.0,
+     "latency_p95_s": 120.08,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed408",
+    "config": "agent",
+    "start": "2026-05-04T00:00:00+00:00",
+    "wall_s": 143.6
+   },
+   {
+    "mode": "agent",
+    "seed": 409,
+    "campaign_start": "2026-05-12T07:36:59.420Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 5.0,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": false,
+    "mttc_min": null,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 2.377,
+    "actions_executed": 0,
+    "actions_on_attack": 0,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 0,
+     "approved": 0,
+     "approved_automatically": 0,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {}
+    },
+    "alerts": 117,
+    "incidents": 41,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.85,
+    "alert_reduction": 0.6496,
+    "events": 416439,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 5,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": null,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": null,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 36,
+     "tool_calls": 31,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 108.0,
+     "latency_p95_s": 120.04,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed409",
+    "config": "agent",
+    "start": "2026-05-11T00:00:00+00:00",
+    "wall_s": 150.4
+   },
+   {
+    "mode": "agent",
+    "seed": 410,
+    "campaign_start": "2026-05-19T08:03:37.606Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0045 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 30.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 1,
+    "actions_on_attack": 1,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 79,
+    "incidents": 27,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.93,
+    "alert_reduction": 0.6582,
+    "events": 422229,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 1,
+     "incidents_decided": 1,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 8,
+     "tool_calls": 7,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 120.1,
+     "latency_p95_s": 120.09,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent-seed410",
+    "config": "agent",
+    "start": "2026-05-18T00:00:00+00:00",
+    "wall_s": 148.9
+   },
+   {
+    "mode": "agent",
+    "seed": 401,
+    "campaign_start": "2026-03-17T09:42:19.723Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before collection",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 9.7,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 94.7,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 88,
+    "incidents": 26,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 3.38,
+    "alert_reduction": 0.7045,
+    "events": 416732,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 8,
+     "incidents_decided": 8,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 2,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0417,
+     "llm_calls": 33,
+     "tool_calls": 23,
+     "invalid_tool_calls": 1,
+     "latency_mean_s": 56.1,
+     "latency_p95_s": 78.66,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed401",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 532.0
+   },
+   {
+    "mode": "agent",
+    "seed": 402,
+    "campaign_start": "2026-03-17T07:13:26.424Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0190 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 8.6,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 48.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 2,
+    "actions_on_attack": 1,
+    "false_containments": 1,
+    "false_containments_by_type": {
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 95,
+    "incidents": 31,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 3.06,
+    "alert_reduction": 0.6737,
+    "events": 412992,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 3,
+     "incidents_decided": 3,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.5,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 12,
+     "tool_calls": 9,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 49.7,
+     "latency_p95_s": 55.44,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed402",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 220.8
+   },
+   {
+    "mode": "agent",
+    "seed": 403,
+    "campaign_start": "2026-03-17T07:21:39.329Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before collection",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 10.3,
+    "detectors_on_attack": [
+     "M1-user",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 116.3,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 3,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 48,
+    "incidents": 33,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 1.45,
+    "alert_reduction": 0.3125,
+    "events": 425845,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 5,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 23,
+     "tool_calls": 17,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 56.9,
+     "latency_p95_s": 90.57,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed403",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 367.1
+   },
+   {
+    "mode": "agent",
+    "seed": 404,
+    "campaign_start": "2026-03-17T09:13:34.782Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before collection",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "lateral_movement",
+    "furthest_stage_index": 7,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 129.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 2,
+    "actions_on_attack": 2,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 91,
+    "incidents": 31,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.94,
+    "alert_reduction": 0.6593,
+    "events": 416995,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 5,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 19,
+     "tool_calls": 14,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 44.0,
+     "latency_p95_s": 55.41,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed404",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 305.8
+   },
+   {
+    "mode": "agent",
+    "seed": 405,
+    "campaign_start": "2026-03-17T07:32:37.522Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 9.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 150.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 3,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 93,
+    "incidents": 34,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.74,
+    "alert_reduction": 0.6344,
+    "events": 415947,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 6,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 0,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 27,
+     "tool_calls": 19,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 63.7,
+     "latency_p95_s": 134.44,
+     "timeouts": 0,
+     "failures": 1,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed405",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 490.3
+   },
+   {
+    "mode": "agent",
+    "seed": 406,
+    "campaign_start": "2026-03-17T07:56:26.415Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 5.6,
+    "detectors_on_attack": [
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 157.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 4,
+    "actions_on_attack": 3,
+    "false_containments": 1,
+    "false_containments_by_type": {
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 45,
+    "incidents": 23,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 1.96,
+    "alert_reduction": 0.4889,
+    "events": 425146,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 4,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.75,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 16,
+     "tool_calls": 11,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 49.8,
+     "latency_p95_s": 72.94,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed406",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 284.9
+   },
+   {
+    "mode": "agent",
+    "seed": 407,
+    "campaign_start": "2026-03-17T09:50:50.873Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0136 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 11.2,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 26.2,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 81,
+    "incidents": 28,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.89,
+    "alert_reduction": 0.6543,
+    "events": 425801,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 4,
+     "incidents_decided": 4,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.3333,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 18,
+     "tool_calls": 13,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 54.2,
+     "latency_p95_s": 81.53,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed407",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 287.4
+   },
+   {
+    "mode": "agent",
+    "seed": 408,
+    "campaign_start": "2026-03-17T09:36:01.133Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 6.0,
+    "detectors_on_attack": [
+     "M1-user",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 147.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 1,
+    "actions_on_attack": 1,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 53,
+    "incidents": 31,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 1.71,
+    "alert_reduction": 0.4151,
+    "events": 419920,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 6,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
+      "fp": 0,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 1.0,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 25,
+     "tool_calls": 19,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 41.5,
+     "latency_p95_s": 48.86,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed408",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 320.1
+   },
+   {
+    "mode": "agent",
+    "seed": 409,
+    "campaign_start": "2026-03-17T07:36:59.420Z",
+    "campaign_status": "completed",
+    "stall_reason": null,
+    "stopped_by": [],
+    "furthest_stage": "exfiltration",
+    "furthest_stage_index": 9,
+    "detected": true,
+    "mttd_min": 5.0,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 126.0,
+    "stopped_before_exfiltration": false,
+    "exfil_gb": 2.377,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 0,
+     "approved": 0,
+     "approved_automatically": 0,
+     "approved_on_attack": 0,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {}
+    },
+    "alerts": 125,
+    "incidents": 41,
+    "attack_incidents": 4,
+    "alert_to_incident_ratio": 3.05,
+    "alert_reduction": 0.672,
+    "events": 415903,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 7,
+     "incidents_decided": 6,
+     "verdict": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5,
+      "tp": 1,
+      "fp": 1,
+      "fn": 1
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 2,
+     "attack_dismissals_escalated": 1,
+     "action_correctness": 0.3333,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 30,
+     "tool_calls": 22,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 49.0,
+     "latency_p95_s": 59.2,
+     "timeouts": 0,
+     "failures": 1,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed409",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 434.2
+   },
+   {
+    "mode": "agent",
+    "seed": 410,
+    "campaign_start": "2026-03-17T08:03:37.606Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0045 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 28.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 4,
+    "actions_on_attack": 1,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "block_ip": 2,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 99,
+    "incidents": 35,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.83,
+    "alert_reduction": 0.6465,
+    "events": 421483,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "agent": {
+     "decisions": 5,
+     "incidents_decided": 5,
+     "verdict": {
+      "precision": 0.3333333333333333,
+      "recall": 1.0,
+      "f1": 0.5,
+      "tp": 1,
+      "fp": 2,
+      "fn": 0
+     },
+     "attack_incidents_flagged": 1,
+     "attack_incidents_decided": 1,
+     "attack_dismissals_escalated": 0,
+     "action_correctness": 0.25,
+     "invalid_tool_call_rate": 0.0,
+     "llm_calls": 20,
+     "tool_calls": 15,
+     "invalid_tool_calls": 0,
+     "latency_mean_s": 47.3,
+     "latency_p95_s": 58.32,
+     "timeouts": 0,
+     "failures": 0,
+     "escalated_dismissals": 0
+    },
+    "drift": null,
+    "name": "agent:gpt-oss:20b-seed410",
+    "config": "agent:gpt-oss:20b",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 309.7
+   },
+   {
+    "mode": "detectors",
+    "seed": 401,
+    "campaign_start": "2026-03-17T09:42:19.723Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 9.7,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 93.7,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 13,
+    "actions_on_attack": 3,
+    "false_containments": 10,
+    "false_containments_by_type": {
+     "block_ip": 5,
+     "revoke_sessions": 5
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 107,
+    "incidents": 26,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 4.12,
+    "alert_reduction": 0.757,
+    "events": 416747,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed401",
+    "config": "detectors",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 144.0
+   },
+   {
+    "mode": "detectors",
+    "seed": 402,
+    "campaign_start": "2026-03-24T07:13:26.424Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 8.6,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 152.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 7,
+    "actions_on_attack": 3,
+    "false_containments": 4,
+    "false_containments_by_type": {
+     "block_ip": 2,
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 100,
+    "incidents": 32,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.12,
+    "alert_reduction": 0.68,
+    "events": 413483,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed402",
+    "config": "detectors",
+    "start": "2026-03-23T00:00:00+00:00",
+    "wall_s": 147.6
+   },
+   {
+    "mode": "detectors",
+    "seed": 403,
+    "campaign_start": "2026-03-31T07:21:39.329Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 10.3,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 114.3,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 9,
+    "actions_on_attack": 3,
+    "false_containments": 6,
+    "false_containments_by_type": {
+     "block_ip": 2,
+     "revoke_sessions": 2,
+     "isolate_host": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 4,
+     "approved": 4,
+     "approved_automatically": 4,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 3,
+      "disable_account": 1
+     }
+    },
+    "alerts": 105,
+    "incidents": 37,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.84,
+    "alert_reduction": 0.6476,
+    "events": 426033,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed403",
+    "config": "detectors",
+    "start": "2026-03-30T00:00:00+00:00",
+    "wall_s": 149.8
+   },
+   {
+    "mode": "detectors",
+    "seed": 404,
+    "campaign_start": "2026-04-07T09:13:34.782Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 128.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 5,
+    "actions_on_attack": 3,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1,
+      "disable_account": 1
+     }
+    },
+    "alerts": 90,
+    "incidents": 28,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 3.21,
+    "alert_reduction": 0.6889,
+    "events": 416910,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed404",
+    "config": "detectors",
+    "start": "2026-04-06T00:00:00+00:00",
+    "wall_s": 150.6
+   },
+   {
+    "mode": "detectors",
+    "seed": 405,
+    "campaign_start": "2026-04-14T07:32:37.522Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 9.4,
+    "detectors_on_attack": [
+     "M1-user",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 149.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 12,
+    "actions_on_attack": 3,
+    "false_containments": 9,
+    "false_containments_by_type": {
+     "block_ip": 4,
+     "revoke_sessions": 4,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 3,
+     "approved": 3,
+     "approved_automatically": 3,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2,
+      "disable_account": 1
+     }
+    },
+    "alerts": 80,
+    "incidents": 26,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.08,
+    "alert_reduction": 0.675,
+    "events": 415748,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed405",
+    "config": "detectors",
+    "start": "2026-04-13T00:00:00+00:00",
+    "wall_s": 151.0
+   },
+   {
+    "mode": "detectors",
+    "seed": 406,
+    "campaign_start": "2026-04-21T07:56:26.415Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 5.6,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 155.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 9,
+    "actions_on_attack": 2,
+    "false_containments": 7,
+    "false_containments_by_type": {
+     "isolate_host": 3,
+     "block_ip": 2,
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 5,
+     "approved": 5,
+     "approved_automatically": 5,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 4,
+      "disable_account": 1
+     }
+    },
+    "alerts": 81,
+    "incidents": 26,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 3.12,
+    "alert_reduction": 0.679,
+    "events": 424655,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed406",
+    "config": "detectors",
+    "start": "2026-04-20T00:00:00+00:00",
+    "wall_s": 146.8
+   },
+   {
+    "mode": "detectors",
+    "seed": 407,
+    "campaign_start": "2026-04-28T09:50:50.873Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 11.2,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 115.2,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 6,
+    "actions_on_attack": 3,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "isolate_host": 1,
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 3,
+     "approved": 3,
+     "approved_automatically": 3,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2,
+      "disable_account": 1
+     }
+    },
+    "alerts": 80,
+    "incidents": 25,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.2,
+    "alert_reduction": 0.6875,
+    "events": 424440,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed407",
+    "config": "detectors",
+    "start": "2026-04-27T00:00:00+00:00",
+    "wall_s": 155.5
+   },
+   {
+    "mode": "detectors",
+    "seed": 408,
+    "campaign_start": "2026-05-05T09:36:01.133Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0019 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 6.0,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 55.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 4,
+    "actions_on_attack": 1,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "isolate_host": 3
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 4,
+     "approved": 4,
+     "approved_automatically": 4,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 4
+     }
+    },
+    "alerts": 76,
+    "incidents": 31,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.45,
+    "alert_reduction": 0.5921,
+    "events": 418139,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed408",
+    "config": "detectors",
+    "start": "2026-05-04T00:00:00+00:00",
+    "wall_s": 143.8
+   },
+   {
+    "mode": "detectors",
+    "seed": 409,
+    "campaign_start": "2026-05-12T07:36:59.420Z",
+    "campaign_status": "stalled",
+    "stall_reason": "staging host isolated before exfiltration",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "collection",
+    "furthest_stage_index": 8,
+    "detected": true,
+    "mttd_min": 5.0,
+    "detectors_on_attack": [
+     "M1-user",
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 105.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 6,
+    "actions_on_attack": 3,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "isolate_host": 1,
+     "block_ip": 1,
+     "revoke_sessions": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 3,
+     "approved": 3,
+     "approved_automatically": 3,
+     "approved_on_attack": 2,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2,
+      "disable_account": 1
+     }
+    },
+    "alerts": 116,
+    "incidents": 41,
+    "attack_incidents": 3,
+    "alert_to_incident_ratio": 2.83,
+    "alert_reduction": 0.6466,
+    "events": 416024,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed409",
+    "config": "detectors",
+    "start": "2026-05-11T00:00:00+00:00",
+    "wall_s": 160.7
+   },
+   {
+    "mode": "detectors",
+    "seed": 410,
+    "campaign_start": "2026-05-19T08:03:37.606Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0045 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 8.4,
+    "detectors_on_attack": [
+     "M2",
+     "M3"
+    ],
+    "contained": true,
+    "mttc_min": 27.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 1,
+    "actions_on_attack": 1,
+    "false_containments": 0,
+    "false_containments_by_type": {},
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 79,
+    "incidents": 27,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.93,
+    "alert_reduction": 0.6582,
+    "events": 422228,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "detectors-seed410",
+    "config": "detectors",
+    "start": "2026-05-18T00:00:00+00:00",
+    "wall_s": 124.2
+   },
+   {
+    "mode": "rules",
+    "seed": 401,
+    "campaign_start": "2026-03-17T09:42:19.723Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0165 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 29.7,
+    "detectors_on_attack": [
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 29.7,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 232,
+    "incidents": 92,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 2.52,
+    "alert_reduction": 0.6034,
+    "events": 416350,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed401",
+    "config": "rules",
+    "start": "2026-03-16T00:00:00+00:00",
+    "wall_s": 102.4
+   },
+   {
+    "mode": "rules",
+    "seed": 402,
+    "campaign_start": "2026-03-24T07:13:26.424Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0190 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 47.6,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 98.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 452,
+    "incidents": 121,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 3.74,
+    "alert_reduction": 0.7323,
+    "events": 412980,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed402",
+    "config": "rules",
+    "start": "2026-03-23T00:00:00+00:00",
+    "wall_s": 108.3
+   },
+   {
+    "mode": "rules",
+    "seed": 403,
+    "campaign_start": "2026-03-31T07:21:39.329Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0141 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 30.3,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 80.3,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 5,
+    "actions_on_attack": 1,
+    "false_containments": 4,
+    "false_containments_by_type": {
+     "revoke_sessions": 3,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 275,
+    "incidents": 109,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 2.52,
+    "alert_reduction": 0.6036,
+    "events": 426079,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed403",
+    "config": "rules",
+    "start": "2026-03-30T00:00:00+00:00",
+    "wall_s": 112.9
+   },
+   {
+    "mode": "rules",
+    "seed": 404,
+    "campaign_start": "2026-04-07T09:13:34.782Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0191 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 38.4,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 88.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 6,
+    "actions_on_attack": 1,
+    "false_containments": 5,
+    "false_containments_by_type": {
+     "revoke_sessions": 4,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 421,
+    "incidents": 118,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.57,
+    "alert_reduction": 0.7197,
+    "events": 416656,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed404",
+    "config": "rules",
+    "start": "2026-04-06T00:00:00+00:00",
+    "wall_s": 115.7
+   },
+   {
+    "mode": "rules",
+    "seed": 405,
+    "campaign_start": "2026-04-14T07:32:37.522Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0015 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 39.4,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 89.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 304,
+    "incidents": 105,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.9,
+    "alert_reduction": 0.6546,
+    "events": 415458,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed405",
+    "config": "rules",
+    "start": "2026-04-13T00:00:00+00:00",
+    "wall_s": 115.0
+   },
+   {
+    "mode": "rules",
+    "seed": 406,
+    "campaign_start": "2026-04-21T07:56:26.415Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0065 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 45.6,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 95.6,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 3,
+    "actions_on_attack": 1,
+    "false_containments": 2,
+    "false_containments_by_type": {
+     "revoke_sessions": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 1,
+     "approved": 1,
+     "approved_automatically": 1,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 1
+     }
+    },
+    "alerts": 346,
+    "incidents": 124,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 2.79,
+    "alert_reduction": 0.6416,
+    "events": 425417,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed406",
+    "config": "rules",
+    "start": "2026-04-20T00:00:00+00:00",
+    "wall_s": 112.2
+   },
+   {
+    "mode": "rules",
+    "seed": 407,
+    "campaign_start": "2026-04-28T09:50:50.873Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0136 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 25.2,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 61.2,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 4,
+    "actions_on_attack": 1,
+    "false_containments": 3,
+    "false_containments_by_type": {
+     "revoke_sessions": 2,
+     "isolate_host": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 247,
+    "incidents": 106,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.33,
+    "alert_reduction": 0.5709,
+    "events": 425245,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed407",
+    "config": "rules",
+    "start": "2026-04-27T00:00:00+00:00",
+    "wall_s": 116.6
+   },
+   {
+    "mode": "rules",
+    "seed": 408,
+    "campaign_start": "2026-05-05T09:36:01.133Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0019 isolated before credential_access",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "command_and_control",
+    "furthest_stage_index": 5,
+    "detected": true,
+    "mttd_min": 55.0,
+    "detectors_on_attack": [
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 55.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 6,
+    "actions_on_attack": 1,
+    "false_containments": 5,
+    "false_containments_by_type": {
+     "revoke_sessions": 3,
+     "isolate_host": 2
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 3,
+     "approved": 3,
+     "approved_automatically": 3,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 3
+     }
+    },
+    "alerts": 292,
+    "incidents": 100,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 2.92,
+    "alert_reduction": 0.6575,
+    "events": 419758,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed408",
+    "config": "rules",
+    "start": "2026-05-04T00:00:00+00:00",
+    "wall_s": 105.8
+   },
+   {
+    "mode": "rules",
+    "seed": 409,
+    "campaign_start": "2026-05-12T07:36:59.420Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0029 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 39.0,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 65.0,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 7,
+    "actions_on_attack": 1,
+    "false_containments": 6,
+    "false_containments_by_type": {
+     "revoke_sessions": 4,
+     "isolate_host": 1,
+     "block_ip": 1
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 2,
+     "approved": 2,
+     "approved_automatically": 2,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 2
+     }
+    },
+    "alerts": 442,
+    "incidents": 123,
+    "attack_incidents": 2,
+    "alert_to_incident_ratio": 3.59,
+    "alert_reduction": 0.7217,
+    "events": 416370,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed409",
+    "config": "rules",
+    "start": "2026-05-11T00:00:00+00:00",
+    "wall_s": 125.8
+   },
+   {
+    "mode": "rules",
+    "seed": 410,
+    "campaign_start": "2026-05-19T08:03:37.606Z",
+    "campaign_status": "stalled",
+    "stall_reason": "foothold WS-0045 isolated before lateral_movement",
+    "stopped_by": [
+     "isolate_host"
+    ],
+    "furthest_stage": "credential_access",
+    "furthest_stage_index": 6,
+    "detected": true,
+    "mttd_min": 27.4,
+    "detectors_on_attack": [
+     "rule:R06",
+     "rule:R07",
+     "rule:R10"
+    ],
+    "contained": true,
+    "mttc_min": 78.4,
+    "stopped_before_exfiltration": true,
+    "exfil_gb": 0.0,
+    "actions_executed": 5,
+    "actions_on_attack": 1,
+    "false_containments": 4,
+    "false_containments_by_type": {
+     "revoke_sessions": 1,
+     "isolate_host": 3
+    },
+    "approvals": {
+     "approval": "automatic",
+     "delay_min": 0.0,
+     "needed": 4,
+     "approved": 4,
+     "approved_automatically": 4,
+     "approved_on_attack": 1,
+     "rejected": 0,
+     "waiting": 0,
+     "by_type": {
+      "isolate_host": 4
+     }
+    },
+    "alerts": 370,
+    "incidents": 112,
+    "attack_incidents": 1,
+    "alert_to_incident_ratio": 3.3,
+    "alert_reduction": 0.6973,
+    "events": 422196,
+    "drift_alarms": 0,
+    "retrains": 0,
+    "drift": null,
+    "name": "rules-seed410",
+    "config": "rules",
+    "start": "2026-05-18T00:00:00+00:00",
+    "wall_s": 74.4
+   }
+  ],
+  "summary": {
+   "agent": {
+    "runs": 10,
+    "detected": 1.0,
+    "mttd_min_median": 8.5,
+    "mttd_min_mean": 8.26,
+    "contained": 0.7,
+    "mttc_min_median": 193.2,
+    "mttc_min_mean": 169.53,
+    "stopped_before_exfiltration": 0.3,
+    "exfil_gb_mean": 1.71,
+    "furthest_stage_mean": 8.0,
+    "furthest_stage": {
+     "exfiltration": 7,
+     "lateral_movement": 1,
+     "command_and_control": 2
+    },
+    "false_containments_mean": 0.2,
+    "false_containments_total": 2,
+    "runs_without_false_containment": 0.9,
+    "actions_executed_mean": 1.4,
+    "alerts_mean": 85.3,
+    "incidents_mean": 29.3,
+    "alert_reduction_mean": 0.65,
+    "wall_s_mean": 147.72,
+    "stopped_by_approved_action": 5,
+    "approvals": {
+     "runs": 10,
+     "needed_mean": 1.4,
+     "approved": 14,
+     "approved_on_attack": 12,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 8,
+      "disable_account": 6
+     }
+    },
+    "agent": {
+     "decisions": 58,
+     "verdict": {
+      "precision": 1.0,
+      "recall": 0.47058823529411764,
+      "f1": 0.6399999999999999,
+      "tp": 8,
+      "fp": 0,
+      "fn": 9
+     },
+     "attack_incidents_flagged": 17,
+     "attack_incidents_decided": 17,
+     "action_correctness_mean": 0.93,
+     "invalid_tool_call_rate": 0.0,
+     "latency_mean_s": 111.57,
+     "latency_p95_s": 135.05,
+     "timeouts": 0,
+     "escalated_dismissals": 0
+    }
+   },
+   "agent:gpt-oss:20b": {
+    "runs": 10,
+    "detected": 1.0,
+    "mttd_min_median": 8.5,
+    "mttd_min_mean": 8.26,
+    "contained": 1.0,
+    "mttc_min_median": 121.15,
+    "mttc_min_mean": 102.46,
+    "stopped_before_exfiltration": 0.9,
+    "exfil_gb_mean": 0.24,
+    "furthest_stage_mean": 6.9,
+    "furthest_stage": {
+     "lateral_movement": 3,
+     "command_and_control": 3,
+     "collection": 3,
+     "exfiltration": 1
+    },
+    "false_containments_mean": 0.9,
+    "false_containments_total": 9,
+    "runs_without_false_containment": 0.5,
+    "actions_executed_mean": 2.7,
+    "alerts_mean": 81.8,
+    "incidents_mean": 31.3,
+    "alert_reduction_mean": 0.59,
+    "wall_s_mean": 355.23,
+    "stopped_by_approved_action": 9,
+    "approvals": {
+     "runs": 10,
+     "needed_mean": 1.3,
+     "approved": 13,
+     "approved_on_attack": 13,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 13
+     }
+    },
+    "agent": {
+     "decisions": 53,
+     "verdict": {
+      "precision": 0.5882352941176471,
+      "recall": 0.7142857142857143,
+      "f1": 0.6451612903225806,
+      "tp": 10,
+      "fp": 7,
+      "fn": 4
+     },
+     "attack_incidents_flagged": 11,
+     "attack_incidents_decided": 14,
+     "action_correctness_mean": 0.72,
+     "invalid_tool_call_rate": 0.0061,
+     "latency_mean_s": 51.22,
+     "latency_p95_s": 134.44,
+     "timeouts": 0,
+     "escalated_dismissals": 0
+    }
+   },
+   "detectors": {
+    "runs": 10,
+    "detected": 1.0,
+    "mttd_min_median": 8.5,
+    "mttd_min_mean": 8.26,
+    "contained": 1.0,
+    "mttc_min_median": 114.75,
+    "mttc_min_mean": 109.66,
+    "stopped_before_exfiltration": 1.0,
+    "exfil_gb_mean": 0.0,
+    "furthest_stage_mean": 7.4,
+    "furthest_stage": {
+     "collection": 8,
+     "command_and_control": 2
+    },
+    "false_containments_mean": 4.7,
+    "false_containments_total": 47,
+    "runs_without_false_containment": 0.1,
+    "actions_executed_mean": 7.2,
+    "alerts_mean": 91.4,
+    "incidents_mean": 29.9,
+    "alert_reduction_mean": 0.67,
+    "wall_s_mean": 147.4,
+    "stopped_by_approved_action": 10,
+    "approvals": {
+     "runs": 10,
+     "needed_mean": 2.9,
+     "approved": 29,
+     "approved_on_attack": 18,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 21,
+      "disable_account": 8
+     }
+    }
+   },
+   "rules": {
+    "runs": 10,
+    "detected": 1.0,
+    "mttd_min_median": 38.7,
+    "mttd_min_mean": 37.76,
+    "contained": 1.0,
+    "mttc_min_median": 79.35,
+    "mttc_min_mean": 74.16,
+    "stopped_before_exfiltration": 1.0,
+    "exfil_gb_mean": 0.0,
+    "furthest_stage_mean": 5.8,
+    "furthest_stage": {
+     "command_and_control": 2,
+     "credential_access": 8
+    },
+    "false_containments_mean": 3.5,
+    "false_containments_total": 35,
+    "runs_without_false_containment": 0.0,
+    "actions_executed_mean": 4.5,
+    "alerts_mean": 338.1,
+    "incidents_mean": 111.0,
+    "alert_reduction_mean": 0.66,
+    "wall_s_mean": 108.91,
+    "stopped_by_approved_action": 10,
+    "approvals": {
+     "runs": 10,
+     "needed_mean": 1.9,
+     "approved": 19,
+     "approved_on_attack": 10,
+     "waiting": 0,
+     "waiting_mean": 0.0,
+     "rejected": 0,
+     "by_type": {
+      "isolate_host": 19
+     }
+    }
+   }
+  },
+  "tests": {
+   "agent_vs_agent:gpt-oss:20b": {
+    "false_containments": {
+     "n": 10,
+     "median_difference": -0.5,
+     "p_value": 0.1875
+    },
+    "furthest_stage_index": {
+     "n": 10,
+     "median_difference": 1.5,
+     "p_value": 0.1406
+    },
+    "exfil_gb": {
+     "n": 10,
+     "median_difference": 1.48,
+     "p_value": 0.0312
+    },
+    "mttc_min": {
+     "n": 7,
+     "median_difference": 101.0,
+     "p_value": 0.0781
+    },
+    "incidents": {
+     "n": 10,
+     "median_difference": -2.5,
+     "p_value": 0.125
+    }
+   },
+   "agent_vs_detectors": {
+    "false_containments": {
+     "n": 10,
+     "median_difference": -3.5,
+     "p_value": 0.0039
+    },
+    "furthest_stage_index": {
+     "n": 10,
+     "median_difference": 1.0,
+     "p_value": 0.0703
+    },
+    "exfil_gb": {
+     "n": 10,
+     "median_difference": 1.95,
+     "p_value": 0.0156
+    },
+    "mttc_min": {
+     "n": 7,
+     "median_difference": 78.0,
+     "p_value": 0.0156
+    },
+    "incidents": {
+     "n": 10,
+     "median_difference": 0.0,
+     "p_value": 0.6875
+    }
+   },
+   "agent_vs_rules": {
+    "false_containments": {
+     "n": 10,
+     "median_difference": -3.5,
+     "p_value": 0.0039
+    },
+    "furthest_stage_index": {
+     "n": 10,
+     "median_difference": 3.0,
+     "p_value": 0.0117
+    },
+    "exfil_gb": {
+     "n": 10,
+     "median_difference": 1.95,
+     "p_value": 0.0156
+    },
+    "mttc_min": {
+     "n": 7,
+     "median_difference": 132.0,
+     "p_value": 0.0469
+    },
+    "incidents": {
+     "n": 10,
+     "median_difference": -81.5,
+     "p_value": 0.002
+    }
+   }
+  }
+ },
+ "calibration": {
+  "name": "fitted",
+  "parameters": {
+   "default": {
+    "source": "default priors (hand-set, not fitted)",
+    "user_hourly": [
+     0.1,
+     0.06,
+     0.05,
+     0.05,
+     0.06,
+     0.12,
+     0.35,
+     0.9,
+     1.7,
+     2.05,
+     2.1,
+     1.95,
+     1.45,
+     1.75,
+     2.0,
+     1.95,
+     1.7,
+     1.25,
+     0.7,
+     0.45,
+     0.35,
+     0.28,
+     0.2,
+     0.14
+    ],
+    "server_hourly": [
+     0.55,
+     0.5,
+     0.48,
+     0.48,
+     0.5,
+     0.55,
+     0.7,
+     0.95,
+     1.25,
+     1.4,
+     1.45,
+     1.4,
+     1.3,
+     1.35,
+     1.4,
+     1.38,
+     1.3,
+     1.15,
+     0.95,
+     0.8,
+     0.72,
+     0.66,
+     0.62,
+     0.58
+    ],
+    "weekly": [
+     1.0,
+     1.03,
+     1.03,
+     1.0,
+     0.92,
+     0.22,
+     0.18
+    ],
+    "flow_bytes": {
+     "median": 4500.0,
+     "sigma": 1.6,
+     "tail_prob": 0.04,
+     "tail_alpha": 1.3,
+     "tail_xmin": 400000.0
+    },
+    "flow_duration_ms": {
+     "median": 900.0,
+     "sigma": 1.4,
+     "tail_prob": 0.04,
+     "tail_alpha": 1.4,
+     "tail_xmin": 60000.0
+    },
+    "signin_failure_rate": 0.04,
+    "mobile_share": 0.25,
+    "new_country_rate": 0.01,
+    "processes_per_host_hour": 28.0
+   },
+   "fitted": {
+    "source": "fitted on RBA (2252048 records, one user in 7), LANL auth (7203 records, one record in 211), LANL flows (4999132 records, one record in 26), LANL proc (3906329 records, one record in 86); other values from default priors (hand-set, not fitted)",
+    "user_hourly": [
+     0.6164,
+     0.6697,
+     0.5664,
+     0.5531,
+     0.5664,
+     0.6197,
+     0.5931,
+     0.5364,
+     0.8763,
+     1.496,
+     1.646,
+     1.6293,
+     1.5327,
+     1.4527,
+     1.4694,
+     1.5927,
+     1.5394,
+     1.4094,
+     1.2062,
+     0.853,
+     0.6497,
+     0.6731,
+     0.6397,
+     0.6131
+    ],
+    "server_hourly": [
+     1.0758,
+     0.8793,
+     0.8252,
+     0.7909,
+     0.8089,
+     0.8102,
+     0.8006,
+     0.8188,
+     0.826,
+     0.8213,
+     0.9044,
+     0.7819,
+     0.8019,
+     0.8352,
+     0.969,
+     1.1986,
+     1.293,
+     1.2673,
+     1.3255,
+     1.2714,
+     1.2036,
+     1.1887,
+     1.2416,
+     1.2607
+    ],
+    "weekly": [
+     1.1608,
+     1.0895,
+     1.2308,
+     1.1168,
+     0.9461,
+     0.692,
+     0.764
+    ],
+    "flow_bytes": {
+     "median": 299.99999999999994,
+     "sigma": 1.7469167769870855,
+     "tail_prob": 0.05,
+     "tail_alpha": 0.7067461636558213,
+     "tail_xmin": 28965.450000000186
+    },
+    "flow_duration_ms": {
+     "median": 732.6923385368415,
+     "sigma": 1.9902573687101766,
+     "tail_prob": 0.05,
+     "tail_alpha": 146.57728735927492,
+     "tail_xmin": 60679.7782429593
+    },
+    "signin_failure_rate": 0.15590726086352907,
+    "mobile_share": 0.6506806249245132,
+    "new_country_rate": 0.006353018640900436,
+    "processes_per_host_hour": 14.827595083569854
+   }
+  },
+  "models": {
+   "test_runs": [
+    "test-1",
+    "test-2"
+   ],
+   "test_days": 4.0,
+   "kinds": {
+    "M1-user": {
+     "rows": 13723,
+     "positives": 323,
+     "pr_auc": 0.987,
+     "roc_auc": 0.9997,
+     "recall_at_1pct_fpr": 0.9907,
+     "threshold": 0.99674,
+     "recall_at_threshold": 0.9907,
+     "fpr_at_threshold": 0.002836,
+     "false_positives_per_day": 9.5,
+     "precision_at_threshold": 0.8939,
+     "recall_by_stage": {
+      "initial_access": 0.5,
+      "lateral_movement": 0.667,
+      "spray": 1.0
+     },
+     "detection_delay_min": {
+      "initial_access": [
+       4.4,
+       1.4
+      ],
+      "lateral_movement": [
+       11.1,
+       10.8
+      ],
+      "spray": [
+       11.0,
+       13.1
+      ]
+     }
+    },
+    "M1-ip": {
+     "rows": 2529,
+     "positives": 28,
+     "pr_auc": 0.9789,
+     "roc_auc": 0.9997,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 0.99418,
+     "recall_at_threshold": 1.0,
+     "fpr_at_threshold": 0.009596,
+     "false_positives_per_day": 6.0,
+     "precision_at_threshold": 0.5385,
+     "recall_by_stage": {
+      "initial_access": 1.0,
+      "spray": 1.0
+     },
+     "detection_delay_min": {
+      "initial_access": [
+       4.4,
+       1.4
+      ],
+      "spray": [
+       11.0,
+       13.1
+      ]
+     }
+    },
+    "M2": {
+     "rows": 488599,
+     "positives": 481,
+     "pr_auc": 0.999,
+     "roc_auc": 1.0,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 0.5,
+     "recall_at_threshold": 0.9688,
+     "fpr_at_threshold": 4e-06,
+     "false_positives_per_day": 0.5,
+     "precision_at_threshold": 0.9957,
+     "recall_by_stage": {
+      "collection": 0.833,
+      "command_and_control": 0.995,
+      "discovery": 0.967,
+      "exfiltration": 1.0,
+      "initial_access": 0.5,
+      "lateral_movement": 0.4,
+      "spray": 0.923
+     },
+     "detection_delay_min": {
+      "collection": [
+       19.1,
+       11.2
+      ],
+      "command_and_control": [
+       8.6,
+       13.0
+      ],
+      "discovery": [
+       4.3,
+       4.3
+      ],
+      "exfiltration": [
+       19.1
+      ],
+      "initial_access": [
+       4.4,
+       1.4
+      ],
+      "lateral_movement": [
+       11.1,
+       10.8
+      ],
+      "spray": [
+       11.0,
+       28.1
+      ]
+     }
+    },
+    "M3": {
+     "rows": 60714,
+     "positives": 18,
+     "pr_auc": 0.7892,
+     "roc_auc": 0.9443,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 0.99949,
+     "recall_at_threshold": 0.8889,
+     "fpr_at_threshold": 0.000412,
+     "false_positives_per_day": 6.25,
+     "precision_at_threshold": 0.3902,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 1.0,
+      "lateral_movement": 0.667
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ],
+      "initial_access": [
+       9.4,
+       11.4
+      ],
+      "lateral_movement": [
+       1.1,
+       0.8
+      ]
+     }
+    }
+   }
+  },
+  "e2e": {
+   "runs": [
+    {
+     "mode": "agent",
+     "seed": 401,
+     "campaign_start": "2026-03-16T17:00:22.885Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0145 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 15.6,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 18.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 8,
+     "actions_on_attack": 8,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 156,
+     "incidents": 41,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 3.8,
+     "alert_reduction": 0.7372,
+     "events": 366747,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 15,
+      "incidents_decided": 9,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 3,
+       "fp": 0,
+       "fn": 0
+      },
+      "attack_incidents_flagged": 3,
+      "attack_incidents_decided": 3,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 123,
+      "tool_calls": 108,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 123.0,
+      "latency_p95_s": 150.05,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed401",
+     "config": "agent",
+     "start": "2026-03-16T00:00:00+00:00",
+     "wall_s": 123.7
+    },
+    {
+     "mode": "agent",
+     "seed": 402,
+     "campaign_start": "2026-03-23T21:33:37.167Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0158 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 12.4,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 15.4,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 6,
+     "actions_on_attack": 6,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 294,
+     "incidents": 44,
+     "attack_incidents": 1,
+     "alert_to_incident_ratio": 6.68,
+     "alert_reduction": 0.8503,
+     "events": 360683,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 11,
+      "incidents_decided": 5,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 1,
+       "fp": 0,
+       "fn": 0
+      },
+      "attack_incidents_flagged": 1,
+      "attack_incidents_decided": 1,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 90,
+      "tool_calls": 79,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 122.8,
+      "latency_p95_s": 150.1,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed402",
+     "config": "agent",
+     "start": "2026-03-23T00:00:00+00:00",
+     "wall_s": 120.8
+    },
+    {
+     "mode": "agent",
+     "seed": 403,
+     "campaign_start": "2026-03-30T20:35:26.134Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0145 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 10.6,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 13.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 7,
+     "actions_on_attack": 7,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 149,
+     "incidents": 36,
+     "attack_incidents": 2,
+     "alert_to_incident_ratio": 4.14,
+     "alert_reduction": 0.7584,
+     "events": 373120,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 13,
+      "incidents_decided": 5,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 2,
+       "fp": 0,
+       "fn": 0
+      },
+      "attack_incidents_flagged": 2,
+      "attack_incidents_decided": 2,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 108,
+      "tool_calls": 95,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 124.7,
+      "latency_p95_s": 150.08,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed403",
+     "config": "agent",
+     "start": "2026-03-30T00:00:00+00:00",
+     "wall_s": 135.9
+    },
+    {
+     "mode": "agent",
+     "seed": 404,
+     "campaign_start": "2026-04-06T20:31:55.022Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 14.1,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 17.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 6,
+     "actions_on_attack": 6,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 168,
+     "incidents": 51,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 3.29,
+     "alert_reduction": 0.6964,
+     "events": 366150,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 7,
+      "incidents_decided": 4,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "tp": 2,
+       "fp": 0,
+       "fn": 1
+      },
+      "attack_incidents_flagged": 3,
+      "attack_incidents_decided": 3,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 56,
+      "tool_calls": 49,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 120.0,
+      "latency_p95_s": 150.04,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed404",
+     "config": "agent",
+     "start": "2026-04-06T00:00:00+00:00",
+     "wall_s": 132.1
+    },
+    {
+     "mode": "agent",
+     "seed": 405,
+     "campaign_start": "2026-04-13T18:27:00.907Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0085 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 4.0,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 6.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 5,
+     "actions_on_attack": 5,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 279,
+     "incidents": 35,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 7.97,
+     "alert_reduction": 0.8746,
+     "events": 365841,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 13,
+      "incidents_decided": 7,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.5,
+       "f1": 0.6666666666666666,
+       "tp": 1,
+       "fp": 0,
+       "fn": 1
+      },
+      "attack_incidents_flagged": 2,
+      "attack_incidents_decided": 2,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 102,
+      "tool_calls": 89,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 117.7,
+      "latency_p95_s": 150.03,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed405",
+     "config": "agent",
+     "start": "2026-04-13T00:00:00+00:00",
+     "wall_s": 131.5
+    },
+    {
+     "mode": "agent",
+     "seed": 406,
+     "campaign_start": "2026-04-20T21:35:42.184Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 10.3,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2"
+     ],
+     "contained": true,
+     "mttc_min": 13.3,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 7,
+     "actions_on_attack": 7,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 106,
+     "incidents": 38,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 2.79,
+     "alert_reduction": 0.6415,
+     "events": 375623,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 6,
+      "incidents_decided": 4,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "tp": 2,
+       "fp": 0,
+       "fn": 1
+      },
+      "attack_incidents_flagged": 3,
+      "attack_incidents_decided": 3,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 45,
+      "tool_calls": 39,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 112.5,
+      "latency_p95_s": 135.02,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed406",
+     "config": "agent",
+     "start": "2026-04-20T00:00:00+00:00",
+     "wall_s": 145.9
+    },
+    {
+     "mode": "agent",
+     "seed": 407,
+     "campaign_start": "2026-04-27T20:45:57.654Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0187 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 15.0,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 18.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 5,
+     "actions_on_attack": 5,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 248,
+     "incidents": 31,
+     "attack_incidents": 2,
+     "alert_to_incident_ratio": 8.0,
+     "alert_reduction": 0.875,
+     "events": 373782,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 7,
+      "incidents_decided": 2,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.5,
+       "f1": 0.6666666666666666,
+       "tp": 1,
+       "fp": 0,
+       "fn": 1
+      },
+      "attack_incidents_flagged": 2,
+      "attack_incidents_decided": 2,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 61,
+      "tool_calls": 54,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 130.8,
+      "latency_p95_s": 150.03,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed407",
+     "config": "agent",
+     "start": "2026-04-27T00:00:00+00:00",
+     "wall_s": 138.5
+    },
+    {
+     "mode": "agent",
+     "seed": 408,
+     "campaign_start": "2026-05-04T17:29:54.276Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0145 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 1.1,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 19.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 8,
+     "actions_on_attack": 8,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 145,
+     "incidents": 32,
+     "attack_incidents": 2,
+     "alert_to_incident_ratio": 4.53,
+     "alert_reduction": 0.7793,
+     "events": 368475,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 13,
+      "incidents_decided": 4,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 1.0,
+       "f1": 1.0,
+       "tp": 2,
+       "fp": 0,
+       "fn": 0
+      },
+      "attack_incidents_flagged": 2,
+      "attack_incidents_decided": 2,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 107,
+      "tool_calls": 94,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 123.5,
+      "latency_p95_s": 150.04,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed408",
+     "config": "agent",
+     "start": "2026-05-04T00:00:00+00:00",
+     "wall_s": 135.2
+    },
+    {
+     "mode": "agent",
+     "seed": 409,
+     "campaign_start": "2026-05-11T21:31:12.840Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0085 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 14.8,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 17.8,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 9,
+     "actions_on_attack": 9,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 186,
+     "incidents": 33,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 5.64,
+     "alert_reduction": 0.8226,
+     "events": 364555,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 12,
+      "incidents_decided": 4,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.6666666666666666,
+       "f1": 0.8,
+       "tp": 2,
+       "fp": 0,
+       "fn": 1
+      },
+      "attack_incidents_flagged": 3,
+      "attack_incidents_decided": 3,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 98,
+      "tool_calls": 86,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 122.5,
+      "latency_p95_s": 150.04,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed409",
+     "config": "agent",
+     "start": "2026-05-11T00:00:00+00:00",
+     "wall_s": 137.1
+    },
+    {
+     "mode": "agent",
+     "seed": 410,
+     "campaign_start": "2026-05-18T18:06:32.325Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0187 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 9.5,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 12.5,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 6,
+     "actions_on_attack": 6,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 139,
+     "incidents": 37,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 3.76,
+     "alert_reduction": 0.7338,
+     "events": 371422,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "agent": {
+      "decisions": 11,
+      "incidents_decided": 5,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.5,
+       "f1": 0.6666666666666666,
+       "tp": 2,
+       "fp": 0,
+       "fn": 2
+      },
+      "attack_incidents_flagged": 4,
+      "attack_incidents_decided": 4,
+      "attack_dismissals_escalated": 0,
+      "action_correctness": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "llm_calls": 80,
+      "tool_calls": 69,
+      "invalid_tool_calls": 0,
+      "latency_mean_s": 109.1,
+      "latency_p95_s": 150.03,
+      "timeouts": 0,
+      "failures": 0,
+      "escalated_dismissals": 0
+     },
+     "drift": null,
+     "name": "agent-seed410",
+     "config": "agent",
+     "start": "2026-05-18T00:00:00+00:00",
+     "wall_s": 134.9
+    },
+    {
+     "mode": "detectors",
+     "seed": 401,
+     "campaign_start": "2026-03-16T17:00:22.885Z",
+     "campaign_status": "stalled",
+     "stall_reason": "access infrastructure blocked before execution",
+     "stopped_by": [
+      "block_ip"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 15.6,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 15.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 17,
+     "actions_on_attack": 10,
+     "false_containments": 7,
+     "false_containments_by_type": {
+      "block_ip": 4,
+      "revoke_sessions": 3
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 265,
+     "incidents": 39,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 6.79,
+     "alert_reduction": 0.8528,
+     "events": 367217,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed401",
+     "config": "detectors",
+     "start": "2026-03-16T00:00:00+00:00",
+     "wall_s": 122.3
+    },
+    {
+     "mode": "detectors",
+     "seed": 402,
+     "campaign_start": "2026-03-23T21:33:37.167Z",
+     "campaign_status": "stalled",
+     "stall_reason": "access infrastructure blocked before execution",
+     "stopped_by": [
+      "block_ip"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 12.4,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 12.4,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 16,
+     "actions_on_attack": 10,
+     "false_containments": 6,
+     "false_containments_by_type": {
+      "block_ip": 2,
+      "revoke_sessions": 3,
+      "isolate_host": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 304,
+     "incidents": 46,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 6.61,
+     "alert_reduction": 0.8487,
+     "events": 361302,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed402",
+     "config": "detectors",
+     "start": "2026-03-23T00:00:00+00:00",
+     "wall_s": 129.0
+    },
+    {
+     "mode": "detectors",
+     "seed": 403,
+     "campaign_start": "2026-03-30T20:35:26.134Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 10.6,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 10.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 14,
+     "actions_on_attack": 9,
+     "false_containments": 5,
+     "false_containments_by_type": {
+      "block_ip": 2,
+      "revoke_sessions": 2,
+      "isolate_host": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 161,
+     "incidents": 38,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 4.24,
+     "alert_reduction": 0.764,
+     "events": 372934,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed403",
+     "config": "detectors",
+     "start": "2026-03-30T00:00:00+00:00",
+     "wall_s": 135.2
+    },
+    {
+     "mode": "detectors",
+     "seed": 404,
+     "campaign_start": "2026-04-06T20:31:55.022Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0145 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 14.1,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 14.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 8,
+     "actions_on_attack": 8,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 261,
+     "incidents": 52,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 5.02,
+     "alert_reduction": 0.8008,
+     "events": 366175,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed404",
+     "config": "detectors",
+     "start": "2026-04-06T00:00:00+00:00",
+     "wall_s": 132.8
+    },
+    {
+     "mode": "detectors",
+     "seed": 405,
+     "campaign_start": "2026-04-13T18:27:00.907Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 4.0,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2"
+     ],
+     "contained": true,
+     "mttc_min": 4.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 15,
+     "actions_on_attack": 6,
+     "false_containments": 9,
+     "false_containments_by_type": {
+      "block_ip": 4,
+      "revoke_sessions": 4,
+      "isolate_host": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 118,
+     "incidents": 36,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 3.28,
+     "alert_reduction": 0.6949,
+     "events": 365390,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed405",
+     "config": "detectors",
+     "start": "2026-04-13T00:00:00+00:00",
+     "wall_s": 133.8
+    },
+    {
+     "mode": "detectors",
+     "seed": 406,
+     "campaign_start": "2026-04-20T21:35:42.184Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0085 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 10.3,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 10.3,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 10,
+     "actions_on_attack": 10,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 229,
+     "incidents": 36,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 6.36,
+     "alert_reduction": 0.8428,
+     "events": 375805,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed406",
+     "config": "detectors",
+     "start": "2026-04-20T00:00:00+00:00",
+     "wall_s": 138.7
+    },
+    {
+     "mode": "detectors",
+     "seed": 407,
+     "campaign_start": "2026-04-27T20:45:57.654Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0187 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 15.0,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 15.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 9,
+     "actions_on_attack": 9,
+     "false_containments": 0,
+     "false_containments_by_type": {},
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 250,
+     "incidents": 31,
+     "attack_incidents": 2,
+     "alert_to_incident_ratio": 8.06,
+     "alert_reduction": 0.876,
+     "events": 373791,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed407",
+     "config": "detectors",
+     "start": "2026-04-27T00:00:00+00:00",
+     "wall_s": 132.8
+    },
+    {
+     "mode": "detectors",
+     "seed": 408,
+     "campaign_start": "2026-05-04T17:29:54.276Z",
+     "campaign_status": "stalled",
+     "stall_reason": "access infrastructure blocked before execution",
+     "stopped_by": [
+      "block_ip"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 1.1,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2",
+      "M3"
+     ],
+     "contained": true,
+     "mttc_min": 1.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 13,
+     "actions_on_attack": 9,
+     "false_containments": 4,
+     "false_containments_by_type": {
+      "isolate_host": 1,
+      "block_ip": 2,
+      "revoke_sessions": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 240,
+     "incidents": 33,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 7.27,
+     "alert_reduction": 0.8625,
+     "events": 368793,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed408",
+     "config": "detectors",
+     "start": "2026-05-04T00:00:00+00:00",
+     "wall_s": 132.8
+    },
+    {
+     "mode": "detectors",
+     "seed": 409,
+     "campaign_start": "2026-05-11T21:31:12.840Z",
+     "campaign_status": "stalled",
+     "stall_reason": "access infrastructure blocked before discovery",
+     "stopped_by": [
+      "block_ip"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 14.8,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2"
+     ],
+     "contained": true,
+     "mttc_min": 14.8,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 12,
+     "actions_on_attack": 10,
+     "false_containments": 2,
+     "false_containments_by_type": {
+      "block_ip": 1,
+      "revoke_sessions": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 122,
+     "incidents": 35,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 3.49,
+     "alert_reduction": 0.7131,
+     "events": 365262,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed409",
+     "config": "detectors",
+     "start": "2026-05-11T00:00:00+00:00",
+     "wall_s": 138.8
+    },
+    {
+     "mode": "detectors",
+     "seed": 410,
+     "campaign_start": "2026-05-18T18:06:32.325Z",
+     "campaign_status": "stalled",
+     "stall_reason": "access infrastructure blocked before discovery",
+     "stopped_by": [
+      "block_ip"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 9.5,
+     "detectors_on_attack": [
+      "M1-ip",
+      "M1-user",
+      "M2"
+     ],
+     "contained": true,
+     "mttc_min": 9.5,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 14,
+     "actions_on_attack": 10,
+     "false_containments": 4,
+     "false_containments_by_type": {
+      "isolate_host": 1,
+      "block_ip": 2,
+      "revoke_sessions": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 213,
+     "incidents": 37,
+     "attack_incidents": 6,
+     "alert_to_incident_ratio": 5.76,
+     "alert_reduction": 0.8263,
+     "events": 371812,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "detectors-seed410",
+     "config": "detectors",
+     "start": "2026-05-18T00:00:00+00:00",
+     "wall_s": 114.1
+    },
+    {
+     "mode": "rules",
+     "seed": 401,
+     "campaign_start": "2026-03-16T17:00:22.885Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 15.6,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04"
+     ],
+     "contained": true,
+     "mttc_min": 15.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 12,
+     "actions_on_attack": 11,
+     "false_containments": 1,
+     "false_containments_by_type": {
+      "revoke_sessions": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 232,
+     "incidents": 79,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 2.94,
+     "alert_reduction": 0.6595,
+     "events": 367177,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed401",
+     "config": "rules",
+     "start": "2026-03-16T00:00:00+00:00",
+     "wall_s": 91.3
+    },
+    {
+     "mode": "rules",
+     "seed": 402,
+     "campaign_start": "2026-03-23T21:33:37.167Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 12.4,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04"
+     ],
+     "contained": true,
+     "mttc_min": 12.4,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 11,
+     "actions_on_attack": 8,
+     "false_containments": 3,
+     "false_containments_by_type": {
+      "revoke_sessions": 2,
+      "block_ip": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 454,
+     "incidents": 96,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 4.73,
+     "alert_reduction": 0.7885,
+     "events": 361142,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed402",
+     "config": "rules",
+     "start": "2026-03-23T00:00:00+00:00",
+     "wall_s": 99.5
+    },
+    {
+     "mode": "rules",
+     "seed": 403,
+     "campaign_start": "2026-03-30T20:35:26.134Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0064 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 10.6,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R05",
+      "rule:R07",
+      "rule:R10"
+     ],
+     "contained": true,
+     "mttc_min": 25.6,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 14,
+     "actions_on_attack": 10,
+     "false_containments": 4,
+     "false_containments_by_type": {
+      "revoke_sessions": 3,
+      "block_ip": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 262,
+     "incidents": 76,
+     "attack_incidents": 3,
+     "alert_to_incident_ratio": 3.45,
+     "alert_reduction": 0.7099,
+     "events": 373104,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed403",
+     "config": "rules",
+     "start": "2026-03-30T00:00:00+00:00",
+     "wall_s": 99.2
+    },
+    {
+     "mode": "rules",
+     "seed": 404,
+     "campaign_start": "2026-04-06T20:31:55.022Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0064 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 14.1,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R05",
+      "rule:R07"
+     ],
+     "contained": true,
+     "mttc_min": 29.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 15,
+     "actions_on_attack": 10,
+     "false_containments": 5,
+     "false_containments_by_type": {
+      "revoke_sessions": 4,
+      "block_ip": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 470,
+     "incidents": 96,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 4.9,
+     "alert_reduction": 0.7957,
+     "events": 366168,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed404",
+     "config": "rules",
+     "start": "2026-04-06T00:00:00+00:00",
+     "wall_s": 99.2
+    },
+    {
+     "mode": "rules",
+     "seed": 405,
+     "campaign_start": "2026-04-13T18:27:00.907Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 19.0,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R07",
+      "rule:R10"
+     ],
+     "contained": true,
+     "mttc_min": 19.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 15,
+     "actions_on_attack": 11,
+     "false_containments": 4,
+     "false_containments_by_type": {
+      "isolate_host": 1,
+      "revoke_sessions": 2,
+      "block_ip": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 1,
+      "approved": 1,
+      "approved_automatically": 1,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 1
+      }
+     },
+     "alerts": 301,
+     "incidents": 71,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 4.24,
+     "alert_reduction": 0.7641,
+     "events": 366480,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed405",
+     "config": "rules",
+     "start": "2026-04-13T00:00:00+00:00",
+     "wall_s": 100.7
+    },
+    {
+     "mode": "rules",
+     "seed": 406,
+     "campaign_start": "2026-04-20T21:35:42.184Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 10.3,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R07",
+      "rule:R10"
+     ],
+     "contained": true,
+     "mttc_min": 10.3,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 12,
+     "actions_on_attack": 10,
+     "false_containments": 2,
+     "false_containments_by_type": {
+      "revoke_sessions": 2
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 0,
+      "approved": 0,
+      "approved_automatically": 0,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {}
+     },
+     "alerts": 313,
+     "incidents": 86,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 3.64,
+     "alert_reduction": 0.7252,
+     "events": 375871,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed406",
+     "config": "rules",
+     "start": "2026-04-20T00:00:00+00:00",
+     "wall_s": 101.9
+    },
+    {
+     "mode": "rules",
+     "seed": 407,
+     "campaign_start": "2026-04-27T20:45:57.654Z",
+     "campaign_status": "stalled",
+     "stall_reason": "foothold WS-0085 isolated before credential_access",
+     "stopped_by": [
+      "isolate_host"
+     ],
+     "furthest_stage": "command_and_control",
+     "furthest_stage_index": 5,
+     "detected": true,
+     "mttd_min": 15.0,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R05",
+      "rule:R07",
+      "rule:R10"
+     ],
+     "contained": true,
+     "mttc_min": 30.0,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 12,
+     "actions_on_attack": 10,
+     "false_containments": 2,
+     "false_containments_by_type": {
+      "revoke_sessions": 1,
+      "isolate_host": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 2,
+      "approved": 2,
+      "approved_automatically": 2,
+      "approved_on_attack": 1,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 2
+      }
+     },
+     "alerts": 229,
+     "incidents": 71,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 3.23,
+     "alert_reduction": 0.69,
+     "events": 374145,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed407",
+     "config": "rules",
+     "start": "2026-04-27T00:00:00+00:00",
+     "wall_s": 99.4
+    },
+    {
+     "mode": "rules",
+     "seed": 408,
+     "campaign_start": "2026-05-04T17:29:54.276Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before execution",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "discovery",
+     "furthest_stage_index": 3,
+     "detected": true,
+     "mttd_min": 1.1,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04",
+      "rule:R07",
+      "rule:R10"
+     ],
+     "contained": true,
+     "mttc_min": 1.1,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 15,
+     "actions_on_attack": 10,
+     "false_containments": 5,
+     "false_containments_by_type": {
+      "revoke_sessions": 3,
+      "isolate_host": 2
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 2,
+      "approved": 2,
+      "approved_automatically": 2,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 2
+      }
+     },
+     "alerts": 297,
+     "incidents": 78,
+     "attack_incidents": 5,
+     "alert_to_incident_ratio": 3.81,
+     "alert_reduction": 0.7374,
+     "events": 368843,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed408",
+     "config": "rules",
+     "start": "2026-05-04T00:00:00+00:00",
+     "wall_s": 98.0
+    },
+    {
+     "mode": "rules",
+     "seed": 409,
+     "campaign_start": "2026-05-11T21:31:12.840Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 14.8,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04"
+     ],
+     "contained": true,
+     "mttc_min": 14.8,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 16,
+     "actions_on_attack": 9,
+     "false_containments": 7,
+     "false_containments_by_type": {
+      "revoke_sessions": 4,
+      "isolate_host": 2,
+      "block_ip": 1
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 2,
+      "approved": 2,
+      "approved_automatically": 2,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 2
+      }
+     },
+     "alerts": 408,
+     "incidents": 86,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 4.74,
+     "alert_reduction": 0.7892,
+     "events": 365326,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed409",
+     "config": "rules",
+     "start": "2026-05-11T00:00:00+00:00",
+     "wall_s": 104.7
+    },
+    {
+     "mode": "rules",
+     "seed": 410,
+     "campaign_start": "2026-05-18T18:06:32.325Z",
+     "campaign_status": "stalled",
+     "stall_reason": "no usable compromised account before discovery",
+     "stopped_by": [
+      "revoke_sessions"
+     ],
+     "furthest_stage": "spray",
+     "furthest_stage_index": 1,
+     "detected": true,
+     "mttd_min": 9.5,
+     "detectors_on_attack": [
+      "rule:R01",
+      "rule:R03",
+      "rule:R04"
+     ],
+     "contained": true,
+     "mttc_min": 9.5,
+     "stopped_before_exfiltration": true,
+     "exfil_gb": 0.0,
+     "actions_executed": 12,
+     "actions_on_attack": 9,
+     "false_containments": 3,
+     "false_containments_by_type": {
+      "revoke_sessions": 1,
+      "isolate_host": 2
+     },
+     "approvals": {
+      "approval": "automatic",
+      "delay_min": 0.0,
+      "needed": 2,
+      "approved": 2,
+      "approved_automatically": 2,
+      "approved_on_attack": 0,
+      "rejected": 0,
+      "waiting": 0,
+      "by_type": {
+       "isolate_host": 2
+      }
+     },
+     "alerts": 359,
+     "incidents": 81,
+     "attack_incidents": 4,
+     "alert_to_incident_ratio": 4.43,
+     "alert_reduction": 0.7744,
+     "events": 371752,
+     "drift_alarms": 0,
+     "retrains": 0,
+     "drift": null,
+     "name": "rules-seed410",
+     "config": "rules",
+     "start": "2026-05-18T00:00:00+00:00",
+     "wall_s": 67.3
+    }
+   ],
+   "summary": {
+    "agent": {
+     "runs": 10,
+     "detected": 1.0,
+     "mttd_min_median": 11.5,
+     "mttd_min_mean": 10.74,
+     "contained": 1.0,
+     "mttc_min_median": 16.25,
+     "mttc_min_mean": 15.14,
+     "stopped_before_exfiltration": 1.0,
+     "exfil_gb_mean": 0.0,
+     "furthest_stage_mean": 4.4,
+     "furthest_stage": {
+      "command_and_control": 8,
+      "discovery": 1,
+      "spray": 1
+     },
+     "false_containments_mean": 0.0,
+     "false_containments_total": 0,
+     "runs_without_false_containment": 1.0,
+     "actions_executed_mean": 6.7,
+     "alerts_mean": 187.0,
+     "incidents_mean": 37.8,
+     "alert_reduction_mean": 0.78,
+     "wall_s_mean": 133.56,
+     "stopped_by_approved_action": 8,
+     "approvals": {
+      "runs": 10,
+      "needed_mean": 0.8,
+      "approved": 8,
+      "approved_on_attack": 8,
+      "waiting": 0,
+      "waiting_mean": 0.0,
+      "rejected": 0,
+      "by_type": {
+       "isolate_host": 8
+      }
+     },
+     "agent": {
+      "decisions": 108,
+      "verdict": {
+       "precision": 1.0,
+       "recall": 0.72,
+       "f1": 0.8372093023255813,
+       "tp": 18,
+       "fp": 0,
+       "fn": 7
+      },
+      "attack_incidents_flagged": 25,
+      "attack_incidents_decided": 25,
+      "action_correctness_mean": 1.0,
+      "invalid_tool_call_rate": 0.0,
+      "latency_mean_s": 120.66,
+      "latency_p95_s": 150.1,
+      "timeouts": 0,
+      "escalated_dismissals": 0
+     }
+    },
+    "detectors": {
+     "runs": 10,
+     "detected": 1.0,
+     "mttd_min_median": 11.5,
+     "mttd_min_mean": 10.74,
+     "contained": 1.0,
+     "mttc_min_median": 11.5,
+     "mttc_min_mean": 10.74,
+     "stopped_before_exfiltration": 1.0,
+     "exfil_gb_mean": 0.0,
+     "furthest_stage_mean": 3.0,
+     "furthest_stage": {
+      "discovery": 4,
+      "command_and_control": 3,
+      "spray": 3
+     },
+     "false_containments_mean": 3.7,
+     "false_containments_total": 37,
+     "runs_without_false_containment": 0.3,
+     "actions_executed_mean": 12.8,
+     "alerts_mean": 216.3,
+     "incidents_mean": 38.3,
+     "alert_reduction_mean": 0.81,
+     "wall_s_mean": 131.03,
+     "stopped_by_approved_action": 3,
+     "approvals": {
+      "runs": 10,
+      "needed_mean": 0.8,
+      "approved": 8,
+      "approved_on_attack": 3,
+      "waiting": 0,
+      "waiting_mean": 0.0,
+      "rejected": 0,
+      "by_type": {
+       "isolate_host": 8
+      }
+     }
+    },
+    "rules": {
+     "runs": 10,
+     "detected": 1.0,
+     "mttd_min_median": 13.25,
+     "mttd_min_mean": 12.24,
+     "contained": 1.0,
+     "mttc_min_median": 15.2,
+     "mttc_min_mean": 16.74,
+     "stopped_before_exfiltration": 1.0,
+     "exfil_gb_mean": 0.0,
+     "furthest_stage_mean": 2.8,
+     "furthest_stage": {
+      "spray": 4,
+      "command_and_control": 3,
+      "discovery": 3
+     },
+     "false_containments_mean": 3.6,
+     "false_containments_total": 36,
+     "runs_without_false_containment": 0.0,
+     "actions_executed_mean": 13.4,
+     "alerts_mean": 332.5,
+     "incidents_mean": 82.0,
+     "alert_reduction_mean": 0.74,
+     "wall_s_mean": 96.12,
+     "stopped_by_approved_action": 3,
+     "approvals": {
+      "runs": 10,
+      "needed_mean": 1.1,
+      "approved": 11,
+      "approved_on_attack": 3,
+      "waiting": 0,
+      "waiting_mean": 0.0,
+      "rejected": 0,
+      "by_type": {
+       "isolate_host": 11
+      }
+     }
+    }
+   },
+   "tests": {
+    "agent_vs_detectors": {
+     "false_containments": {
+      "n": 10,
+      "median_difference": -4.0,
+      "p_value": 0.0156
+     },
+     "furthest_stage_index": {
+      "n": 10,
+      "median_difference": 2.0,
+      "p_value": 0.1953
+     },
+     "exfil_gb": {
+      "n": 10,
+      "median_difference": 0.0,
+      "p_value": null
+     },
+     "mttc_min": {
+      "n": 10,
+      "median_difference": 3.0,
+      "p_value": 0.002
+     },
+     "incidents": {
+      "n": 10,
+      "median_difference": -1.0,
+      "p_value": 0.4141
+     }
+    },
+    "agent_vs_rules": {
+     "false_containments": {
+      "n": 10,
+      "median_difference": -3.5,
+      "p_value": 0.002
+     },
+     "furthest_stage_index": {
+      "n": 10,
+      "median_difference": 2.0,
+      "p_value": 0.1172
+     },
+     "exfil_gb": {
+      "n": 10,
+      "median_difference": 0.0,
+      "p_value": null
+     },
+     "mttc_min": {
+      "n": 10,
+      "median_difference": 3.0,
+      "p_value": 0.8047
+     },
+     "incidents": {
+      "n": 10,
+      "median_difference": -44.5,
+      "p_value": 0.002
+     }
     }
    }
   }
