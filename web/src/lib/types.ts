@@ -541,6 +541,10 @@ export interface ReviewSession {
   name: string;
   analyst: string | null;
   seed: number | null;
+  /** The demo's configuration, and whether every action waited for the analyst (older sessions lack them). */
+  mode?: string | null;
+  llm?: string | null;
+  hold_all?: boolean;
   held: number;
   should_approve: number;
   decided: number;

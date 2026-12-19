@@ -184,6 +184,12 @@ function DelayTests({ tests }: { tests: NonNullable<Evaluation["approval_delay"]
   );
 }
 
+function sessionConfig(s: ReviewSession): string {
+  if (!s.mode) return "—";
+  if (s.mode !== "agent") return configMeta(s.mode).label;
+  return configMeta(s.llm && s.llm !== "scripted" ? `agent:${s.llm.replace(/^ollama:/, "")}` : "agent").label;
+}
+
 function Sessions({ sessions }: { sessions: ReviewSession[] }) {
   return (
     <Card>
@@ -197,7 +203,8 @@ function Sessions({ sessions }: { sessions: ReviewSession[] }) {
           <p className="text-xs text-dim">No sessions recorded yet. A session takes three steps:</p>
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-xs text-dim">
             <li>
-              Start the live demo on a seed nobody has looked at, with <code className="font-mono text-ink">soc demo --seed 601 --pause-for-approval</code>.
+              Start the live demo on a seed nobody has looked at, with <code className="font-mono text-ink">soc demo --seed 601 --pause-for-approval --hold-all</code>. With{" "}
+              <code className="font-mono text-ink">--hold-all</code> every action waits for you, not only the high-impact ones.
             </li>
             <li>Approve or reject every held action on the Actions page. The clock waits while an action is held, so take the time you need.</li>
             <li>
@@ -211,7 +218,7 @@ function Sessions({ sessions }: { sessions: ReviewSession[] }) {
           <table className="w-full text-left text-xs">
             <thead className="text-faint">
               <tr className="border-b border-line">
-                {["Session", "Analyst", "Held", "Correct", "Wrong approvals", "Wrong rejections", "Not decided", "Response (median)", "Response (p95)", "Attack"].map((h) => (
+                {["Session", "Analyst", "Configuration", "Actions that wait", "Held", "Correct", "Wrong approvals", "Wrong rejections", "Not decided", "Response (median)", "Response (p95)", "Attack"].map((h) => (
                   <th key={h} className="px-4 py-2 font-medium">
                     {h}
                   </th>
@@ -223,6 +230,8 @@ function Sessions({ sessions }: { sessions: ReviewSession[] }) {
                 <tr key={s.name}>
                   <td className="px-4 py-2 text-ink">{s.name}</td>
                   <td className="px-4 py-2">{s.analyst ?? "—"}</td>
+                  <td className="px-4 py-2">{sessionConfig(s)}</td>
+                  <td className="px-4 py-2">{s.hold_all ? "all" : "high impact"}</td>
                   <td className="px-4 py-2 font-mono">{s.held}</td>
                   <td className="px-4 py-2 font-mono">
                     {s.correct}/{s.decided}

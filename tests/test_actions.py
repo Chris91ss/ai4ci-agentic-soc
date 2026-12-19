@@ -57,6 +57,17 @@ def test_policy_gate_targets_and_protected_assets(inventory) -> None:
     assert gate.evaluate("format_disk", "x", "agent", T0).outcome == "deny"
 
 
+def test_hold_all_makes_every_action_wait_for_the_analyst(inventory) -> None:
+    gate = PolicyGate(inventory, PolicyConfig(hold_all=True))
+    user = next(iter(inventory.users.values()))
+    assert gate.evaluate("block_ip", "95.216.10.10", "agent", T0).outcome == "pending_approval"
+    assert (
+        gate.evaluate("revoke_sessions", user.user_id, "playbook", T0).outcome == "pending_approval"
+    )
+    assert gate.evaluate("block_ip", "10.10.1.5", "agent", T0).outcome == "deny"
+    assert gate.evaluate("revoke_sessions", user.user_id, "analyst", T0).outcome == "execute"
+
+
 def test_lifecycle_audit_and_feedback_to_the_simulator(sim, inventory) -> None:
     store = Store.memory()
     applied = []

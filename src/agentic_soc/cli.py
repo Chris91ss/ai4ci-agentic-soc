@@ -665,6 +665,10 @@ def demo(
         False,
         help="Stop the simulation clock while an action waits for the analyst (analyst sessions).",
     ),
+    hold_all: bool = typer.Option(
+        False,
+        help="Every action waits for the analyst, not only the high-impact ones (analyst sessions).",
+    ),
     models: Path = typer.Option(Path("models"), help="Model registry."),
     approval_delay: float | None = typer.Option(
         None, help="Auto-approve held actions after this many simulated seconds (default: analyst)."
@@ -675,6 +679,7 @@ def demo(
     cors: list[str] | None = typer.Option(None, help="Allowed console origins."),
 ) -> None:
     """Live demo: simulator, SOC pipeline and console API in one process."""
+    from agentic_soc.actions import PolicyConfig
     from agentic_soc.api import ConsoleService
     from agentic_soc.detectors.registry import ModelRegistry
     from agentic_soc.pipeline import PipelineConfig
@@ -693,13 +698,14 @@ def demo(
     store = Store(f"sqlite:///{out / 'soc.db'}")
     store.init_schema()
     config = PipelineConfig(mode=mode, llm=llm, auto_approve=approval_delay is not None,  # type: ignore[arg-type]
-                            approval_delay_s=max(1.0, approval_delay or 0.0))  # fmt: skip
+                            approval_delay_s=max(1.0, approval_delay or 0.0),
+                            policy=PolicyConfig(hold_all=hold_all))  # fmt: skip
     sim = Simulator(cfg)
     (out / "inventory.json").write_text(json.dumps(sim.ent.inventory(), indent=1) + "\n")
     runner = LiveDemo(sim, ModelRegistry(models).load_set(), config, store, speed=speed,
                       pause_for_agent=pause_for_agent, pause_for_approval=pause_for_approval)  # fmt: skip
     session = {"seed": seed, "speed": speed, "pause_for_agent": pause_for_agent,
-               "pause_for_approval": pause_for_approval}  # fmt: skip
+               "pause_for_approval": pause_for_approval, "hold_all": hold_all}  # fmt: skip
     service = ConsoleService(store, pipeline=runner.pipeline, broker=runner.broker,
                              run={"name": "live demo", "mode": mode} | session,
                              evaluation_dir=Path("docs/evaluation"))  # fmt: skip
@@ -707,8 +713,10 @@ def demo(
     pausing = [p for p, on in (("the agent investigates", pause_for_agent),
                                ("an action waits for approval", pause_for_approval)) if on]  # fmt: skip
     paused = f", paused while {' or '.join(pausing)}" if pausing else ""
+    held = ", every action waits for the analyst" if hold_all else ""
     console.print(
-        f"live demo at {speed:g}x{paused}: console API on http://{host}:{port}/api; Ctrl-C to stop"
+        f"live demo at {speed:g}x{paused}{held}: console API on http://{host}:{port}/api; "
+        "Ctrl-C to stop"
     )
     try:
         _serve(service, host, port, cors)
@@ -1009,7 +1017,9 @@ def evaluate_review(
             "[yellow]the clock ran on while actions waited (no --pause-for-approval)[/yellow]"
         )
     session = {"name": name, "analyst": analyst, "seed": summary.get("seed"),
-               "speed": summary.get("speed"), "paused_for_approval": summary.get("pause_for_approval")}  # fmt: skip
+               "mode": summary.get("mode"), "llm": summary.get("llm"),
+               "hold_all": bool(summary.get("hold_all")), "speed": summary.get("speed"),
+               "paused_for_approval": summary.get("pause_for_approval")}  # fmt: skip
     session |= review_metrics(log, truth)
     console.print(f"{name}: {session['held']} held, {session['correct']}/{session['decided']} decided "
                   f"correctly, median response {session['response_s_median']} s")  # fmt: skip

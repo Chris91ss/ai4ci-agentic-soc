@@ -28,6 +28,7 @@ Outcome = Literal["execute", "pending_approval", "deny"]
 @dataclass
 class PolicyConfig:
     auto_approve_high_impact: bool = False  # unattended evaluation runs only
+    hold_all: bool = False  # analyst sessions: every action waits, not only high-impact ones
     max_actions_per_incident: int = 6
     max_auto_actions_per_hour: int = 12
     protected_roles: set[str] = field(default_factory=lambda: set(PROTECTED_ROLES))
@@ -114,6 +115,8 @@ class PolicyGate:
             )
         if requested_by == "analyst":
             return Verdict("execute", "requested by an analyst", normalised)
+        if self.cfg.hold_all:
+            return Verdict("pending_approval", "every action waits for the analyst", normalised)
         impact = ACTION_IMPACT[action_type]
         if impact == "high" and not self.cfg.auto_approve_high_impact:
             return Verdict(

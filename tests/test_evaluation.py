@@ -140,13 +140,17 @@ def test_review_cli_scores_a_session_from_the_demo_directory(tmp_path) -> None:
     # Written the way the demo writes its run directory (datetimes as str).
     (run / "log.jsonl").write_text("".join(json.dumps(e, default=str) + "\n" for e in log))
     (run / "truth.json").write_text(json.dumps(_outcome([]).truth))
-    (run / "summary.json").write_text(json.dumps({"seed": 601, "pause_for_approval": True}))
+    summary = {"seed": 601, "mode": "agent", "llm": "scripted", "pause_for_approval": True,
+               "hold_all": True}  # fmt: skip
+    (run / "summary.json").write_text(json.dumps(summary))
     args = ["evaluate", "review", "--name", "ana-1", "--analyst", "ana", "--run", str(run)]
     result = CliRunner().invoke(app, [*args, "--out", str(out)])
     assert result.exit_code == 0, result.output
     (session,) = json.loads((out / "results.json").read_text())["review"]["sessions"]
     assert (session["seed"], session["correct"], session["response_s_median"]) == (601, 1, 25.0)
-    assert "| ana-1 | ana | 601 |" in (out / "README.md").read_text()
+    assert (session["mode"], session["hold_all"]) == ("agent", True)
+    row = "| ana-1 | ana | 601 | Agent (scripted analyst) + M1-M3 | all | 1 |"
+    assert row in (out / "README.md").read_text()
 
 
 def test_decisions_on_merged_incidents_count_for_the_survivor() -> None:
