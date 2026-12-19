@@ -74,7 +74,7 @@ function PageTitle() {
         {typeof run.name === "string" ? <Badge>{run.name}</Badge> : null}
         {health?.mode ? (
           <Badge tone="brand" icon={<IconRobot size={12} />}>
-            {health.mode === "agent" ? `Agent · ${health.llm ?? ""}` : "Detectors + playbooks"}
+            {health.mode === "agent" ? `Agent · ${health.llm ?? ""}` : health.mode === "rules" ? "Rules + playbooks" : "Detectors + playbooks"}
           </Badge>
         ) : null}
         {typeof run.seed === "number" ? <Badge className="font-mono">seed {run.seed}</Badge> : null}

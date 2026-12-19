@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 
 import { api, DATA_MODE, type EvidenceFilters, type IncidentFilters } from "./api";
 
@@ -26,7 +27,17 @@ export const keys = {
   driftLog: ["drift-log"] as const,
 };
 
-export const useHealth = () => useQuery({ queryKey: keys.health, queryFn: api.health, refetchInterval: every(5_000) });
+const noSubscription = () => () => {};
+const useHydrated = () => useSyncExternalStore(noSubscription, () => true, () => false);
+
+/** The pipeline's health. The shell asks for it at once, and Next can hydrate a page after the
+ * answer has arrived, so until hydration ends this returns what the server rendered with (no
+ * data); otherwise the page's HTML would not match. */
+export function useHealth() {
+  const hydrated = useHydrated();
+  const { data } = useQuery({ queryKey: keys.health, queryFn: api.health, refetchInterval: every(5_000) });
+  return { data: hydrated ? data : undefined };
+}
 
 export const useStreamHealth = (hours = 6) =>
   useQuery({ queryKey: keys.streamHealth(hours), queryFn: () => api.streamHealth(hours), refetchInterval: every(10_000) });

@@ -58,8 +58,10 @@ function RunCard() {
   const { data: health } = useHealth();
   const run = health?.run ?? {};
   const isLive = live.mode === "live";
+  const mode = String(health?.mode ?? run.mode ?? "agent");
   const llm = String(health?.llm ?? run.llm ?? "scripted");
-  const agent = llm === "scripted" ? "scripted analyst" : llm.replace(/^ollama:/, "");
+  const responder =
+    mode === "detectors" ? "detectors + playbooks" : mode === "rules" ? "rules + playbooks" : llm === "scripted" ? "scripted analyst" : llm.replace(/^ollama:/, "");
   const name = typeof run.name === "string" ? run.name : isLive ? "live pipeline" : "recorded run";
   const progress = Math.round(live.progress * 100);
   return (
@@ -106,7 +108,7 @@ function RunCard() {
       )}
       <div className="mt-2.5 flex items-center gap-1.5 text-[11px] text-dim">
         <IconRobot size={13} className="shrink-0 text-brand" />
-        <span className="truncate">{agent}</span>
+        <span className="truncate">{responder}</span>
         {run.seed !== undefined ? <span className="ml-auto shrink-0 font-mono text-faint">seed {String(run.seed)}</span> : null}
       </div>
     </motion.div>
