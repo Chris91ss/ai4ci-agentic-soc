@@ -117,6 +117,58 @@ def _m3_variants(m3: dict[str, Any]) -> str:
     return intro + "\n\n" + _table(header, rows)
 
 
+def _spread(values: list[Any], digits: int) -> str:
+    known = sorted(v for v in values if v is not None)
+    if not known:
+        return "–"
+    low, high = _fmt(float(known[0]), digits), _fmt(float(known[-1]), digits)
+    return low if low == high else f"{low}-{high}"
+
+
+def _deeplog(d: dict[str, Any]) -> str:
+    t = d["training"]
+    seeds = t["seeds"]
+    rows = []
+    for v in d["variants"]:
+        r = v["test"]
+        rows.append([v["name"], v["parameter"] or "–", _fmt(v["validation_pr_auc"], 3), str(v["validation_false_positives"]),
+                     _fmt(r["pr_auc"], 3), _spread([s["test_pr_auc"] for s in v["seeds"]], 3),
+                     _fmt(r["recall_at_threshold"], 3), _fmt(r["false_positives_per_day"], 1),
+                     _spread([s["false_positives_per_day"] for s in v["seeds"]], 1), _fmt(r["precision_at_threshold"], 3),
+                     ", ".join(_fmt(m) for m in v["first_alert_min"].values())])  # fmt: skip
+    header = ["Model and rule", "Parameter", "Validation PR-AUC", "Validation FP", "Test PR-AUC",
+              f"Test PR-AUC, {len(seeds)} seeds", "Test recall @threshold", "Test FP / day",
+              f"Test FP / day, {len(seeds)} seeds", "Test precision", "First alert (min)"]  # fmt: skip
+    unknown = d["unknown_launches"]["test"]
+    first = t["models"][str(seeds[0])]
+    seconds = statistics.mean(m["seconds"] for run in t["models"].values() for m in run.values())
+    predicted = d["next_launch_predicted"]["plain"]
+    intro = (
+        "DeepLog (Du et al., CCS 2017) is an LSTM that learns from normal logs which key usually comes next. "
+        "It flags an entry whose key is not among the g likeliest. Here a key is a process launch, parent and "
+        f"child, and a sequence is the launches on one host. The LSTM has {t['layers']} layers of {t['hidden']} "
+        f"units and sees the {t['history']} launches before each one. Like M3's counts, it learns from the benign "
+        f"history week: {t['launches']:,} launches of {t['keys']} keys, for {t['epochs']} epochs. In the test "
+        f"weeks {unknown['launches']} launches had a key it never saw, "
+        f"{'all' if unknown['attack'] == unknown['launches'] else unknown['attack']} of them the attacker's.\n\n"
+        "A window is scored from its launches, each key once: by how many are outside the top g, the paper's "
+        "rule, or by their surprisal above a floor, the sum M3 makes with its own probability. DeepLog does not "
+        "know the host's peer group, which M3 uses, so a second LSTM also gets it. As for M3's variants, the "
+        f"parameter is chosen on the validation week ({d['positives']['validation']} attack windows) and the "
+        "threshold is set at M3's false positive rate on the benign validation windows. The test weeks "
+        f"({d['positives']['test']} attack windows) only report the result. The table is for seed {seeds[0]}. "
+        f"The columns for {len(seeds)} seeds give the range over seeds {', '.join(map(str, seeds))}, each with "
+        "its own parameter. The first alert is in minutes after the attack began, in each test week."
+    )
+    notes = (
+        f"On the test weeks the LSTM's first guess was the next launch {predicted['top_1'] * 100:.0f}% of the "
+        f"time, and the next launch was among its 9 likeliest {predicted['top_9'] * 100:.0f}% of the time. Each "
+        f"LSTM has about {first['plain']['parameters'] // 1000}k parameters and trained in {seconds:.0f} s on "
+        "one CPU thread."
+    )
+    return intro + "\n\n" + _table(header, rows) + "\n\n" + notes
+
+
 def _e2e(summary: dict[str, Any], order: list[str]) -> str:
     header = ["Configuration", "Runs", "Detected", "MTTD (min, median)", "Contained", "MTTC (min, median)",
               "Stopped before exfiltration", "Exfiltrated (GB, mean)", "Furthest stage (mean of 9)",
@@ -484,6 +536,8 @@ def render(results: dict[str, Any]) -> str:
         parts += ["## Model level (M1-M3)", "", _models(results["models"]), ""]
     if "m3_variants" in results:
         parts += ["### M3 with its window features", "", _m3_variants(results["m3_variants"]), ""]
+    if "deeplog" in results:
+        parts += ["### DeepLog compared with M3", "", _deeplog(results["deeplog"]), ""]
     if "e2e" in results:
         e2e = results["e2e"]
         configs = [c for c in ("agent", "detectors", "rules") if c in e2e["summary"]]

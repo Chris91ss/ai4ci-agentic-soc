@@ -807,6 +807,31 @@ def evaluate_m3_variants_cmd(
     console.print(f"report: {_update_results('m3_variants', result, out)}")
 
 
+@eval_app.command("deeplog")
+def evaluate_deeplog_cmd(
+    data: Path = typer.Option(Path("data"), help="Data root built by `soc etl build`."),
+    models: Path = typer.Option(Path("models"), help="Model registry (the promoted M3)."),
+    out: Path = typer.Option(EVAL_DIR, help="Results directory."),
+    epochs: int = typer.Option(10, help="Training epochs over the history week."),
+    seeds: str = typer.Option("0-2", help="Seeds of the LSTMs' initial weights and batch order."),
+) -> None:
+    """DeepLog-style LSTM over process launches, compared with M3 (needs the deeplog group)."""
+    from importlib.util import find_spec
+
+    if find_spec("torch") is None:
+        raise typer.BadParameter("this needs torch: uv sync --group deeplog")
+    from agentic_soc.evaluation.deeplog import evaluate_deeplog
+
+    result = evaluate_deeplog(data / "features", models, data / "lake", epochs, _seeds(seeds))
+    for v in result["variants"]:
+        t = v["test"]
+        spread = sorted(s["test_pr_auc"] for s in v["seeds"])
+        console.print(f"{v['name']} {v['parameter']}: validation PR-AUC {v['validation_pr_auc']}, "
+                      f"test PR-AUC {t['pr_auc']} ({spread[0]}-{spread[-1]} over the seeds), "
+                      f"recall {t['recall_at_threshold']}, FP/day {t['false_positives_per_day']}")  # fmt: skip
+    console.print(f"report: {_update_results('deeplog', result, out)}")
+
+
 @eval_app.command("e2e")
 def evaluate_e2e(
     seeds: str = typer.Option("401-410", help="Seeds, e.g. 401-410 or 401,402."),

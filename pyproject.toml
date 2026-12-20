@@ -32,6 +32,9 @@ dependencies = [
 soc = "agentic_soc.cli:app"
 
 [dependency-groups]
+deeplog = [
+    "torch>=2.6",
+]
 dev = [
     "httpx2>=2.16.0",
     "pytest>=8.3",
