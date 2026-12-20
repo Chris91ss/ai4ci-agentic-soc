@@ -153,7 +153,7 @@
    }
   }
  },
- "generated": "2026-12-19 21:57 UTC",
+ "generated": "2026-12-20 19:08 UTC",
  "e2e": {
   "runs": [
    {
@@ -23842,6 +23842,561 @@
       "correct": true,
       "response_s": 8.1,
       "simulated_wait_min": 0.0
+     }
+    ]
+   }
+  ]
+ },
+ "deeplog": {
+  "validation_runs": [
+   "val-1"
+  ],
+  "test_runs": [
+   "test-1",
+   "test-2"
+  ],
+  "positives": {
+   "validation": 9,
+   "test": 18
+  },
+  "training": {
+   "run": "history",
+   "launches": 323697,
+   "keys": 117,
+   "peer_groups": 25,
+   "history": 10,
+   "layers": 2,
+   "hidden": 64,
+   "epochs": 10,
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "models": {
+    "0": {
+     "plain": {
+      "parameters": 69911,
+      "seconds": 132.6,
+      "loss": [
+       2.7806,
+       2.5327,
+       2.4963,
+       2.4824,
+       2.4745,
+       2.4695,
+       2.4653,
+       2.4629,
+       2.4602,
+       2.4584
+      ]
+     },
+     "peer": {
+      "parameters": 72167,
+      "seconds": 128.0,
+      "loss": [
+       2.7641,
+       2.4971,
+       2.454,
+       2.4348,
+       2.4235,
+       2.4157,
+       2.4107,
+       2.4082,
+       2.4071,
+       2.4056
+      ]
+     }
+    },
+    "1": {
+     "plain": {
+      "parameters": 69911,
+      "seconds": 128.4,
+      "loss": [
+       2.8052,
+       2.5285,
+       2.4951,
+       2.4836,
+       2.4754,
+       2.4692,
+       2.4656,
+       2.4627,
+       2.4597,
+       2.4565
+      ]
+     },
+     "peer": {
+      "parameters": 72167,
+      "seconds": 124.6,
+      "loss": [
+       2.7429,
+       2.4819,
+       2.4399,
+       2.4259,
+       2.4161,
+       2.4119,
+       2.4089,
+       2.407,
+       2.4057,
+       2.4042
+      ]
+     }
+    },
+    "2": {
+     "plain": {
+      "parameters": 69911,
+      "seconds": 132.0,
+      "loss": [
+       2.7836,
+       2.5224,
+       2.4891,
+       2.478,
+       2.4719,
+       2.4671,
+       2.4634,
+       2.4609,
+       2.4594,
+       2.4564
+      ]
+     },
+     "peer": {
+      "parameters": 72167,
+      "seconds": 127.9,
+      "loss": [
+       2.7283,
+       2.4689,
+       2.4418,
+       2.4279,
+       2.4179,
+       2.4117,
+       2.4085,
+       2.4062,
+       2.4052,
+       2.4042
+      ]
+     }
+    }
+   }
+  },
+  "unknown_launches": {
+   "validation": {
+    "launches": 11,
+    "attack": 11
+   },
+   "test": {
+    "launches": 22,
+    "attack": 22
+   }
+  },
+  "next_launch_predicted": {
+   "plain": {
+    "top_1": 0.2935,
+    "top_9": 0.8226
+   },
+   "peer": {
+    "top_1": 0.294,
+    "top_9": 0.8303
+   }
+  },
+  "variants": [
+   {
+    "name": "M3: launch rarity in the peer group (in use)",
+    "parameter": "",
+    "validation_pr_auc": 0.776,
+    "validation_false_positives": 18,
+    "test": {
+     "rows": 63812,
+     "positives": 18,
+     "pr_auc": 0.7488,
+     "roc_auc": 0.9444,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 1.421,
+     "recall_at_threshold": 0.8889,
+     "fpr_at_threshold": 0.000282,
+     "false_positives_per_day": 4.5,
+     "precision_at_threshold": 0.4706,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 1.0,
+      "lateral_movement": 0.667
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ],
+      "initial_access": [
+       9.4,
+       11.4
+      ],
+      "lateral_movement": [
+       1.1,
+       0.8
+      ]
+     }
+    },
+    "first_alert_min": {
+     "test-1": 136.0,
+     "test-2": 128.1
+    },
+    "seeds": [
+     {
+      "seed": 0,
+      "parameter": "",
+      "validation_pr_auc": 0.776,
+      "test_pr_auc": 0.7488,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 4.5
+     },
+     {
+      "seed": 1,
+      "parameter": "",
+      "validation_pr_auc": 0.776,
+      "test_pr_auc": 0.7488,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 4.5
+     },
+     {
+      "seed": 2,
+      "parameter": "",
+      "validation_pr_auc": 0.776,
+      "test_pr_auc": 0.7488,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 4.5
+     }
+    ]
+   },
+   {
+    "name": "DeepLog: launches outside the top g",
+    "parameter": "g 60",
+    "validation_pr_auc": 0.3493,
+    "validation_false_positives": 8,
+    "test": {
+     "rows": 63812,
+     "positives": 18,
+     "pr_auc": 0.3856,
+     "roc_auc": 0.861,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 0.0,
+     "recall_at_threshold": 0.7222,
+     "fpr_at_threshold": 0.000314,
+     "false_positives_per_day": 5.0,
+     "precision_at_threshold": 0.3939,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 1.0,
+      "lateral_movement": 0.167
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ],
+      "initial_access": [
+       9.4,
+       11.4
+      ],
+      "lateral_movement": [
+       10.8
+      ]
+     }
+    },
+    "first_alert_min": {
+     "test-1": 136.0,
+     "test-2": 128.1
+    },
+    "seeds": [
+     {
+      "seed": 0,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.3493,
+      "test_pr_auc": 0.3856,
+      "recall_at_threshold": 0.7222,
+      "false_positives_per_day": 5.0
+     },
+     {
+      "seed": 1,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.4568,
+      "test_pr_auc": 0.5932,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 3.75
+     },
+     {
+      "seed": 2,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.3568,
+      "test_pr_auc": 0.4235,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 7.25
+     }
+    ]
+   },
+   {
+    "name": "DeepLog: excess surprisal",
+    "parameter": "floor (bits) 10",
+    "validation_pr_auc": 0.6589,
+    "validation_false_positives": 16,
+    "test": {
+     "rows": 63812,
+     "positives": 18,
+     "pr_auc": 0.7727,
+     "roc_auc": 0.9714,
+     "recall_at_1pct_fpr": 0.9444,
+     "threshold": 3.19664,
+     "recall_at_threshold": 0.8889,
+     "fpr_at_threshold": 0.000439,
+     "false_positives_per_day": 7.0,
+     "precision_at_threshold": 0.3636,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 1.0,
+      "lateral_movement": 0.667
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ],
+      "initial_access": [
+       9.4,
+       11.4
+      ],
+      "lateral_movement": [
+       1.1,
+       0.8
+      ]
+     }
+    },
+    "first_alert_min": {
+     "test-1": 136.0,
+     "test-2": 128.1
+    },
+    "seeds": [
+     {
+      "seed": 0,
+      "parameter": "floor (bits) 10",
+      "validation_pr_auc": 0.6589,
+      "test_pr_auc": 0.7727,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 7.0
+     },
+     {
+      "seed": 1,
+      "parameter": "floor (bits) 10",
+      "validation_pr_auc": 0.8889,
+      "test_pr_auc": 0.8858,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 8.25
+     },
+     {
+      "seed": 2,
+      "parameter": "floor (bits) 10",
+      "validation_pr_auc": 0.8627,
+      "test_pr_auc": 0.8523,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 11.0
+     }
+    ]
+   },
+   {
+    "name": "DeepLog with the peer group: launches outside the top g",
+    "parameter": "g 60",
+    "validation_pr_auc": 0.5874,
+    "validation_false_positives": 1,
+    "test": {
+     "rows": 63812,
+     "positives": 18,
+     "pr_auc": 0.4287,
+     "roc_auc": 0.7777,
+     "recall_at_1pct_fpr": 1.0,
+     "threshold": 0.0,
+     "recall_at_threshold": 0.5556,
+     "fpr_at_threshold": 6.3e-05,
+     "false_positives_per_day": 1.0,
+     "precision_at_threshold": 0.7143,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 0.0,
+      "lateral_movement": 0.0
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ]
+     }
+    },
+    "first_alert_min": {
+     "test-1": 146.0,
+     "test-2": 138.1
+    },
+    "seeds": [
+     {
+      "seed": 0,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.5874,
+      "test_pr_auc": 0.4287,
+      "recall_at_threshold": 0.5556,
+      "false_positives_per_day": 1.0
+     },
+     {
+      "seed": 1,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.7223,
+      "test_pr_auc": 0.7778,
+      "recall_at_threshold": 0.7778,
+      "false_positives_per_day": 0.0
+     },
+     {
+      "seed": 2,
+      "parameter": "g 60",
+      "validation_pr_auc": 0.7223,
+      "test_pr_auc": 0.8021,
+      "recall_at_threshold": 0.8333,
+      "false_positives_per_day": 0.25
+     }
+    ]
+   },
+   {
+    "name": "DeepLog with the peer group: excess surprisal",
+    "parameter": "floor (bits) 8",
+    "validation_pr_auc": 0.8889,
+    "validation_false_positives": 16,
+    "test": {
+     "rows": 63812,
+     "positives": 18,
+     "pr_auc": 0.7937,
+     "roc_auc": 0.9413,
+     "recall_at_1pct_fpr": 0.8889,
+     "threshold": 3.91956,
+     "recall_at_threshold": 0.8889,
+     "fpr_at_threshold": 0.000439,
+     "false_positives_per_day": 7.0,
+     "precision_at_threshold": 0.3636,
+     "recall_by_stage": {
+      "collection": 1.0,
+      "credential_access": 1.0,
+      "discovery": 1.0,
+      "execution": 1.0,
+      "initial_access": 1.0,
+      "lateral_movement": 0.667
+     },
+     "detection_delay_min": {
+      "collection": [
+       4.1,
+       11.2
+      ],
+      "credential_access": [
+       2.3,
+       5.2
+      ],
+      "discovery": [
+       4.3,
+       9.3
+      ],
+      "execution": [
+       8.7,
+       8.1
+      ],
+      "initial_access": [
+       9.4,
+       11.4
+      ],
+      "lateral_movement": [
+       1.1,
+       0.8
+      ]
+     }
+    },
+    "first_alert_min": {
+     "test-1": 136.0,
+     "test-2": 128.1
+    },
+    "seeds": [
+     {
+      "seed": 0,
+      "parameter": "floor (bits) 8",
+      "validation_pr_auc": 0.8889,
+      "test_pr_auc": 0.7937,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 7.0
+     },
+     {
+      "seed": 1,
+      "parameter": "floor (bits) 8",
+      "validation_pr_auc": 0.8931,
+      "test_pr_auc": 0.8542,
+      "recall_at_threshold": 0.8333,
+      "false_positives_per_day": 6.0
+     },
+     {
+      "seed": 2,
+      "parameter": "floor (bits) 8",
+      "validation_pr_auc": 0.8479,
+      "test_pr_auc": 0.8913,
+      "recall_at_threshold": 0.8889,
+      "false_positives_per_day": 7.0
      }
     ]
    }

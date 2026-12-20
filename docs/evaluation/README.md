@@ -1,6 +1,6 @@
 # Evaluation
 
-Generated 2026-12-19 21:57 UTC. Raw numbers: [results.json](results.json).
+Generated 2026-12-20 19:08 UTC. Raw numbers: [results.json](results.json).
 
 ## Model level (M1-M3)
 
@@ -44,6 +44,22 @@ M3 scores a host window only by how rare its process launches are. Its rows also
 | + encoded commands and LOLBins, in bits | weight 0.5 | 0.801 | 18 | 0.763 | 0.889 | 6.5 | 0.381 |
 | + isolation forest on the 9 window features | weight 0.25 | 0.780 | 16 | 0.757 | 0.889 | 4.2 | 0.485 |
 | Rarity on the host itself, peer group as prior | prior strength 16 | 0.780 | 16 | 0.754 | 0.889 | 5.2 | 0.432 |
+
+### DeepLog compared with M3
+
+DeepLog (Du et al., CCS 2017) is an LSTM that learns from normal logs which key usually comes next. It flags an entry whose key is not among the g likeliest. Here a key is a process launch, parent and child, and a sequence is the launches on one host. The LSTM has 2 layers of 64 units and sees the 10 launches before each one. Like M3's counts, it learns from the benign history week: 323,697 launches of 117 keys, for 10 epochs. In the test weeks 22 launches had a key it never saw, all of them the attacker's.
+
+A window is scored from its launches, each key once: by how many are outside the top g, the paper's rule, or by their surprisal above a floor, the sum M3 makes with its own probability. DeepLog does not know the host's peer group, which M3 uses, so a second LSTM also gets it. As for M3's variants, the parameter is chosen on the validation week (9 attack windows) and the threshold is set at M3's false positive rate on the benign validation windows. The test weeks (18 attack windows) only report the result. The table is for seed 0. The columns for 3 seeds give the range over seeds 0, 1, 2, each with its own parameter. The first alert is in minutes after the attack began, in each test week.
+
+| Model and rule | Parameter | Validation PR-AUC | Validation FP | Test PR-AUC | Test PR-AUC, 3 seeds | Test recall @threshold | Test FP / day | Test FP / day, 3 seeds | Test precision | First alert (min) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| M3: launch rarity in the peer group (in use) | – | 0.776 | 18 | 0.749 | 0.749 | 0.889 | 4.5 | 4.5 | 0.471 | 136.0, 128.1 |
+| DeepLog: launches outside the top g | g 60 | 0.349 | 8 | 0.386 | 0.386-0.593 | 0.722 | 5.0 | 3.8-7.2 | 0.394 | 136.0, 128.1 |
+| DeepLog: excess surprisal | floor (bits) 10 | 0.659 | 16 | 0.773 | 0.773-0.886 | 0.889 | 7.0 | 7.0-11.0 | 0.364 | 136.0, 128.1 |
+| DeepLog with the peer group: launches outside the top g | g 60 | 0.587 | 1 | 0.429 | 0.429-0.802 | 0.556 | 1.0 | 0.0-1.0 | 0.714 | 146.0, 138.1 |
+| DeepLog with the peer group: excess surprisal | floor (bits) 8 | 0.889 | 16 | 0.794 | 0.794-0.891 | 0.889 | 7.0 | 6.0-7.0 | 0.364 | 136.0, 128.1 |
+
+On the test weeks the LSTM's first guess was the next launch 29% of the time, and the next launch was among its 9 likeliest 82% of the time. Each LSTM has about 69k parameters and trained in 129 s on one CPU thread.
 
 ## End to end
 

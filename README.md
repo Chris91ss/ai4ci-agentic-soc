@@ -33,7 +33,7 @@ Agentic SOC is a Security Operations Center for a simulated company of 200 peopl
 | **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; gpt-oss:20b and Qwen3-14B on ten seeds, gpt-oss:20b on the second campaign |
 | **[Evidence and feedback](#the-console)** | Every verdict stored with the events, detector scores, entity baselines and tool calls it cites, filterable by entity, stream, detector and time; analyst feedback feeds per-detector false-positive statistics | Tests that every cited item exists and that feedback reaches the statistics |
 | **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint, tests and build in CI. Headless Chrome captures the replay and a separate live run for the approval inbox |
-| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, ablations of the agent, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
+| **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation and a DeepLog-style LSTM, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, ablations of the agent, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
 
 **Contents:** [Try it](#try-it) · [The console](#the-console) · [How an incident is handled](#how-an-incident-is-handled) · [The simulated enterprise](#the-simulated-enterprise) · [Detectors](#detectors) · [The triage agent](#the-triage-agent) · [Results](#results) · [Running it](#running-it) · [Layout](#repository-layout) · [Tests and CI](#tests-and-ci) · [Credits](#authors-and-credits)
 
@@ -162,6 +162,8 @@ Ground truth is kept for every event, the dataset plan of `soc etl build` splits
 They score event-time windows per entity (fifteen minutes for sign-ins and flows, ten for processes), each at a threshold calibrated on the validation weeks, and explain each alert by its top features. `soc serve-detectors` serves them over REST; the agent reaches them through the MCP scoring tools.
 
 M3 is the weakest. Its rows also carry nine window features that its score does not use, such as encoded commands and LOLBins, so we tried three ways of adding them (`soc evaluate m3-variants`), each tuned on the validation week. None was clearly better. The best one on the validation week raised PR-AUC from 0.776 to 0.801, a small gain on only 9 attack windows, and on the test weeks it raised the false positives from 4.5 to 6.5 a day. M3 stays as it is.
+
+We also compared M3 with a DeepLog-style LSTM (`soc evaluate deeplog`), the deep detector the RFC left as a stretch goal. It learns from the same benign week which process launch usually comes next on a host, and we trained it with three seeds. Scored like M3, by how surprising the launches in a window are, it ranked the attack windows a little better than M3 on the test weeks (PR-AUC 0.77 to 0.89, against 0.75), and with seed 0 it alerted just as early. But at M3's false positive rate on the validation week, it raised 6 to 11 false alarms a day on the test weeks, against M3's 4.5. The paper's own rule, which flags a launch outside the LSTM's g likeliest guesses, did worse, because normal launches are hard to predict: the LSTM's first guess was right only 29% of the time. With only 9 attack windows to tune on, the differences in ranking are small. M3 stays, since it makes fewer false alarms, names the rare launches behind each alert and needs no training.
 
 <p align="center">
   <img src="docs/assets/detectors.png" width="857" alt="The detectors on the evaluation page: PR-AUC, ROC-AUC, recall and precision of M1 per account, M1 per address, M2 and M3, their ranking and operating points, and the recall of each detector at each attack stage with its median detection delay">
@@ -379,6 +381,7 @@ uv run soc pipeline --inventory data/runs/live/inventory.json --api-port 8000
 ```bash
 uv run soc evaluate models                           # M1-M3 on the held-out test weeks
 uv run soc evaluate m3-variants                      # M3 with its window features (ablation)
+uv run --group deeplog soc evaluate deeplog          # M3 against a DeepLog-style LSTM (installs torch)
 uv run soc evaluate e2e --seeds 401-410              # agent vs both baselines
 uv run soc evaluate e2e --modes agent+fastblock      # ... and with the spray blocked before triage
 uv run soc evaluate approvals                        # held actions approved after 5, 15, 30 min or never
@@ -448,7 +451,7 @@ cd web && npm run lint && npm test && npm run build   # the console
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
-| CI | Python | `uv sync --frozen`, ruff, and the 208 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
+| CI | Python | `uv sync --frozen`, ruff, and the 212 unit tests (DeepLog's LSTM test is skipped, as CI does not install torch): the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
 | CI | Web | `npm ci`, ESLint, tests for the approval queue, evidence selection and grouped decisions and events, then the production build |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 
