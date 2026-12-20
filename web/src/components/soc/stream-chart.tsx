@@ -36,13 +36,13 @@ export function StreamChart({ counts, height = 240 }: { counts: StreamCount[]; h
         <XAxis
           dataKey="bucket"
           tickFormatter={(v) => fmtTime(String(v), "HH:mm")}
-          stroke="#64708a"
+          stroke="var(--color-faint)"
           fontSize={11}
           tickLine={false}
           axisLine={false}
           minTickGap={40}
         />
-        <YAxis stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} width={48} tickFormatter={(v) => fmtNumber(Number(v), { compact: true })} />
+        <YAxis stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} width={48} tickFormatter={(v) => fmtNumber(Number(v), { compact: true })} />
         <Tooltip
           contentStyle={{ background: "#151b26", border: "1px solid #2e394c", borderRadius: 10, fontSize: 12 }}
           labelFormatter={(v) => fmtTime(String(v), "EEE HH:mm")}

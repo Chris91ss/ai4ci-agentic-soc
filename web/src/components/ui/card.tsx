@@ -43,7 +43,7 @@ export function CardHeader({
           {subtitle ? <p className="truncate text-xs text-faint">{subtitle}</p> : null}
         </div>
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="max-w-full shrink-0">{action}</div> : null}
     </div>
   );
 }

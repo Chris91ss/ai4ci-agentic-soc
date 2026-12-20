@@ -19,6 +19,14 @@ export function incidentHref(id: string, tab?: "timeline" | "trace" | "evidence"
   return `/incident?id=${encodeURIComponent(id)}${tab ? `&tab=${tab}` : ""}`;
 }
 
+export function evidenceHref(incidentId: string, ref: string) {
+  return `${incidentHref(incidentId, "evidence")}&ref=${encodeURIComponent(ref)}`;
+}
+
+export function alertHref(incidentId: string, alertId: string) {
+  return `${incidentHref(incidentId)}&alert=${encodeURIComponent(alertId)}`;
+}
+
 export function actionHref(id: string) {
   return `/action?id=${encodeURIComponent(id)}`;
 }

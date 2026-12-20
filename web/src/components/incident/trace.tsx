@@ -2,6 +2,7 @@
 
 import {
   IconAlertTriangle,
+  IconArrowUpRight,
   IconChartDots,
   IconCheck,
   IconChevronDown,
@@ -18,14 +19,16 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { JsonView } from "@/components/ui/json-view";
 import { EmptyState } from "@/components/ui/states";
+import { groupDecisions } from "@/lib/decisions";
 import { fmtDuration, fmtTime, titleCase } from "@/lib/format";
 import type { DecisionRecord, ToolCall } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, evidenceHref } from "@/lib/utils";
 
 import { ACTION_META, DecidedBy, VerdictBadge } from "../soc/badges";
 import { TechniqueChip } from "../soc/entities";
@@ -87,11 +90,11 @@ function Step({ call, index }: { call: ToolCall; index: number }) {
       >
         {TOOL_ICON[call.tool] ?? <IconTool size={14} />}
       </span>
-      <button onClick={() => setOpen(!open)} className="flex w-full flex-wrap items-center gap-2 text-left">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-2 text-left">
         <span className="font-mono text-xs text-faint">#{call.step}</span>
         <span className="font-mono text-sm text-ink">{call.tool}</span>
         {args.map(([key, value]) => (
-          <span key={key} className="rounded bg-raised px-1.5 font-mono text-[11px] text-dim ring-1 ring-line">
+          <span key={key} className="max-w-full break-words rounded bg-raised px-1.5 font-mono text-[11px] text-dim ring-1 ring-line">
             {key}=<span className="text-ink">{Array.isArray(value) ? value.join(",") : String(value).replace(/T(\d\d:\d\d).*/, " $1")}</span>
           </span>
         ))}
@@ -121,7 +124,7 @@ function Step({ call, index }: { call: ToolCall; index: number }) {
   );
 }
 
-function DecisionCard({ decision, calls }: { decision: DecisionRecord; calls: ToolCall[] }) {
+function DecisionCard({ incidentId, decision, calls }: { incidentId: string; decision: DecisionRecord; calls: ToolCall[] }) {
   const body = decision.decision;
   const actions = [body.action, ...(body.extra_actions ?? [])].filter((a) => a.type !== "none");
   return (
@@ -176,9 +179,15 @@ function DecisionCard({ decision, calls }: { decision: DecisionRecord; calls: To
             <div className="mb-1.5 text-[11px] uppercase tracking-wider text-faint">Cited evidence</div>
             <div className="flex flex-wrap gap-1.5">
               {body.evidence.map((e) => (
-                <span key={e.id} title={e.note} className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] text-brand ring-1 ring-brand/25">
-                  {e.id}
-                </span>
+                <Link
+                  key={e.id}
+                  href={evidenceHref(incidentId, e.id)}
+                  title={e.note || "Inspect this citation"}
+                  aria-label={`Open evidence ${e.id}`}
+                  className="inline-flex min-h-6 items-center gap-1 rounded-md bg-canvas px-2 font-mono text-xs text-brand ring-1 ring-brand/25 hover:bg-brand/10 hover:ring-brand"
+                >
+                  {e.id} <IconArrowUpRight size={12} />
+                </Link>
               ))}
             </div>
           </div>
@@ -198,26 +207,58 @@ function DecisionCard({ decision, calls }: { decision: DecisionRecord; calls: To
   );
 }
 
-/** Decisions with the tool calls behind each of them (an agent triage, or a playbook). */
-export function AgentTrace({ decisions, calls }: { decisions: DecisionRecord[]; calls: ToolCall[] }) {
-  const paired = useMemo(() => {
+function DecisionGroup({ incidentId, reviews }: { incidentId: string; reviews: { decision: DecisionRecord; calls: ToolCall[] }[] }) {
+  const [open, setOpen] = useState(false);
+  const [latest, ...earlier] = reviews;
+  const body = latest.decision.decision;
+  const evidenceChanged = earlier.some(({ decision }) => JSON.stringify(decision.decision.evidence) !== JSON.stringify(body.evidence));
+  const techniquesChanged = earlier.some(({ decision }) => JSON.stringify(decision.decision.techniques) !== JSON.stringify(body.techniques));
+  return (
+    <div className="space-y-2">
+      {earlier.length > 0 && (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-raised px-3 py-2 text-left text-xs hover:bg-hover"
+        >
+          <IconChevronDown size={15} className={cn("text-brand", open && "rotate-180")} />
+          <span className="font-medium">Same decision at {fmtTime(latest.decision.created_at, "HH:mm")}</span>
+          {(evidenceChanged || techniquesChanged) && (
+            <span className="text-dim">{evidenceChanged ? (techniquesChanged ? "Citations and techniques" : "Citations") : "Techniques"} changed</span>
+          )}
+          <span className="ml-auto text-brand">
+            {open ? "Hide" : "Show"} {earlier.length === 1 ? `review at ${fmtTime(earlier[0].decision.created_at, "HH:mm")}` : `${earlier.length} earlier reviews`}
+          </span>
+        </button>
+      )}
+      <DecisionCard incidentId={incidentId} {...latest} />
+      {open && earlier.map((review) => <DecisionCard key={review.decision.id} incidentId={incidentId} {...review} />)}
+    </div>
+  );
+}
+
+/** Pair tool calls before grouping decisions so an earlier investigation can still be inspected. */
+export function AgentTrace({ incidentId, decisions, calls }: { incidentId: string; decisions: DecisionRecord[]; calls: ToolCall[] }) {
+  const grouped = useMemo(() => {
     const groups = new Map<string, ToolCall[]>();
     for (const call of calls) groups.set(call.created_at, [...(groups.get(call.created_at) ?? []), call]);
     const starts = [...groups.keys()].sort();
     const used = new Set<string>();
-    return [...decisions]
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    const paired = [...decisions]
+      .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id - a.id)
       .map((decision) => {
         const start = [...starts].reverse().find((s) => s <= decision.created_at && !used.has(s));
         if (start && decision.decided_by === "agent") used.add(start);
         return { decision, calls: start && decision.decided_by === "agent" ? (groups.get(start) ?? []).sort((a, b) => a.step - b.step) : [] };
       });
+    return groupDecisions(paired);
   }, [decisions, calls]);
   if (!decisions.length) return <EmptyState icon={<IconRobot size={20} />} title="Not triaged yet">Low-risk incidents are only logged; others wait in the agent queue.</EmptyState>;
   return (
     <div className="space-y-4">
-      {paired.map(({ decision, calls: steps }) => (
-        <DecisionCard key={decision.id} decision={decision} calls={steps} />
+      {grouped.map((reviews) => (
+        <DecisionGroup key={reviews[0].decision.id} reviews={reviews} incidentId={incidentId} />
       ))}
     </div>
   );

@@ -66,13 +66,13 @@ export function DriftCard() {
                   type="number"
                   scale="time"
                   domain={["dataMin", "dataMax"]}
-                  stroke="#64708a"
+                  stroke="var(--color-faint)"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
                   tickFormatter={(t) => fmtTime(new Date(t).toISOString())}
                 />
-                <YAxis scale="log" domain={[FLOOR, "auto"]} allowDataOverflow stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis scale="log" domain={[FLOOR, "auto"]} allowDataOverflow stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={tooltipStyle}
                   labelFormatter={(t) => fmtTime(new Date(Number(t)).toISOString(), "EEE HH:mm")}

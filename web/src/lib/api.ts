@@ -91,6 +91,15 @@ interface StaticIncident {
   trace: Trace;
 }
 
+// The export only writes surviving incidents, but earlier actions keep their original IDs.
+async function staticIncident(id: string) {
+  const log = await staticJSON<PipelineEvent[]>("log.json");
+  for (const event of log) {
+    if (event.kind === "merge" && event.merged === id && event.incident_id) id = event.incident_id;
+  }
+  return staticJSON<StaticIncident>(`incidents/${id}.json`);
+}
+
 interface StaticEntity {
   detail: EntityDetail;
   timeline: Timeline;
@@ -143,12 +152,12 @@ export const api = {
 
   incident: async (id: string) =>
     DATA_MODE === "static"
-      ? (await staticJSON<StaticIncident>(`incidents/${id}.json`)).detail
+      ? (await staticIncident(id)).detail
       : request<IncidentDetail>(`/incidents/${encodeURIComponent(id)}`),
 
   evidence: async (id: string, filters: EvidenceFilters = {}) => {
     if (DATA_MODE === "api") return request<EvidenceItem[]>(`/incidents/${encodeURIComponent(id)}/evidence${query({ ...filters, limit: 5000 })}`);
-    const { evidence } = await staticJSON<StaticIncident>(`incidents/${id}.json`);
+    const { evidence } = await staticIncident(id);
     return evidence.filter(
       (e) =>
         (!filters.kind || e.kind === filters.kind) &&
@@ -162,7 +171,7 @@ export const api = {
 
   trace: async (id: string) =>
     DATA_MODE === "static"
-      ? (await staticJSON<StaticIncident>(`incidents/${id}.json`)).trace
+      ? (await staticIncident(id)).trace
       : request<Trace>(`/incidents/${encodeURIComponent(id)}/trace`),
 
   entity: async (entity: string) =>

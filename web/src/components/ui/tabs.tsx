@@ -93,13 +93,14 @@ export function Segmented<T extends string>({
   id: string;
 }) {
   return (
-    <div className="inline-flex rounded-lg bg-raised p-0.5 ring-1 ring-line">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-lg bg-raised p-0.5 ring-1 ring-line">
       {options.map((option) => (
         <button
           key={option.value}
+          aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "relative h-7 rounded-md px-2.5 text-xs font-medium text-dim transition-colors hover:text-ink",
+            "relative h-7 shrink-0 whitespace-nowrap rounded-md px-2.5 text-xs font-medium text-dim transition-colors hover:text-ink focus-visible:-outline-offset-2",
             value === option.value && "text-ink",
           )}
         >

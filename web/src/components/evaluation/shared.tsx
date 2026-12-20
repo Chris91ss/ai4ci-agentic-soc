@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { Tone } from "@/components/ui/badge";
 
 export const tooltipStyle = { background: "#151b26", border: "1px solid #2e394c", borderRadius: 10, fontSize: 12 };
-export const axis = { stroke: "#64708a", fontSize: 11, tickLine: false, axisLine: false } as const;
+export const axis = { stroke: "var(--color-faint)", fontSize: 11, tickLine: false, axisLine: false } as const;
 
 export const CONFIG_META: Record<string, { label: string; short: string; color: string; tone: Tone; icon: ReactNode }> = {
   agent: { label: "Agent (scripted analyst)", short: "Agent", color: "#22d3ee", tone: "brand", icon: <IconBrain size={15} /> },

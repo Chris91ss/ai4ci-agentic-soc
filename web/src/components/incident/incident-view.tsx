@@ -11,11 +11,11 @@ import {
 } from "@tabler/icons-react";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef } from "react";
 
 import { DecidedBy, DetectorBadge, PriorityBadge, StatusBadge, VerdictBadge } from "@/components/soc/badges";
-import { EntityChip, KillChain, TechniqueChip } from "@/components/soc/entities";
+import { EntityChip, KillChain, TechniqueChip, TechniqueLegend } from "@/components/soc/entities";
 import { RiskGauge } from "@/components/soc/risk";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -24,6 +24,7 @@ import { TabPanel, Tabs } from "@/components/ui/tabs";
 import { fmtDateTime, fmtSince } from "@/lib/format";
 import { useIncident, useTrace } from "@/lib/queries";
 import type { Alert } from "@/lib/types";
+import { alertHref, incidentHref } from "@/lib/utils";
 
 import { AlertCard } from "./alert-card";
 import { AlertLanes } from "./alert-lanes";
@@ -41,12 +42,19 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export function IncidentView() {
+  const router = useRouter();
   const params = useSearchParams();
   const id = params.get("id");
   const { data, error, isLoading } = useIncident(id);
   const { data: trace } = useTrace(id);
-  const [tab, setTab] = useState(params.get("tab") ?? "timeline");
-  const [selected, setSelected] = useState<Alert | null>(null);
+  const requested = params.get("tab");
+  const tab = requested === "trace" || requested === "evidence" || requested === "response" ? requested : "timeline";
+  const reference = params.get("ref");
+  const linkedAlert = params.get("alert");
+  const alertPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (linkedAlert && !isLoading) alertPanel.current?.scrollIntoView({ block: "nearest" });
+  }, [id, linkedAlert, isLoading]);
   const truthCited = useMemo(() => new Set(data?.cited ?? []), [data]);
 
   if (!id) return <EmptyState title="No incident selected">Pick one from the incident queue.</EmptyState>;
@@ -66,7 +74,8 @@ export function IncidentView() {
     ...incident.entities.ips.map((i) => `ip:${i}`),
   ];
   const latest = decisions[decisions.length - 1];
-  const focus = selected ?? alerts[0];
+  const focus = linkedAlert ? alerts.find((a) => a.alert_id === linkedAlert) : alerts[0];
+  const selectAlert = (alert: Alert) => router.replace(alertHref(incident.incident_id, alert.alert_id), { scroll: false });
 
   return (
     <div className="space-y-4">
@@ -87,7 +96,9 @@ export function IncidentView() {
               <DecidedBy by={incident.decided_by} model={latest?.model} />
               {incident.confidence !== null ? <Badge>confidence {Math.round((incident.confidence ?? 0) * 100)}%</Badge> : null}
             </div>
-            <p className="max-w-3xl text-sm leading-relaxed text-dim">{incident.summary}</p>
+            <ul className="max-w-3xl list-disc space-y-1 pl-4 text-sm leading-relaxed text-dim marker:text-faint">
+              {incident.summary.split(" | ").filter(Boolean).map((fact, i) => <li key={i} className="break-words">{fact}</li>)}
+            </ul>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <Fact label="First seen">{fmtDateTime(incident.first_seen)}</Fact>
               <Fact label="Last seen">{fmtDateTime(incident.last_seen)}</Fact>
@@ -108,6 +119,7 @@ export function IncidentView() {
               <div className="max-w-xl">
                 <KillChain techniques={incident.techniques} />
               </div>
+              {incident.techniques.length > 0 && <TechniqueLegend />}
             </div>
             <div className="flex flex-wrap gap-1">
               {entities.slice(0, 24).map((e) => (
@@ -127,7 +139,10 @@ export function IncidentView() {
         <Tabs
           id="incident"
           value={tab}
-          onValueChange={setTab}
+          onValueChange={(value) => {
+            const next = value === "trace" || value === "evidence" || value === "response" ? value : undefined;
+            router.replace(incidentHref(incident.incident_id, next), { scroll: false });
+          }}
           items={[
             { value: "timeline", label: "Timeline", icon: <IconTimeline size={15} />, count: alerts.length },
             { value: "trace", label: "Agent trace", icon: <IconRobot size={15} />, count: decisions.length },
@@ -136,16 +151,21 @@ export function IncidentView() {
           ]}
         >
           <TabPanel value="timeline" className="space-y-4 p-5">
-            <AlertLanes alerts={alerts} decisions={decisions} actions={actions} onSelect={setSelected} selected={focus?.alert_id} />
-            {focus ? <AlertCard alert={focus} /> : null}
+            <AlertLanes alerts={alerts} decisions={decisions} actions={actions} onSelect={selectAlert} selected={focus?.alert_id} />
+            <div ref={alertPanel} className="scroll-mt-28 lg:scroll-mt-16">
+              {focus ? <AlertCard alert={focus} /> : linkedAlert ? (
+                <EmptyState title="Alert not available">This incident has no saved alert for {linkedAlert}.</EmptyState>
+              ) : null}
+            </div>
             <div>
               <div className="mb-2 text-[11px] uppercase tracking-wider text-faint">Strongest alerts</div>
-              <div className="grid gap-2 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 {alerts.slice(0, 8).map((alert) => (
                   <button
                     key={alert.alert_id}
-                    onClick={() => setSelected(alert)}
-                    className="flex items-center gap-2 rounded-lg bg-raised/40 px-3 py-2 text-left text-xs ring-1 ring-line transition-colors hover:bg-raised"
+                    onClick={() => selectAlert(alert)}
+                    aria-pressed={alert.alert_id === focus?.alert_id}
+                    className="flex min-w-0 items-center gap-2 rounded-lg bg-raised/40 px-3 py-2 text-left text-xs ring-1 ring-line transition-colors hover:bg-raised"
                   >
                     <DetectorBadge detector={alert.detector} />
                     <span className="truncate text-dim">{alert.summary}</span>
@@ -157,14 +177,14 @@ export function IncidentView() {
             </div>
           </TabPanel>
           <TabPanel value="trace" className="p-5">
-            <AgentTrace decisions={trace?.decisions ?? decisions} calls={trace?.tool_calls ?? []} />
+            <AgentTrace incidentId={incident.incident_id} decisions={trace?.decisions ?? decisions} calls={trace?.tool_calls ?? []} />
           </TabPanel>
           <TabPanel value="evidence">
-            <EvidenceExplorer incidentId={incident.incident_id} cited={data.cited} />
+            <EvidenceExplorer key={`${incident.incident_id}:${reference ?? ""}`} incidentId={incident.incident_id} cited={data.cited} reference={reference} />
           </TabPanel>
-          <TabPanel value="response" className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <TabPanel value="response" className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="border-line lg:border-r">
-              <CardHeader icon={<IconBolt size={16} />} title="Containment" subtitle="Through the policy gate; high-impact actions need approval" />
+              <CardHeader icon={<IconBolt size={16} />} title="Containment" subtitle="Review the actions held by the policy gate" />
               <ActionsPanel actions={actions} />
             </div>
             <div>

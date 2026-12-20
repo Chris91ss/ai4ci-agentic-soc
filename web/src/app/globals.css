@@ -14,13 +14,13 @@
 
   /* text */
   --color-ink: #e7ebf3;
-  --color-dim: #9aa5b8;
-  --color-faint: #64708a;
+  --color-dim: #acb8ca;
+  --color-faint: #8999b1;
 
   /* brand and states */
   --color-brand: #22d3ee;
   --color-brand-strong: #06b6d4;
-  --color-danger: #f43f5e;
+  --color-danger: #ff718a;
   --color-warn: #f59e0b;
   --color-ok: #10b981;
   --color-info: #818cf8;

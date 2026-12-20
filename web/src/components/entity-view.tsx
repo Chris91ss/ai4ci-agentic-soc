@@ -3,6 +3,7 @@
 import {
   IconArrowLeft,
   IconBolt,
+  IconChevronRight,
   IconCpu,
   IconDeviceDesktop,
   IconFingerprint,
@@ -13,7 +14,6 @@ import {
   IconUser,
   IconWorld,
 } from "@tabler/icons-react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -25,10 +25,11 @@ import { RiskBar } from "@/components/soc/risk";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
-import { Segmented } from "@/components/ui/tabs";
+import { Segmented, Tooltip as Hint } from "@/components/ui/tabs";
+import { activityBins, groupActivity } from "@/lib/activity";
 import { fmtBytes, fmtTime } from "@/lib/format";
 import { useEntity, useHealth, useTimeline } from "@/lib/queries";
-import type { TimelineEvent } from "@/lib/types";
+import type { Stream, TimelineEvent } from "@/lib/types";
 import { cn, incidentHref } from "@/lib/utils";
 
 function Info({ label, value }: { label: string; value: ReactNode }) {
@@ -58,12 +59,140 @@ const STREAM_ICON: Record<string, ReactNode> = {
   process: <IconCpu size={13} />,
 };
 
+const STREAMS: Stream[] = ["signin", "flow", "process"];
+
+function EventLine({ event }: { event: TimelineEvent }) {
+  const label = describe(event);
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 py-1.5 text-xs leading-5">
+      <time dateTime={event.event_time} className="font-mono text-faint">{fmtTime(event.event_time, "EEE HH:mm:ss")}</time>
+      <span className="min-w-40 flex-1 break-words text-dim">{label}</span>
+    </div>
+  );
+}
+
+function ActivityRow({ events }: { events: TimelineEvent[] }) {
+  const first = events[0];
+  const last = events[events.length - 1];
+  const stream = STREAM_META[first.stream];
+  const label = first.stream === "flow"
+    ? `${first.src_ip} → ${first.dst_ip}:${first.dst_port} ${first.service ?? ""}${first.dst_host ? ` · ${first.dst_host}` : ""}`
+    : describe(first);
+  return (
+    <li className="flex gap-3 py-1">
+      <span className="mt-1 grid size-6 shrink-0 place-items-center rounded-md bg-raised ring-1 ring-line" style={{ color: stream.color }}>
+        {STREAM_ICON[first.stream]}
+      </span>
+      <div className="min-w-0 flex-1">
+        {events.length === 1 ? (
+          <EventLine event={first} />
+        ) : (
+          <details className="group">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg py-1.5 text-xs hover:bg-raised [&::-webkit-details-marker]:hidden">
+              <div className="min-w-0 flex-1">
+                <div className="break-words text-ink">{label}</div>
+                <div className="mt-1 font-mono text-[11px] text-faint">{fmtTime(last.event_time)} → {fmtTime(first.event_time)}</div>
+              </div>
+              <Badge tone={stream.tone}>×{events.length} similar {stream.label.toLowerCase()}</Badge>
+              <IconChevronRight size={15} className="shrink-0 text-faint group-open:rotate-90" />
+            </summary>
+            <ol className="my-1 border-l border-line-strong pl-3">
+              {events.map((event) => <li key={event.event_id}><EventLine event={event} /></li>)}
+            </ol>
+          </details>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function Activity({
+  events, start, end, grouped, setGrouped, selected, setSelected,
+}: {
+  events: TimelineEvent[];
+  start: string;
+  end: string;
+  grouped: boolean;
+  setGrouped: (value: boolean) => void;
+  selected: number | null;
+  setSelected: (value: number | null) => void;
+}) {
+  const bins = useMemo(() => activityBins(events, Date.parse(start), Date.parse(end)), [events, start, end]);
+  const peak = Math.max(1, ...bins.map((bin) => bin.events.length));
+  const active = selected === null ? null : bins[selected];
+  const visible = active?.events ?? events;
+  const groups = useMemo(() => grouped ? groupActivity(visible) : visible.map((e) => [e]), [grouped, visible]);
+  return (
+    <>
+      <div className="space-y-2 border-b border-line px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-medium text-ink">{events.length} loaded events</span>
+          <div className="flex gap-3 text-faint">
+            {STREAMS.map((stream) => (
+              <span key={stream} className="inline-flex items-center gap-1">
+                <span className="size-1.5 rounded-full" style={{ backgroundColor: STREAM_META[stream].color }} />
+                {STREAM_META[stream].label}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div role="group" aria-label="Activity by time, UTC. Select a bar to filter." className="flex h-14 items-stretch gap-0.5">
+          {bins.map((bin, i) => {
+            const counts = STREAMS.filter((s) => bin.counts[s]).map((s) => `${bin.counts[s]} ${STREAM_META[s].label.toLowerCase()}`);
+            const label = `${fmtTime(bin.start)} to ${fmtTime(bin.end)} UTC: ${counts.join(", ") || "No loaded events"}`;
+            return (
+              <Hint key={i} content={label}>
+                <button
+                  type="button"
+                  disabled={!bin.events.length && selected !== i}
+                  aria-pressed={selected === i}
+                  aria-label={label}
+                  onClick={() => setSelected(selected === i ? null : i)}
+                  className={cn(
+                    "flex min-w-0 flex-1 flex-col-reverse overflow-hidden rounded-sm bg-raised enabled:cursor-pointer enabled:hover:ring-1 enabled:hover:ring-brand",
+                    selected === i && "ring-1 ring-brand",
+                    active && selected !== i && "opacity-50",
+                  )}
+                >
+                  {STREAMS.map((s) => (
+                    <span key={s} className="w-full" style={{ height: `${(bin.counts[s] / peak) * 100}%`, backgroundColor: STREAM_META[s].color }} />
+                  ))}
+                </button>
+              </Hint>
+            );
+          })}
+        </div>
+        <div className="flex justify-between font-mono text-[11px] text-faint">
+          {[start, bins[12].start, end].map((t) => <span key={t}>{fmtTime(t)}</span>)}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-dim">
+          {active ? (
+            <button onClick={() => setSelected(null)} className="text-brand hover:underline">
+              {active.events.length} events · {fmtTime(active.start)} – {fmtTime(active.end)} UTC · Clear filter
+            </button>
+          ) : <span>Select a bar to narrow the timeline · UTC</span>}
+          <label className="flex items-center gap-1.5">
+            <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} className="accent-brand" />
+            Group repeats
+          </label>
+        </div>
+      </div>
+      <ol className="max-h-[530px] divide-y divide-line/60 overflow-y-auto px-5 py-1">
+        {groups.map((group) => <ActivityRow key={group[0].event_id} events={group} />)}
+      </ol>
+    </>
+  );
+}
+
 function EntityTimeline({ entity }: { entity: string }) {
   const { data: health } = useHealth();
   const [hours, setHours] = useState("24");
-  const end = health?.now;
+  const [grouped, setGrouped] = useState(true);
+  // Don't slide a selected interval forward on the next live clock tick.
+  const [filter, setFilter] = useState<{ bin: number; end: string } | null>(null);
+  const end = filter?.end ?? health?.now;
   const start = end ? new Date(Date.parse(end) - Number(hours) * 3_600_000).toISOString() : undefined;
-  const { data, isLoading } = useTimeline(end ? entity : null, start, end);
+  const { data, isLoading, error } = useTimeline(end ? entity : null, start, end);
   const [stream, setStream] = useState("all");
   const events = useMemo(() => (data?.events ?? []).filter((e) => stream === "all" || e.stream === stream), [data, stream]);
   return (
@@ -71,13 +200,20 @@ function EntityTimeline({ entity }: { entity: string }) {
       <CardHeader
         icon={<IconTimeline size={16} />}
         title="Timeline"
-        subtitle={data?.addresses.length ? `addresses used: ${data.addresses.join(", ")}` : "events across the three streams"}
+        className="flex-wrap items-center"
+        subtitle={data?.addresses.length ? (
+          <Hint content={data.addresses.join(", ")}>
+            <span tabIndex={0} className="cursor-help underline decoration-dotted underline-offset-2">
+              {data.addresses.length} {data.addresses.length === 1 ? "address" : "addresses"} used
+            </span>
+          </Hint>
+        ) : "Events across the three streams"}
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Segmented
               id="tl-stream"
               value={stream}
-              onChange={setStream}
+              onChange={(value) => { setFilter(null); setStream(value); }}
               options={[
                 { value: "all", label: "All" },
                 { value: "signin", label: "Sign-ins" },
@@ -88,7 +224,7 @@ function EntityTimeline({ entity }: { entity: string }) {
             <Segmented
               id="tl-hours"
               value={hours}
-              onChange={setHours}
+              onChange={(value) => { setFilter(null); setHours(value); }}
               options={[
                 { value: "6", label: "6 h" },
                 { value: "24", label: "24 h" },
@@ -98,36 +234,24 @@ function EntityTimeline({ entity }: { entity: string }) {
           </div>
         }
       />
-      {isLoading ? (
+      {error ? (
+        <ErrorState error={error} />
+      ) : isLoading || !start || !end ? (
         <div className="space-y-2 p-5">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-8 w-full" />
           ))}
         </div>
       ) : events.length ? (
-        <ol className="relative max-h-[640px] overflow-y-auto px-5 py-3">
-          <span className="absolute bottom-3 left-[33px] top-3 w-px bg-line" />
-          {events.slice(0, 300).map((event, i) => {
-            const meta = STREAM_META[event.stream];
-            return (
-              <motion.li
-                key={event.event_id}
-                initial={{ opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: Math.min(i, 30) * 0.012 }}
-                className="relative flex items-start gap-3 py-1.5"
-              >
-                <span className="z-10 mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-canvas ring-1 ring-line" style={{ color: meta.color }}>
-                  {STREAM_ICON[event.stream]}
-                </span>
-                <span className="w-24 shrink-0 font-mono text-[11px] leading-6 text-faint">{fmtTime(event.event_time, "EEE HH:mm:ss")}</span>
-                <span className="min-w-0 flex-1 truncate text-xs leading-6 text-dim" title={describe(event)}>
-                  {describe(event)}
-                </span>
-              </motion.li>
-            );
-          })}
-        </ol>
+        <Activity
+          events={events}
+          start={start}
+          end={end}
+          grouped={grouped}
+          setGrouped={setGrouped}
+          selected={filter?.bin ?? null}
+          setSelected={(bin) => setFilter(bin === null ? null : { bin, end })}
+        />
       ) : (
         <EmptyState icon={<IconTimeline size={20} />} title="No events in this window" />
       )}
@@ -150,8 +274,8 @@ export function EntityView() {
       <Link href="/entities" className="inline-flex items-center gap-1 text-xs text-dim hover:text-ink">
         <IconArrowLeft size={14} /> Entities
       </Link>
-      <div className="grid gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
-        <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardBody className="space-y-4">
               <div className="flex items-center gap-3">
@@ -206,7 +330,7 @@ export function EntityView() {
                 <div className="h-28">
                   <ResponsiveContainer>
                     <BarChart data={hours}>
-                      <XAxis dataKey="h" stroke="#64708a" fontSize={10} tickLine={false} axisLine={false} interval={3} />
+                      <XAxis dataKey="h" stroke="var(--color-faint)" fontSize={10} tickLine={false} axisLine={false} interval={3} />
                       <Tooltip
                         cursor={{ fill: "#1a2230" }}
                         contentStyle={{ background: "#151b26", border: "1px solid #2e394c", borderRadius: 8, fontSize: 11 }}
@@ -230,7 +354,7 @@ export function EntityView() {
             </Card>
           ) : null}
           <Card>
-            <CardHeader icon={<IconBolt size={16} />} title="Actions on this entity" subtitle={`${data.actions.length} actions`} />
+            <CardHeader icon={<IconBolt size={16} />} title="Actions on this entity" subtitle={`${data.actions.length} action${data.actions.length === 1 ? "" : "s"}`} />
             {data.actions.length ? (
               <ul className="divide-y divide-line/60">
                 {data.actions.map((a) => (
@@ -242,7 +366,7 @@ export function EntityView() {
             )}
           </Card>
         </div>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <Card>
             <CardHeader icon={<IconStack2 size={16} />} title="Incidents" subtitle={`${data.incidents.length} incidents involve ${value}`} />
             {data.incidents.length ? (
@@ -254,7 +378,7 @@ export function EntityView() {
                       <span className="font-mono text-sm text-brand">{incident.incident_id}</span>
                       <StatusBadge status={incident.status} />
                       <VerdictBadge verdict={incident.verdict} />
-                      <span className="min-w-0 flex-1 truncate text-xs text-dim">{incident.summary}</span>
+                      <span className="order-last w-full truncate text-xs text-dim sm:order-none sm:min-w-0 sm:flex-1">{incident.summary.split(" | ")[0]}</span>
                       <RiskBar risk={incident.risk} />
                     </Link>
                   </li>
@@ -264,7 +388,7 @@ export function EntityView() {
               <EmptyState title="No incidents" />
             )}
           </Card>
-          <EntityTimeline entity={entity} />
+          <EntityTimeline key={entity} entity={entity} />
         </div>
       </div>
     </div>

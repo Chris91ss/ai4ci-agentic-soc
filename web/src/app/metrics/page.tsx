@@ -70,8 +70,8 @@ export default function MetricsPage() {
           <CardBody className="h-64">
             <ResponsiveContainer>
               <BarChart data={byKind} margin={{ left: -12 }}>
-                <XAxis dataKey="kind" stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} />
+                <XAxis dataKey="kind" stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#1a2230" }} />
                 <Bar dataKey="alerts" radius={[6, 6, 0, 0]} animationDuration={800}>
                   {byKind.map((row) => (
@@ -123,8 +123,8 @@ export default function MetricsPage() {
           <CardBody className="h-56">
             <ResponsiveContainer>
               <BarChart data={priorities} layout="vertical" margin={{ left: -8 }}>
-                <XAxis type="number" stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis type="category" dataKey="priority" stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} width={40} />
+                <XAxis type="number" stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis type="category" dataKey="priority" stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} width={40} />
                 <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#1a2230" }} />
                 <Bar dataKey="n" radius={[0, 6, 6, 0]} animationDuration={800}>
                   {priorities.map((p) => (
@@ -158,8 +158,8 @@ export default function MetricsPage() {
             <div className="h-40">
               <ResponsiveContainer>
                 <BarChart data={actions} margin={{ left: -12 }}>
-                  <XAxis dataKey="type" stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#64708a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="type" stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--color-faint)" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip contentStyle={tooltipStyle} cursor={{ fill: "#1a2230" }} />
                   <Bar dataKey="n" fill="#10b981" radius={[6, 6, 0, 0]} animationDuration={800} />
                 </BarChart>

@@ -1,21 +1,22 @@
 "use client";
 
-import { IconBolt, IconSearch, IconStack2 } from "@tabler/icons-react";
+import { IconBolt, IconChevronDown, IconSearch, IconStack2 } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Suspense, useMemo, useState } from "react";
 
 import { DecidedBy, DetectorBadge, PriorityBadge, StatusBadge, VerdictBadge } from "@/components/soc/badges";
-import { EntityList, KillChain, TechniqueChip } from "@/components/soc/entities";
+import { EntityList, KillChain, TechniqueChip, TechniqueLegend } from "@/components/soc/entities";
 import { RiskBar } from "@/components/soc/risk";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/tabs";
+import { techniqueName } from "@/lib/attack";
 import { fmtSince, fmtTime } from "@/lib/format";
 import { useIncidents } from "@/lib/queries";
 import type { IncidentSummary } from "@/lib/types";
 import { useQueryParam } from "@/lib/url";
-import { incidentHref } from "@/lib/utils";
+import { cn, incidentHref } from "@/lib/utils";
 
 const VIEWS = {
   active: ["open", "queued", "triaging", "awaiting_approval"],
@@ -37,10 +38,16 @@ function matches(incident: IncidentSummary, text: string) {
     ...incident.entities.hosts,
     ...incident.entities.ips,
     ...incident.techniques,
+    ...incident.techniques.map(techniqueName),
   ].some((v) => v.toLowerCase().includes(needle));
 }
 
 function Row({ incident, index }: { incident: IncidentSummary; index: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const facts = incident.summary.split(" | ").map((fact) => fact.trim()).filter(Boolean);
+  const lead = facts[0] || "No summary yet";
+  const preview = lead.length > 140 ? lead.split("; ")[0] : lead;
+  const canExpand = facts.length > 1 || lead.length > 140 || incident.techniques.length > 6;
   return (
     <motion.li
       layout
@@ -49,16 +56,15 @@ function Row({ incident, index }: { incident: IncidentSummary; index: number }) 
       exit={{ opacity: 0, x: -10 }}
       transition={{ duration: 0.3, delay: Math.min(index, 12) * 0.025 }}
     >
-      <Link
-        href={incidentHref(incident.incident_id)}
-        className="group grid gap-3 px-5 py-4 transition-colors hover:bg-raised/50 md:grid-cols-[auto_minmax(0,1fr)_auto]"
-      >
+      <div className="group relative grid gap-3 px-5 py-4 transition-colors hover:bg-raised/50 md:grid-cols-[auto_minmax(0,1fr)_auto]">
         <div className="flex items-start gap-3 md:block">
           <PriorityBadge priority={incident.priority} />
         </div>
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-sm font-medium text-brand group-hover:underline">{incident.incident_id}</span>
+            <Link href={incidentHref(incident.incident_id)} className="font-mono text-sm font-medium text-brand after:absolute after:inset-0 hover:underline">
+              {incident.incident_id}
+            </Link>
             <StatusBadge status={incident.status} />
             <VerdictBadge verdict={incident.verdict} />
             <DecidedBy by={incident.decided_by} />
@@ -69,15 +75,38 @@ function Row({ incident, index }: { incident: IncidentSummary; index: number }) 
               </span>
             ) : null}
           </div>
-          <p className="line-clamp-2 text-sm text-dim">{incident.summary || "—"}</p>
+          <div className="space-y-1 text-sm leading-relaxed text-dim">
+            {expanded ? (
+              <ul className="list-disc space-y-1 pl-4 marker:text-faint">
+                {facts.map((fact, i) => <li key={i} className="break-words">{fact}</li>)}
+              </ul>
+            ) : (
+              <p className={cn("break-words", canExpand && "line-clamp-2")}>{preview}{preview !== lead ? "…" : ""}</p>
+            )}
+            {canExpand && (
+              <button
+                type="button"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+                className="relative inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+              >
+                <IconChevronDown size={13} className={cn(expanded && "rotate-180")} />
+                {expanded ? "Show less" : facts.length > 1 ? `Show all ${facts.length} signals` : "Show details"}
+              </button>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-1">
             {incident.detectors.map((d) => (
               <DetectorBadge key={d} detector={d} />
             ))}
-            {incident.techniques.slice(0, 6).map((t) => (
+            {(expanded ? incident.techniques : incident.techniques.slice(0, 6)).map((t) => (
               <TechniqueChip key={t} technique={t} />
             ))}
-            {incident.techniques.length > 6 ? <span className="text-xs text-faint">+{incident.techniques.length - 6}</span> : null}
+            {!expanded && incident.techniques.length > 6 && (
+              <button type="button" onClick={() => setExpanded(true)} className="relative text-xs text-faint hover:text-brand">
+                +{incident.techniques.length - 6} more
+              </button>
+            )}
           </div>
           <div className="max-w-lg">
             <KillChain techniques={incident.techniques} />
@@ -90,11 +119,11 @@ function Row({ incident, index }: { incident: IncidentSummary; index: number }) 
             <span className="ml-1.5 text-dim">({fmtSince(incident.first_seen, incident.last_seen)})</span>
           </div>
           <div className="text-[11px] text-faint">{incident.alerts} alerts</div>
-          <div className="hidden max-w-xs md:block">
-            <EntityList entities={incident.entities} max={4} linked={false} />
+          <div className={cn("relative max-w-xs", !expanded && "hidden md:block")}>
+            <EntityList entities={incident.entities} max={4} />
           </div>
         </div>
-      </Link>
+      </div>
     </motion.li>
   );
 }
@@ -120,13 +149,12 @@ function Queue() {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-gradient text-2xl font-semibold tracking-tight">Incident queue</h1>
-          <p className="mt-1 text-sm text-dim">
-            Alerts the correlation engine linked by shared entities and time, ranked by priority and risk.
-          </p>
+          <div className="mt-1"><TechniqueLegend /></div>
         </div>
         <div className="relative w-full max-w-xs">
           <IconSearch size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
           <input
+            aria-label="Filter incidents by ID, entity or technique"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Filter by ID, entity, technique…"

@@ -2,9 +2,11 @@
 
 import { IconDeviceDesktop, IconServer, IconUser, IconUserShield, IconWorld } from "@tabler/icons-react";
 import Link from "next/link";
+import { useState } from "react";
 
 import { Tooltip } from "@/components/ui/tabs";
 import { LATE_TACTICS, TACTIC_ORDER, tacticOf, techniqueName } from "@/lib/attack";
+import { titleCase } from "@/lib/format";
 import type { EntityRefs } from "@/lib/types";
 import { cn, entityHref } from "@/lib/utils";
 
@@ -64,27 +66,46 @@ export function EntityList({ entities, max = 6, linked = true }: { entities: Ent
   );
 }
 
+export function TechniqueLegend() {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs text-faint">
+      <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-danger" />
+      Red diamonds mark later-stage tactics, not a verdict. Select a technique to see its name.
+    </span>
+  );
+}
+
 export function TechniqueChip({ technique }: { technique: string }) {
+  const [expanded, setExpanded] = useState(false);
   const tactic = tacticOf(technique);
   const late = LATE_TACTICS.has(tactic);
+  const name = techniqueName(technique);
+  const label = name === technique ? "Unmapped technique" : name;
+  const stage = titleCase(tactic.replaceAll("-", " "));
   return (
     <Tooltip
       content={
         <span>
-          <span className="font-medium">{techniqueName(technique)}</span>
+          <span className="font-medium">{label}</span>
           <br />
-          <span className="text-faint">{tactic}</span>
+          <span className="text-dim">{stage}{late ? " · Red: later-stage tactic" : ""}</span>
         </span>
       }
     >
-      <span
+      <button
+        type="button"
+        aria-label={`${technique}: ${label}, ${stage}${late ? ", later-stage tactic" : ""}`}
+        aria-pressed={expanded}
+        onClick={() => setExpanded(!expanded)}
         className={cn(
-          "inline-flex h-6 cursor-default items-center rounded-md px-2 font-mono text-[11px] ring-1 ring-inset",
+          "relative inline-flex min-h-6 items-center gap-1.5 rounded-md px-2 py-1 text-left text-xs ring-1 ring-inset transition-colors hover:ring-brand/70",
           late ? "bg-danger/10 text-danger ring-danger/30" : "bg-raised text-dim ring-line",
         )}
       >
-        {technique}
-      </span>
+        {late && <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-current" />}
+        <span className="font-mono text-[11px]">{technique}</span>
+        {expanded && <span className="text-ink">{label}</span>}
+      </button>
     </Tooltip>
   );
 }
@@ -97,7 +118,7 @@ export function KillChain({ techniques }: { techniques: string[] }) {
       {TACTIC_ORDER.map((tactic) => {
         const on = reached.has(tactic);
         return (
-          <Tooltip key={tactic} content={tactic}>
+          <Tooltip key={tactic} content={`${titleCase(tactic.replaceAll("-", " "))} · ${on ? "Detected" : "Not detected"}`}>
             <span
               className={cn(
                 "h-1.5 flex-1 rounded-full transition-colors",

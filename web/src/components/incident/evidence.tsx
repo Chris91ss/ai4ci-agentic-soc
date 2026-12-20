@@ -2,17 +2,18 @@
 
 import { IconChevronDown, IconDatabase, IconFileSearch, IconStar, IconStarFilled, IconTool, IconUserCheck } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
 import { JsonView } from "@/components/ui/json-view";
-import { EmptyState, Skeleton } from "@/components/ui/states";
+import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/tabs";
 import { fmtBytes, fmtNumber, fmtTime } from "@/lib/format";
 import { useEvidence } from "@/lib/queries";
 import type { EvidenceItem } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, incidentHref } from "@/lib/utils";
 
 import { DetectorBadge, StreamBadge } from "../soc/badges";
 import { EntityChip } from "../soc/entities";
@@ -64,7 +65,7 @@ function HoursChart({ hours }: { hours: number[] }) {
     <div className="h-28">
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-          <XAxis dataKey="h" stroke="#64708a" fontSize={10} tickLine={false} axisLine={false} interval={3} />
+          <XAxis dataKey="h" stroke="var(--color-faint)" fontSize={10} tickLine={false} axisLine={false} interval={3} />
           <Tooltip
             cursor={{ fill: "#1a2230" }}
             contentStyle={{ background: "#151b26", border: "1px solid #2e394c", borderRadius: 8, fontSize: 11 }}
@@ -115,18 +116,24 @@ function TrafficCompare({ before, during }: { before: Record<string, number>; du
   );
 }
 
-function Row({ item }: { item: EvidenceItem }) {
-  const [open, setOpen] = useState(false);
+function Row({ item, selected = false }: { item: EvidenceItem; selected?: boolean }) {
+  const [open, setOpen] = useState(selected);
   const d = item.data as Record<string, unknown>;
   return (
     <li className={cn("px-4 py-2.5", item.cited && "bg-brand/[0.04]")}>
-      <button onClick={() => setOpen(!open)} className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 text-left">
+      <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
         <span className={cn("grid size-7 place-items-center rounded-lg ring-1", item.cited ? "bg-brand/10 text-brand ring-brand/30" : "bg-raised text-faint ring-line")}>
           {KIND_META[item.kind]?.icon}
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-mono text-xs text-ink">{item.ref_id}</span>
+            <button
+              onClick={() => setOpen(!open)}
+              aria-expanded={open}
+              className="break-all text-left font-mono text-xs text-ink after:absolute after:inset-0 hover:text-brand"
+            >
+              {item.ref_id}
+            </button>
             {item.cited ? (
               <Badge tone="brand" icon={<IconStarFilled size={10} />}>
                 cited
@@ -135,16 +142,16 @@ function Row({ item }: { item: EvidenceItem }) {
             <StreamBadge stream={item.stream} />
             {item.detector ? <DetectorBadge detector={item.detector} /> : null}
           </div>
-          <p className="mt-0.5 truncate text-xs text-dim">{evidenceSummary(item)}</p>
+          <p className={cn("mt-0.5 text-xs text-dim", open ? "break-words" : "truncate")}>{evidenceSummary(item)}</p>
         </div>
         <div className="flex items-center gap-2">
-          {item.entity ? <EntityChip entity={item.entity} className="hidden md:inline-flex" /> : null}
+          {item.entity ? <EntityChip entity={item.entity} className="relative hidden md:inline-flex" /> : null}
           <span className="font-mono text-[11px] text-faint">{fmtTime(item.time, "EEE HH:mm:ss")}</span>
-          <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-faint">
+          <motion.span animate={{ rotate: open ? 180 : 0 }} className="pointer-events-none text-faint">
             <IconChevronDown size={14} />
           </motion.span>
         </div>
-      </button>
+      </div>
       <AnimatePresence initial={false}>
         {open ? (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
@@ -168,13 +175,20 @@ function Row({ item }: { item: EvidenceItem }) {
 }
 
 /** Everything behind the verdicts of an incident, filterable as the RFC asks. */
-export function EvidenceExplorer({ incidentId, cited }: { incidentId: string; cited: string[] }) {
+export function EvidenceExplorer({ incidentId, cited, reference }: { incidentId: string; cited: string[]; reference: string | null }) {
   const [kind, setKind] = useState("all");
   const [only, setOnly] = useState("all");
   const [stream, setStream] = useState("all");
   const [detector, setDetector] = useState("all");
   const [entity, setEntity] = useState("");
-  const { data, isLoading } = useEvidence(incidentId, {});
+  const { data, isLoading, error } = useEvidence(incidentId);
+  const focus = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reference && !isLoading) {
+      focus.current?.focus({ preventScroll: true });
+      focus.current?.scrollIntoView({ block: "start" });
+    }
+  }, [reference, isLoading]);
   const entities = useMemo(() => [...new Set((data ?? []).map((e) => e.entity).filter(Boolean) as string[])].sort(), [data]);
   const shown = useMemo(
     () =>
@@ -193,6 +207,29 @@ export function EvidenceExplorer({ incidentId, cited }: { incidentId: string; ci
     for (const e of data ?? []) out[e.kind] = (out[e.kind] ?? 0) + 1;
     return out;
   }, [data]);
+
+  if (error) return <ErrorState error={error} />;
+  if (reference) {
+    // Resolve against the complete bundle, not just the first page of the filtered list.
+    const item = data?.find((e) => e.ref_id === reference);
+    return (
+      <div ref={focus} tabIndex={-1} className="scroll-mt-44 lg:scroll-mt-28">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-xs">
+          <span className="text-dim">Linked evidence</span>
+          <Link href={incidentHref(incidentId, "evidence")} replace scroll={false} className="text-brand hover:underline">
+            Show all evidence
+          </Link>
+        </div>
+        {isLoading ? (
+          <Skeleton className="m-4 h-24" />
+        ) : item ? (
+          <ul><Row item={item} selected /></ul>
+        ) : (
+          <EmptyState title="Citation not available">This incident has no saved evidence for {reference}.</EmptyState>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div>
