@@ -11,6 +11,7 @@
 //   docs/assets/entity.png      a host: its baseline, incidents and timeline
 //   docs/assets/actions.png     every containment action and what the policy gate decided
 //   docs/assets/action.png      one action: its history in the audit log, why, its incident and evidence
+//   docs/assets/approval.png    optional: a live inbox with at least two requests waiting
 //   docs/assets/monitor.png     the drift monitor: PSI of M1's features, alarms and retrains
 //   docs/assets/audit.png       the hash-chained audit log
 //   docs/assets/palette.png     the command palette
@@ -24,6 +25,7 @@
 //
 //   STATIC_EXPORT=1 NEXT_PUBLIC_DATA=static npm run build
 //   node scripts/capture.mjs [shots] [gallery] [tour] [social]
+//   CAPTURE_LIVE_URL=http://localhost:3000 node scripts/capture.mjs approval
 //
 // Name some of them to capture only those. Set NEXT_PUBLIC_BASE_PATH as for the build if the site was built
 // with one, and CHROME_PATH if Chrome is not in its usual place. Rebuild afterwards, so the site serves the
@@ -44,7 +46,10 @@ const siteDir = join(web, "out");
 const assets = join(web, "..", "docs", "assets");
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 const incidentId = process.env.CAPTURE_INCIDENT ?? "INC-00055";
-if (!existsSync(join(siteDir, "index.html"))) {
+if (only.includes("approval") && !process.env.CAPTURE_LIVE_URL) {
+  throw new Error("Set CAPTURE_LIVE_URL to a console running against a live demo with --hold-all.");
+}
+if (!(only.length === 1 && only[0] === "approval") && !existsSync(join(siteDir, "index.html"))) {
   console.error("build the static site first: STATIC_EXPORT=1 NEXT_PUBLIC_DATA=static npm run build");
   process.exit(2);
 }
@@ -138,10 +143,18 @@ async function rest() {
   await sleep(500);
 }
 
-/** Saves a 1200 x 900 frame of what is in view, by default without the sidebar (clips are in page coordinates). */
-async function shotMain(name, x = 240) {
+async function frameIncidentTabs() {
+  await page.evaluate(() => {
+    const tabs = document.querySelector('[role="tablist"]');
+    window.scrollBy(0, tabs.getBoundingClientRect().top - 96);
+  });
+}
+
+/** Clips the main content without the sidebar. Include the full audit trail on the action page. */
+async function shotMain(name, x = 240, fullHeight = false) {
   const y = await page.evaluate(() => window.scrollY);
-  await page.screenshot({ path: join(assets, name), clip: { x, y, width: 1200, height: 900 } });
+  const height = fullHeight ? await page.evaluate(() => document.documentElement.scrollHeight - window.scrollY) : 900;
+  await page.screenshot({ path: join(assets, name), clip: { x, y, width: 1200, height } });
   console.log(`docs/assets/${name}`);
 }
 
@@ -172,16 +185,14 @@ if (wanted("shots")) {
   console.log("docs/assets/overview.png");
 
   await open(`/incident/?id=${incidentId}`, incidentId);
+  if (incidentId === "INC-00055") await page.click('main button[aria-label^="T1021.001:"]');
   await rest();
   await page.screenshot({ path: join(assets, "incident.png") });
   console.log("docs/assets/incident.png");
 
   await clickText('[role="tab"]', "Agent trace");
   await sleep(1200);
-  await page.evaluate(() => {
-    const tabs = document.querySelector('[role="tablist"]');
-    window.scrollBy(0, tabs.getBoundingClientRect().top - 96);
-  });
+  await frameIncidentTabs();
   await rest();
   await page.screenshot({ path: join(assets, "trace.png") });
   console.log("docs/assets/trace.png");
@@ -214,16 +225,14 @@ if (wanted("shots")) {
 // The rest of the console and of the evaluation, for the README's galleries.
 if (wanted("gallery")) {
   await open("/incidents/", "Incident queue");
+  await page.click('main button[aria-label^="T1110.003:"]');
   await rest();
   await shotMain("queue.png");
 
   await open(`/incident/?id=${incidentId}`, incidentId);
   await clickText('[role="tab"]', "Evidence");
   await sleep(1200);
-  await page.evaluate(() => {
-    const tabs = document.querySelector('[role="tablist"]');
-    window.scrollBy(0, tabs.getBoundingClientRect().top - 96);
-  });
+  await frameIncidentTabs();
   await rest();
   await shotMain("evidence.png");
 
@@ -239,7 +248,7 @@ if (wanted("gallery")) {
   await waitFor("What happened");
   await sleep(1500);
   await rest();
-  await shotMain("action.png");
+  await shotMain("action.png", 240, true);
 
   await open("/metrics/", "Drift monitor");
   await sleep(800);
@@ -287,6 +296,25 @@ if (wanted("gallery")) {
   await shotMain("calibration.png");
 }
 
+// The replay has no approval controls. Open the oldest live request without acting on it.
+if (only.includes("approval")) {
+  const inbox = 'header button[aria-label^="Pending approvals:"]';
+  const queue = '[role="dialog"][aria-label="Pending approvals"]';
+  await page.goto(new URL("/actions?view=pending", process.env.CAPTURE_LIVE_URL).href, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector(inbox);
+  await page.click(inbox);
+  await page.waitForSelector(`${queue} li:nth-child(2) a`);
+  await page.click(`${queue} li a`);
+  await waitFor("Approve & next");
+  await page.waitForSelector('main a[href*="&ref="], main a[href*="&alert="]');
+  await sleep(1000);
+  await page.click(inbox);
+  await page.waitForSelector(`${queue} li a`);
+  await rest();
+  await page.screenshot({ path: join(assets, "approval.png") });
+  console.log("docs/assets/approval.png");
+}
+
 // The tour, recorded as a screencast and turned into a GIF.
 if (wanted("tour")) {
   await open("/", "Security overview");
@@ -303,8 +331,15 @@ if (wanted("tour")) {
   await waitFor("Agent trace");
   await sleep(2600);
   await clickText('[role="tab"]', "Agent trace");
+  await page.waitForSelector('main a[aria-label^="Open evidence"]');
+  await frameIncidentTabs();
   await sleep(2600);
-  await clickText('[role="tab"]', "Evidence");
+  await page.click('main a[aria-label^="Open evidence"]');
+  await waitFor("Linked evidence");
+  await sleep(2000);
+  await clickText("main a", "Show all evidence");
+  await waitFor("Everything");
+  await frameIncidentTabs();
   await sleep(2200);
   await clickLink("/evaluation/");
   await waitFor("Agent (scripted analyst)");
@@ -324,7 +359,7 @@ if (wanted("social")) {
   await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
   await open(`/incident/?id=${incidentId}`, incidentId);
   await rest();
-  const shot = await page.screenshot({ encoding: "base64", clip: { x: 248, y: 56, width: 1192, height: 744 } });
+  const shot = await page.screenshot({ encoding: "base64", clip: { x: 248, y: 56, width: 1192, height: 844 } });
   await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
   await page.goto(pathToFileURL(join(web, "scripts", "social-card.html")).href, { waitUntil: "load" });
   await page.evaluate(

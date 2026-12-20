@@ -32,7 +32,7 @@ Agentic SOC is a Security Operations Center for a simulated company of 200 peopl
 | **[Correlation and routing](#how-an-incident-is-handled)** | Alerts linked by user, host and address into risk-scored incidents; low-risk ones are logged, the rest go to the agent by priority, and to deterministic playbooks when it times out or its queue saturates; optionally a clear password spray is blocked before the agent's triage | Unit tests, and the S2 load run |
 | **[Triage agent](#the-triage-agent)** | gpt-oss:20b on Ollama in a ReAct loop over seven MCP tools, returning a JSON-schema decision; log fields reach it only as quoted data, dismissals must cite evidence, actions pass a policy gate, and an optional verifier vetoes actions its evidence does not justify | Tests with a planted prompt injection and malformed tool calls; gpt-oss:20b and Qwen3-14B on ten seeds, gpt-oss:20b on the second campaign |
 | **[Evidence and feedback](#the-console)** | Every verdict stored with the events, detector scores, entity baselines and tool calls it cites, filterable by entity, stream, detector and time; analyst feedback feeds per-detector false-positive statistics | Tests that every cited item exists and that feedback reaches the statistics |
-| **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint and build in CI; this README's images are regenerated from the static build in headless Chrome |
+| **[Console](#the-console)** | Next.js 16 with Tabler icons, framer-motion and Recharts: overview, incident queue, timelines, agent trace, evidence, approvals, metrics with the drift monitor, the evaluation and the audit log; live over server-sent events, or a recorded run replayed as a static site | Lint, tests and build in CI. Headless Chrome captures the replay and a separate live run for the approval inbox |
 | **[Evaluation](#results)** | `soc evaluate`: the detectors on held-out weeks with an M3 ablation, ten seeds of the agent against rules and against detectors with playbooks, paired Wilcoxon tests, human review (approval delays and analyst sessions), S1 drift, S2 load, two local LLMs, ablations of the agent, a second campaign and a fitted calibration | The raw numbers and the report in [docs/evaluation](docs/evaluation/README.md) |
 
 **Contents:** [Try it](#try-it) · [The console](#the-console) · [How an incident is handled](#how-an-incident-is-handled) · [The simulated enterprise](#the-simulated-enterprise) · [Detectors](#detectors) · [The triage agent](#the-triage-agent) · [Results](#results) · [Running it](#running-it) · [Layout](#repository-layout) · [Tests and CI](#tests-and-ci) · [Credits](#authors-and-credits)
@@ -52,7 +52,9 @@ uv run soc demo --speed 120            # simulator, pipeline, console API; attac
 cd web && npm install && npm run dev   # the console, on http://localhost:3000
 ```
 
-The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates. To play the analyst yourself, add `--pause-for-approval`: the clock also stops while an action waits for you, and after the demo `soc evaluate review` scores your decisions against the ground truth. With `--hold-all` every action waits for you, not only the high-impact ones. The speed buttons in the console's top bar run the demo up to five times faster, for the quiet hours; the clock still stops whenever the agent or you are needed.
+The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollama pull gpt-oss:20b`, `--llm ollama:gpt-oss:20b` puts the local model in its place, in `soc demo` as in `soc run`. The local model needs about a minute per incident, which is two simulated hours at 120×, so in the demo also add `--pause-for-agent`: the simulation clock then stops while the agent investigates.
+
+To play the analyst, run `uv run soc demo --speed 120 --hold-all --pause-for-approval`. Every action the policy allows waits for you, not just the high-impact ones. The clock stops until you have reviewed them all. Use the speed control beside the clock to get through quiet hours. After the demo, [score your decisions](web/README.md#run) with `soc evaluate review`.
 
 ## The console
 
@@ -61,29 +63,36 @@ The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollam
 </p>
 
 - **The overview** counts the run's events, alerts, incidents, containments and the agent's latency, charts the three streams as they were ingested, and replays the pipeline's activity: alerts, incidents, routing, decisions and actions, as they happened. The card at the foot of the sidebar says what is on screen, the live pipeline or a recorded run, how far its replay has got, and which agent decided.
-- **The incident queue** ranks incidents by priority and risk, with the detectors, techniques and entities of each.
+- **The incident queue** ranks incidents by priority and risk. Read the first signal or expand the row to see the rest. Search for a technique by name or code, for example `Password Spraying` or `T1110.003`.
 
 <p align="center">
   <img src="docs/assets/incident.png" width="857" alt="An incident the agent contained: INC-00055, priority 1, malicious with 96% confidence, risk 0.95; rare process launches and a network sweep from the foothold workstation, the ATT&CK techniques coloured by tactic, the users and hosts involved, and the alert lanes of M1, M2 and M3 over three hours with the agent's responses">
 </p>
 
-- **An incident** shows its risk and where it comes from, the ATT&CK techniques along the kill chain, every entity involved, and its alerts on one lane per detector, with the agent's responses beneath. Hovering an alert explains it; a click opens it with its top features.
+- **[An incident](https://chris91ss.github.io/ai4ci-agentic-soc/incident/?id=INC-00055)** lists the signals behind its risk score. Select an ATT&CK code to see its name. Red diamonds mark later-stage tactics, not a malicious verdict. Select an alert in a detector's lane to see which features drove its score.
 
 <p align="center">
   <img src="docs/assets/trace.png" width="857" alt="The agent's trace for that incident: a malicious verdict that notes a prompt injection in the log data, the actions it took, isolating the workstation and blocking the attacker's address, the alerts it cited, and its nine ReAct steps over MCP, from get_incident to score_flows and get_entity_timeline">
 </p>
 
-- **The agent trace** shows each decision with its rationale, the actions it proposed and the evidence it cited, and every step of the investigation: which MCP tool it called, with which arguments, how long it took, and what came back. Here it also noticed the attacker's instruction to AI analysts, planted in a command line, and flagged it instead of obeying it.
-- **The evidence** behind a verdict lists the triggering events, the detector scores with their top features, the baselines of the entities involved and the tool calls, each with the ID the agent cited, filterable by entity, stream, detector and time window, so a suspected false positive can be checked rather than taken on trust.
-- **Response** holds the actions, with approve and reject for the high-impact ones in a live run, and the analyst's verdict, which feeds the per-detector false-positive statistics on the **Metrics** page, beside the drift monitor. Every action opens a page of its own, from the **Actions** page, an incident's timeline or the search: who asked for it and why, what the policy gate decided, who approved or rejected it and when it ran, all from the audit log, with its incident and the evidence it cited. In the live demo every action that waits for an analyst also pops up as a notification that leads to that page, and it goes away once someone approves or rejects it; with `--pause-for-approval` the clock stops until then. The **Audit log** is hash-chained and can be verified from the console.
+- **[The agent trace](https://chris91ss.github.io/ai4ci-agentic-soc/incident/?id=INC-00055&tab=trace)** shows the decision, its rationale and the MCP calls. Here the agent flagged an instruction planted in a command line instead of obeying it. It reached the same decision at 11:05 and 11:23. Expand the earlier review to compare its citations, techniques and tool calls.
+- **Evidence.** Select a citation to open the exact item, already expanded, at a link you can share. **Show all evidence** returns to the events, detector scores, baselines and tool calls for the incident.
+- **[An entity's timeline](https://chris91ss.github.io/ai4ci-agentic-soc/entity/?e=host%3AWS-0156)** groups consecutive similar events. On WS-0156, 38 flows to the endpoint monitoring server fit in one row. Expand it to inspect individual flows, or turn off **Group repeats**. The chart counts loaded events, not groups or all traffic in the company. Select a bar to narrow the list.
+- **Response** lists proposed actions and lets the analyst label the incident. Those labels feed the per-detector false-positive statistics on **Metrics**. Open any action to see who requested it, what evidence they cited and what the policy gate and executor did. You can verify the hash chain on the **Audit log** page.
+
+<p align="center">
+  <img src="docs/assets/approval.png" width="857" alt="The live approval inbox with four requests, oldest first. The open request shows the evidence for revoking sessions, what approval or rejection would do, and the three decision controls.">
+</p>
+
+**Reviewing a live request.** A notification previews the evidence and the consequences of approving or rejecting. Open **Approvals** beside the clock to see the oldest requests first. **Approve &amp; next** approves only the current request. Once it executes, the console refreshes the queue and opens the next request for you to review. **Reject** asks for confirmation and an optional reason. It declines only this request. The screenshot is from a separate live simulation, not a scored analyst session. The GitHub Pages replay is read-only.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/queue.png" alt="The incident queue of the recorded run: 20 incidents at risk 0.5 or more, the two contained P1 intrusions first, each with its status, the agent's verdict, its detectors, ATT&CK techniques, kill-chain progress, risk, time span and entities, with filters by status, risk and text"><br><b>The incident queue.</b> Every routed incident by priority and risk, with its status, verdict, detectors, techniques and entities.</td>
+    <td width="50%"><img src="docs/assets/queue.png" alt="The incident queue with expandable signals and the name Password Spraying shown beside T1110.003"><br><b>The incident queue.</b> Expand the signals, look up an ATT&CK technique or open a linked entity.</td>
     <td width="50%"><img src="docs/assets/evidence.png" alt="The evidence behind the verdict on INC-00055: 244 items, alerts, events, baselines and tool calls, the 17 the agent cited starred, with filters by kind, stream, detector and entity"><br><b>Evidence.</b> The 244 items behind INC-00055, the 17 the agent cited starred, filterable by kind, stream, detector and entity.</td>
   </tr>
   <tr>
-    <td><img src="docs/assets/entity.png" alt="The foothold workstation WS-0156: its owner, zone and criticality, the two incidents that involve it, the isolation taken on it, and its flows, sign-ins and processes over 24 hours"><br><b>An entity.</b> The foothold workstation: its owner and zone, its incidents, the isolation taken on it, and its timeline across the three streams.</td>
+    <td><img src="docs/assets/entity.png" alt="WS-0156 with its two incidents, isolation and a chart of 50 loaded events, including 38 flows grouped in one row"><br><b>An entity.</b> The workstation's owner, incidents and isolation, with a timeline you can filter by stream and time.</td>
     <td><img src="docs/assets/actions.png" alt="The containment actions of the run, filterable by status, by who requested them and by text: the workstation isolated and four attacker addresses blocked, each with its impact, who requested it, its incident and the rationale"><br><b>Actions.</b> Every containment the agent and the playbooks proposed, filterable by status, by who asked for it and by text; each opens its own page.</td>
   </tr>
   <tr>
@@ -91,7 +100,7 @@ The demo uses the scripted analyst. With [Ollama](https://ollama.com) and `ollam
     <td><img src="docs/assets/palette.png" alt="The command palette searching for WS-0156: the incidents that involve it, with priority and status, the isolation taken on it, and the matching entities"><br><b>The command palette</b> (<kbd>⌘</kbd> <kbd>K</kbd>): any incident, action, entity or page, by name.</td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/assets/action.png" alt="The isolation of the foothold WS-0156: requested by the agent and executed at once in this unattended run, its history from the audit log, the agent's rationale, its incident INC-00055 with verdict and risk, and the evidence it cited"><br><b>An action.</b> Opened from the Actions page: its history in the audit log, why it was asked for, its incident and the evidence it cited, with approve and reject while it waits for an analyst.</td>
+    <td colspan="2"><img src="docs/assets/action.png" alt="Isolation of WS-0156 with the cited alerts, network impact, rationale, incident and audit trail"><br><b>An action.</b> This unattended run automatically approved isolation. The page distinguishes the agent's citations from related alerts and shows what isolation changes.</td>
   </tr>
   <tr>
     <td colspan="2"><img src="docs/assets/monitor.png" alt="The drift monitor: the largest PSI of M1's per-account and per-address features, hour by hour, crossing the 0.25 alarm line after the move to remote work, with the two alarms and two retrains marked and the most shifted features listed"><br><b>The drift monitor</b>, on the Metrics page: M1's features against its training data, hour by hour, with the alarms and retrains of scenario S1.</td>
@@ -434,13 +443,13 @@ make lint                                 # ruff check and format
 make test                                 # unit tests, about 2 minutes
 make up && make test-integration          # against Redpanda and TimescaleDB
 SOC_TEST_LLM=1 uv run pytest -m llm       # the agent on gpt-oss:20b, served by Ollama
-cd web && npm run lint && npm run build   # the console
+cd web && npm run lint && npm test && npm run build   # the console
 ```
 
 | Workflow | Job | What it checks |
 | --- | --- | --- |
 | CI | Python | `uv sync --frozen`, ruff, and the 208 unit tests: the simulator, ingestion, storage, features, the detectors, correlation, routing, the policy gate, MCP tools and quoting, the agent with a planted prompt injection, the pipeline in a closed loop and live on a broker, drift, evidence, the API, the static export and the evaluation with its human review |
-| CI | Web | `npm ci`, ESLint and the production build of the console |
+| CI | Web | `npm ci`, ESLint, tests for the approval queue, evidence selection and grouped decisions and events, then the production build |
 | Pages | Build and deploy | The console exported as a static site with the recorded run, then deployed to GitHub Pages |
 
 `node web/scripts/capture.mjs` regenerates this README's images, the demo GIF and the link preview from the static build.
