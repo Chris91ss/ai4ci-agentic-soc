@@ -108,7 +108,7 @@ export default function EvaluationPage() {
           ) : null}
           {data.models ? (
             <TabPanel value="models">
-              <Detectors models={data.models} m3={data.m3_variants} />
+              <Detectors models={data.models} m3={data.m3_variants} deeplog={data.deeplog} />
             </TabPanel>
           ) : null}
           {data.s1 ? (

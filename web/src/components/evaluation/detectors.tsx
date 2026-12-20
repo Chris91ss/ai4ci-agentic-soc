@@ -7,7 +7,7 @@ import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAx
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { fmtPercent } from "@/lib/format";
-import type { Evaluation, M3Variant, ModelKind } from "@/lib/types";
+import type { Evaluation, M3Variant, ModelKind, SeedResult } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { STAGE_LABEL, STAGES, axis, fmtMinutes, fmtNum, tooltipStyle } from "./shared";
@@ -88,15 +88,24 @@ function Compared({ value, base, digits, lowerIsBetter = false }: { value: numbe
   );
 }
 
-function M3Variants({ m3 }: { m3: NonNullable<Evaluation["m3_variants"]> }) {
-  const promoted: M3Variant = m3.variants[0];
+type Variant = M3Variant & { seeds?: SeedResult[] };
+
+// The lowest and highest value over the seeds, when they differ.
+function Spread({ values, digits }: { values: (number | null)[]; digits: number }) {
+  const known = values.filter((v): v is number => v !== null).sort((a, b) => a - b);
+  if (known.length < 2 || known[0].toFixed(digits) === known[known.length - 1].toFixed(digits)) return null;
+  return (
+    <div className="mt-0.5 font-mono text-[10px] text-faint">
+      {known[0].toFixed(digits)}–{known[known.length - 1].toFixed(digits)} over {known.length} seeds
+    </div>
+  );
+}
+
+function Variants({ title, subtitle, variants, inUse = false }: { title: string; subtitle: string; variants: Variant[]; inUse?: boolean }) {
+  const base = variants[0];
   return (
     <Card>
-      <CardHeader
-        icon={<IconFlask2 size={16} />}
-        title="M3 with its window features"
-        subtitle={`Parameter chosen on the validation week (${m3.positives.validation} attack windows), result on the test weeks (${m3.positives.test})`}
-      />
+      <CardHeader icon={<IconFlask2 size={16} />} title={title} subtitle={subtitle} />
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="text-faint">
@@ -109,11 +118,11 @@ function M3Variants({ m3 }: { m3: NonNullable<Evaluation["m3_variants"]> }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-line/60">
-            {m3.variants.map((v, i) => (
+            {variants.map((v, i) => (
               <motion.tr key={v.name} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}>
                 <td className="px-4 py-2 text-ink">
                   {v.name}
-                  {i === 0 ? (
+                  {inUse && i === 0 ? (
                     <Badge tone="brand" className="ml-2">
                       in use
                     </Badge>
@@ -121,16 +130,18 @@ function M3Variants({ m3 }: { m3: NonNullable<Evaluation["m3_variants"]> }) {
                 </td>
                 <td className="px-4 py-2 font-mono text-dim">{v.parameter || "·"}</td>
                 <td className="px-4 py-2">
-                  <Compared value={v.validation_pr_auc} base={promoted.validation_pr_auc} digits={3} />
+                  <Compared value={v.validation_pr_auc} base={base.validation_pr_auc} digits={3} />
                 </td>
                 <td className="px-4 py-2">
-                  <Compared value={v.test.pr_auc} base={promoted.test.pr_auc} digits={3} />
+                  <Compared value={v.test.pr_auc} base={base.test.pr_auc} digits={3} />
+                  <Spread values={v.seeds?.map((s) => s.test_pr_auc) ?? []} digits={3} />
                 </td>
                 <td className="px-4 py-2">
-                  <Compared value={v.test.false_positives_per_day} base={promoted.test.false_positives_per_day} digits={1} lowerIsBetter />
+                  <Compared value={v.test.false_positives_per_day} base={base.test.false_positives_per_day} digits={1} lowerIsBetter />
+                  <Spread values={v.seeds?.map((s) => s.false_positives_per_day) ?? []} digits={1} />
                 </td>
                 <td className="px-4 py-2">
-                  <Compared value={v.test.precision_at_threshold} base={promoted.test.precision_at_threshold} digits={3} />
+                  <Compared value={v.test.precision_at_threshold} base={base.test.precision_at_threshold} digits={3} />
                 </td>
               </motion.tr>
             ))}
@@ -141,7 +152,7 @@ function M3Variants({ m3 }: { m3: NonNullable<Evaluation["m3_variants"]> }) {
   );
 }
 
-export function Detectors({ models, m3 }: { models: NonNullable<Evaluation["models"]>; m3?: Evaluation["m3_variants"] }) {
+export function Detectors({ models, m3, deeplog }: { models: NonNullable<Evaluation["models"]>; m3?: Evaluation["m3_variants"]; deeplog?: Evaluation["deeplog"] }) {
   const kinds = Object.keys(models.kinds);
   const chart = kinds.map((kind) => ({
     kind,
@@ -222,7 +233,21 @@ export function Detectors({ models, m3 }: { models: NonNullable<Evaluation["mode
           </div>
         </Card>
       </div>
-      {m3?.variants.length ? <M3Variants m3={m3} /> : null}
+      {m3?.variants.length ? (
+        <Variants
+          title="M3 with its window features"
+          subtitle={`Parameter chosen on the validation week (${m3.positives.validation} attack windows), result on the test weeks (${m3.positives.test})`}
+          variants={m3.variants}
+          inUse
+        />
+      ) : null}
+      {deeplog?.variants.length ? (
+        <Variants
+          title="DeepLog compared with M3"
+          subtitle={`LSTMs on the history week's ${deeplog.training.launches.toLocaleString("en")} launches. Parameter chosen on the validation week, result on the test weeks`}
+          variants={deeplog.variants}
+        />
+      ) : null}
     </div>
   );
 }

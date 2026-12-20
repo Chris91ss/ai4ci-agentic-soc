@@ -486,10 +486,29 @@ export interface M3Variant {
   test: { pr_auc: number; recall_at_threshold: number; false_positives_per_day: number; precision_at_threshold: number };
 }
 
+/** A DeepLog variant's result with another seed of the LSTM. */
+export interface SeedResult {
+  seed: number;
+  parameter: string;
+  validation_pr_auc: number;
+  test_pr_auc: number | null;
+  recall_at_threshold: number | null;
+  false_positives_per_day: number;
+}
+
 export interface Evaluation {
   generated: string;
   models?: { test_runs: string[]; test_days: number; kinds: Record<string, ModelKind> };
   m3_variants?: { validation_runs: string[]; test_runs: string[]; positives: { validation: number; test: number }; variants: M3Variant[] };
+  /** A DeepLog-style LSTM over process launches, against M3. */
+  deeplog?: {
+    validation_runs: string[];
+    test_runs: string[];
+    positives: { validation: number; test: number };
+    training: { launches: number; keys: number; epochs: number; seeds: number[] };
+    unknown_launches: Record<string, { launches: number; attack: number }>;
+    variants: (M3Variant & { seeds: SeedResult[]; first_alert_min: Record<string, number | null> })[];
+  };
   e2e?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests: Record<string, Record<string, { n: number; median_difference: number | null; p_value: number | null }>> };
   llm?: { runs: EvalRun[]; summary: Record<string, ConfigSummary>; tests?: Record<string, Record<string, PairedTest>> };
   s1?: { runs: EvalRun[]; summary: Record<string, ConfigSummary> };
