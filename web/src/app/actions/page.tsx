@@ -9,8 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/states";
 import { Segmented } from "@/components/ui/tabs";
-import { DATA_MODE } from "@/lib/api";
-import { useActions } from "@/lib/queries";
+import { useActions, useHealth } from "@/lib/queries";
 import type { Action } from "@/lib/types";
 import { useQueryParam } from "@/lib/url";
 
@@ -44,6 +43,7 @@ function Actions() {
   const [view, setView] = useQueryParam("view", "all", VIEW_KEYS);
   const [by, setBy] = useQueryParam("by", "all", REQUESTERS);
   const [text, setText] = useState("");
+  const { data: health } = useHealth();
   const { data, error, isLoading } = useActions();
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
@@ -66,8 +66,8 @@ function Actions() {
         <div>
           <h1 className="text-gradient text-2xl font-semibold tracking-tight">Containment actions</h1>
           <p className="mt-1 text-sm text-dim">
-            Everything the agent and the playbooks proposed, as the policy gate decided it. High-impact actions wait for an analyst
-            {DATA_MODE === "static" ? " (read-only in this recorded run)" : ""}.
+            Select a request to review its evidence, impact and history.
+            {health?.live === false ? " Recorded run · read-only." : health?.run?.hold_all ? " Every allowed action waits for an analyst." : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">

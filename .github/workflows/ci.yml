@@ -28,7 +28,7 @@ jobs:
         run: uv run pytest -m "not integration and not llm and not slow"
 
   web:
-    name: web (lint + build)
+    name: web (lint + tests + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -44,5 +44,7 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Tests
+        run: npm test
       - name: Build
         run: npm run build
