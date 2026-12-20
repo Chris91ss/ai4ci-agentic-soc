@@ -10,6 +10,7 @@
 //   docs/assets/evidence.png    the evidence behind the agent's verdict, filterable        without the sidebar)
 //   docs/assets/entity.png      a host: its baseline, incidents and timeline
 //   docs/assets/actions.png     every containment action and what the policy gate decided
+//   docs/assets/action.png      one action: its history in the audit log, why, its incident and evidence
 //   docs/assets/monitor.png     the drift monitor: PSI of M1's features, alarms and retrains
 //   docs/assets/audit.png       the hash-chained audit log
 //   docs/assets/palette.png     the command palette
@@ -133,6 +134,7 @@ async function clickLink(part) {
 
 async function rest() {
   await page.mouse.move(1430, 890);
+  await page.evaluate(() => document.activeElement?.blur?.());
   await sleep(500);
 }
 
@@ -232,6 +234,12 @@ if (wanted("gallery")) {
   await open("/actions/", "WS-0156");
   await rest();
   await shotMain("actions.png");
+
+  await clickLink("?id=ACT-");
+  await waitFor("What happened");
+  await sleep(1500);
+  await rest();
+  await shotMain("action.png");
 
   await open("/metrics/", "Drift monitor");
   await sleep(800);
