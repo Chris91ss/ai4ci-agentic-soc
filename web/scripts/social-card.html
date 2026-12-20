@@ -107,6 +107,12 @@
         font-size: 13px;
         color: #8999b1;
       }
+      .note {
+        margin-top: 14px;
+        font-size: 14px;
+        line-height: 1.45;
+        color: #8999b1;
+      }
       #shot {
         position: absolute;
         left: 600px;
@@ -140,9 +146,10 @@
       <p>Sign-ins, network flows and processes, scored by three detectors, correlated into incidents and triaged over MCP by gpt-oss:20b. Its containment flows back into the attack.</p>
       <div class="stats">
         <div class="stat"><b class="ok">10/10</b><small>intrusions stopped</small></div>
-        <div class="stat"><b>0 vs 46</b><small>false containments</small></div>
+        <div class="stat"><b>8 vs 46</b><small>false containments</small></div>
         <div class="stat"><b>7</b><small>MCP tools</small></div>
       </div>
+      <p class="note">gpt-oss:20b against playbooks on the same detectors, over ten seeded runs with held actions approved automatically.</p>
     </div>
     <img id="shot" alt="" />
   </body>

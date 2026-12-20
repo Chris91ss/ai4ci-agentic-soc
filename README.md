@@ -11,16 +11,16 @@
   <img src="https://img.shields.io/badge/agent%20tools-MCP-0a7ea4.svg" alt="Agent tools over MCP">
 </p>
 
-Agentic SOC is a Security Operations Center for a simulated company of 200 people and 250 hosts. A seeded simulator emits three asynchronous streams, sign-ins, network flows and endpoint processes, and hides a multi-stage intrusion among benign look-alikes. Three detectors score the streams online, a correlation engine links their alerts into incidents, and a triage agent running locally on gpt-oss:20b investigates the risky ones through seven MCP tools, decides a verdict and contains the attack. Its actions go back into the simulator, where blocked addresses, revoked sessions and isolated hosts stall the attacker. Over ten seeded 48-hour runs the agent's reference analyst stopped every intrusion before exfiltration without a single false containment, where playbooks on the same detectors made 46. An AI4CI course project: the proposal is the [RFC](docs/rfc/0001-agentic-soc.md), and the architecture and the plan to the final presentation are in [docs/architecture](docs/architecture/README.md).
+Agentic SOC is a Security Operations Center for a simulated company of 200 people and 250 hosts. A seeded simulator emits three asynchronous streams, sign-ins, network flows and endpoint processes, and hides a multi-stage intrusion among benign look-alikes. Three detectors score the streams online, a correlation engine links their alerts into incidents, and a triage agent running locally on gpt-oss:20b investigates the risky ones through seven MCP tools, decides a verdict and contains the attack. Its actions go back into the simulator, where blocked addresses, revoked sessions and isolated hosts stall the attacker. Over ten seeded 48-hour runs, with the actions that wait for an analyst approved automatically, the agent on gpt-oss:20b stopped every intrusion before exfiltration and made 8 false containments, where playbooks on the same detectors made 46. A scripted analyst with the same tools, which stands in for the model in most other experiments, made none. An AI4CI course project: the proposal is the [RFC](docs/rfc/0001-agentic-soc.md), and the architecture and the plan to the final presentation are in [docs/architecture](docs/architecture/README.md).
 
 <p align="center">
   <a href="https://chris91ss.github.io/ai4ci-agentic-soc/"><img src="docs/assets/demo.gif" width="857" alt="The live demo: the overview of a recorded run replaying, the incident queue, an incident the agent contained with its alert lanes, the agent's investigation over MCP tool by tool, the evidence behind the verdict, and the evaluation of the agent against the baselines"></a>
 </p>
 <p align="center"><em>The <a href="https://chris91ss.github.io/ai4ci-agentic-soc/">live demo</a> on GitHub Pages: a recorded run, an incident the agent contained, its investigation, its evidence, and the evaluation.</em></p>
 
-| 10/10 | 0 vs 46 | −81% | 4 h | 10.9× |
+| 10/10 | 8 vs 46 | −81% | 4 h | 10.9× |
 | :---: | :---: | :---: | :---: | :---: |
-| intrusions stopped before exfiltration, over ten seeded runs | false containments: the agent against playbooks on the same detectors | alerts folded into incidents by correlation (182 → 30 a run) | from the move to remote work to the drift alarm (scenario S1) | event burst absorbed with the stream lag held at one minute (S2) |
+| intrusions stopped before exfiltration by the agent on gpt-oss:20b, over ten seeded runs with held actions approved automatically | false containments: gpt-oss:20b against playbooks on the same detectors (0 for the scripted analyst) | alerts folded into incidents by correlation (182 → 30 a run) | from the move to remote work to the drift alarm (scenario S1) | event burst absorbed with the stream lag held at one minute (S2) |
 
 ## What's inside
 
@@ -197,7 +197,7 @@ The evaluation also uses a scripted analyst: a deterministic expert system that 
 The report with every table and the raw numbers is in [docs/evaluation](docs/evaluation/README.md), and on the console's Evaluation page.
 
 <p align="center">
-  <img src="docs/assets/evaluation.png" width="857" alt="The evaluation page: over ten seeds each, the agent stopped 10 of 10 intrusions with 0 false containments, detectors with playbooks 10 of 10 with 46, and Sigma-style rules 10 of 10 with 33; median times to detect and contain, exfiltrated data, incidents and actions per run, and the actions each held for approval, all approved automatically">
+  <img src="docs/assets/evaluation.png" width="857" alt="The evaluation page: over ten seeds each, the agent with the scripted analyst stopped 10 of 10 intrusions with 0 false containments, detectors with playbooks 10 of 10 with 46, and Sigma-style rules 10 of 10 with 33; median times to detect and contain, exfiltrated data, incidents and actions per run, and the actions each held for approval, all approved automatically">
 </p>
 
 **End to end: ten seeds of 48 hours, the same attacks for every configuration.** There is no analyst in these runs, so every action that needs one was approved automatically and at once; [human review](#human-review) below shows what changes when it waits. Every configuration stopped every intrusion before exfiltration, at very different costs:
